@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Renderiza las seis láminas (masters PNG sin pérdida).
 #   bash herramientas/renderizar.sh <carpeta_salida> [ancho alto] [escena,escena,...]
-# Por defecto 5120x2880 (unos 8 a 12 min por lámina con 4 núcleos y ~9 GB de RAM). 7680x4320 también vale
+# Por defecto 5120x2880 (unos 4 a 5 min por lámina con 4 núcleos; cabe en 15 GB de RAM). 7680x4320 también vale
 # (todo se mide en unidades U = sqrt(ancho·alto)/1946: es el mismo cuadro con más definición).
 set -euo pipefail
 OUT=${1:?carpeta de salida}

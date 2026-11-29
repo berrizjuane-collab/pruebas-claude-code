@@ -64,12 +64,12 @@ python3 herramientas/exportar.py salida laminas      # WebP para la web: -h 2560
 ```
 
 Todo se mide en unidades U = √(ancho·alto)/1946, así que cualquier tamaño da la misma pintura. Un
-master de 5120 × 2880 tarda de 5 a 9 minutos con 4 núcleos y usa unos 9 GB de RAM. Para 8K conviene
-tener 16 GB o más.
+master de 5120 × 2880 tarda de 4 a 5 minutos con 4 núcleos y cabe en 15 GB de RAM; para 8K conviene
+tener más.
 
 | # | archivo | lámina | cámara | mira hacia | luz |
 |---|---|---|---|---|---|
-| I | sp_01_paiku_tso | El macizo desde el Paiku Tso | 28.880 N, 85.565 E · 4 760 m, punta de la península | SSE (163°) | atardecer |
+| I | sp_01_paiku_tso | El macizo desde el Paiku Tso | 28.880 N, 85.565 E · 4 760 m, punta de la península | SSE (163°) | tarde dorada |
 | II | sp_02_campo_base | Campo Base Avanzado | 28.437 N, 85.775 E · 5 620 m, morrena del Yebokangjal | S (178°) | tarde |
 | III | sp_03_campo_1 | Campo 1 | 28.381 N, 85.754 E · 6 360 m, repisa sobre los seracs | ONO (289°) | media mañana |
 | IV | sp_04_campo_2 | Campo 2 | 28.367 N, 85.766 E · 7 000 m, rellano de la cara NO | ONO (284°) | alba |

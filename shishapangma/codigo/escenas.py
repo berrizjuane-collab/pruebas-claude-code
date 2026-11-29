@@ -50,14 +50,14 @@ TREKKERS = [(214, 104, 38), (64, 112, 168), (196, 58, 44), (92, 140, 70), (226, 
 
 ESCENAS = {
     'paiku_tso': dict(
-        titulo='El macizo desde el Paiku Tso', subtitulo='4 760 m · atardecer · mirando al sur-sureste',
-        texto='El último sol enciende el macizo del Shishapangma, a 62 km, y el Paiku Tso, el gran lago de la '
-              'meseta a 4 580 m, lo devuelve del revés. A la izquierda de la cima, el Molamenqing; a la derecha, '
+        titulo='El macizo desde el Paiku Tso', subtitulo='4 760 m · tarde dorada · mirando al sur-sureste',
+        texto='El sol bajo de la tarde dora la meseta y el macizo del Shishapangma, a 62 km, y el Paiku Tso, el '
+              'gran lago azul de la meseta, a 4 580 m, lo devuelve del revés. A la izquierda de la cima, el Molamenqing; a la derecha, '
               'el Porong Ri y el Langtang Ri. Dos yaks pastan junto a las banderas de oración de la península.',
-        xy=PAIKU, ojo=2.0, rumbo=163.0, hfov=16.0, cy=0.46, dlod=90000.0, intensidad_luz=1.35,
-        sol=(250.0, 4.0), paleta='ocaso', cielo='venus', acabado='ocaso', cielo_E=16.0, cirros=0.14,
-        resplandor=(255, 200, 160), resplandor_k=0.12, bruma_D=120000.0, linea_firn=5600.0, nieve_sesgo=9.0,
-        bump_roca=0.5, bruma_valle=0.10, reflejo=1.0,
+        xy=PAIKU, ojo=2.0, rumbo=163.0, hfov=16.0, cy=0.46, dlod=90000.0, intensidad_luz=1.6,
+        sol=(250.0, 12.0), paleta='dorada', cielo='dorada', acabado='dia', cielo_E=7.0, cirros=0.16,
+        resplandor=(255, 226, 184), resplandor_k=0.18, bruma_D=120000.0, linea_firn=5600.0, nieve_sesgo=9.0,
+        bump_roca=0.5, bruma_valle=0.10, reflejo=0.90,
         cumulos=[],
         objetos=[dict(tipo='cresta', textura='morrena', luz=(176, 138, 116), sombra=(52, 46, 66),
                       puntos=[(0.0, 0.79), (0.07, 0.815), (0.15, 0.85), (0.23, 0.90), (0.29, 0.95), (0.33, 1.02)],
@@ -143,8 +143,8 @@ ESCENAS = {
               'hasta la cima principal, 19 m más alta. Una cordada la recorre. En el horizonte del este, a '
               '90-140 km, el Cho Oyu, el Everest, el Lhotse y el Makalu.',
         en_cumbre='Shishapangma Central', ojo=1.7, rumbo=131.0, hfov=48.0, cy=0.40,
-        sol=(100.0, 22.0), paleta='dia', cielo='altura', acabado='dia', cielo_E=34.0, bruma_D=150000.0,
-        resplandor=(255, 236, 206), resplandor_k=0.20,
+        sol=(102.0, 26.0), paleta='dia', cielo='altura', acabado='dia', cielo_E=14.0, bruma_D=220000.0,
+        resplandor=(255, 236, 206), resplandor_k=0.08, intensidad_luz=1.2,
         linea_firn=5800.0, nieve_sesgo=16.0, bump=0.4, bruma_valle=0.05,
         objetos=[dict(tipo='escalador', uv=(0.488, 0.735), color=(214, 104, 38), inclinacion=0.30, mira=1),
                  dict(tipo='escalador', uv=(0.505, 0.655), color=(64, 112, 168), inclinacion=0.32, mira=1),

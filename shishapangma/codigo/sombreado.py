@@ -29,7 +29,7 @@ VEG = dict(bs=(26, 40, 46), bl=(66, 92, 58),          # bosque (pino, rododendro
            es=(72, 62, 70), el=(190, 156, 112),       # estepa árida de la meseta
            gs=(92, 90, 100), gl=(204, 190, 160))      # grava y arena de los llanos
 LINEA_ARBOLES = 3900.0
-AGUA = dict(hondo=(16, 44, 70), somero=(36, 92, 112))   # Paiku Tso: azul profundo, verdoso en la orilla
+AGUA = dict(hondo=(18, 52, 98), somero=(40, 104, 134))   # Paiku Tso: azul profundo, verdoso en la orilla
 
 
 def _pesos_nivel(px, py, dist, niveles, dlod):

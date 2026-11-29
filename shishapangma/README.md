@@ -10,7 +10,7 @@ norte: el glaciar Yebokangjal, la cara noroeste y la arista norte. Llega primero
 
 | # | Lámina | Desde | Mirando | Luz |
 |---|--------|-------|---------|-----|
-| I | El macizo desde el Paiku Tso | 4 760 m, península del lago, a 62 km de la cima | SSE | atardecer, el macizo reflejado en el lago |
+| I | El macizo desde el Paiku Tso | 4 760 m, península del lago, a 62 km de la cima | SSE | tarde dorada, el macizo reflejado en el lago |
 | II | Campo Base Avanzado | 5 620 m, morrena del glaciar Yebokangjal | S, la vertiente norte | tarde, llega la caravana de yaks |
 | III | Campo 1 | 6 360 m, repisa sobre el campo de seracs | ONO, el Porong Ri | media mañana |
 | IV | Campo 2 | 7 000 m, rellano de la cara noroeste | ONO, el Porong Ri y el Langtang Ri | alba |
