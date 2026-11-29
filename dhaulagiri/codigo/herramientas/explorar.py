@@ -14,6 +14,7 @@ import numpy as np                      # noqa: E402
 from PIL import Image, ImageDraw        # noqa: E402
 import escena as E                      # noqa: E402
 import escenas as S                     # noqa: E402
+import escenas_extra                     # noqa: E402,F401  láminas VII y VIII
 
 clave, W, H, salida = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 esc = dict(S.ESCENAS[clave])

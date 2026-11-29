@@ -1,0 +1,25 @@
+/* Letreros de lodge de la identidad «Thak Khola». Generado por codigo/web.py a partir de plantillas.json. */
+.lt { position: relative; container-type: inline-size; background: center / 100% 100% no-repeat; }
+.lt-zona { position: absolute; left: var(--zx); top: var(--zy); width: var(--zw); height: var(--zh);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.tablon { border-style: solid; }
+.lt[data-p="cartel_portada"] { aspect-ratio: 2380 / 1270; background-image: url(cartel_portada.webp); --zx: 20.04%; --zy: 33.46%; --zw: 59.87%; --zh: 47.95%; }
+.lt[data-p="flecha_cal_der"] { aspect-ratio: 1600 / 460; background-image: url(flecha_cal_der.webp); --zx: 11.25%; --zy: 19.57%; --zw: 69.31%; --zh: 58.48%; }
+.lt[data-p="flecha_cal_izq"] { aspect-ratio: 1600 / 460; background-image: url(flecha_cal_izq.webp); --zx: 19.38%; --zy: 19.57%; --zw: 69.31%; --zh: 58.48%; }
+.lt[data-p="flecha_rojo_der"] { aspect-ratio: 1600 / 460; background-image: url(flecha_rojo_der.webp); --zx: 11.25%; --zy: 19.57%; --zw: 69.31%; --zh: 58.48%; }
+.lt[data-p="flecha_rojo_izq"] { aspect-ratio: 1600 / 460; background-image: url(flecha_rojo_izq.webp); --zx: 19.38%; --zy: 19.57%; --zw: 69.31%; --zh: 58.48%; }
+.lt[data-p="letrero_cal_chorten"] { aspect-ratio: 1640 / 1040; background-image: url(letrero_cal_chorten.webp); --zx: 20.85%; --zy: 31.25%; --zw: 69.02%; --zh: 50.87%; }
+.lt[data-p="letrero_cal_gastado"] { aspect-ratio: 1640 / 1040; background-image: url(letrero_cal_gastado.webp); --zx: 10.06%; --zy: 31.25%; --zw: 79.82%; --zh: 50.87%; }
+.lt[data-p="letrero_cal_nuevo"] { aspect-ratio: 1640 / 1040; background-image: url(letrero_cal_nuevo.webp); --zx: 10.06%; --zy: 31.25%; --zw: 79.82%; --zh: 50.87%; }
+.lt[data-p="letrero_madera_gastado"] { aspect-ratio: 1640 / 1040; background-image: url(letrero_madera_gastado.webp); --zx: 10.06%; --zy: 31.25%; --zw: 79.82%; --zh: 50.87%; }
+.lt[data-p="letrero_pizarra_chorten"] { aspect-ratio: 1640 / 1040; background-image: url(letrero_pizarra_chorten.webp); --zx: 20.85%; --zy: 31.25%; --zw: 69.02%; --zh: 50.87%; }
+.lt[data-p="letrero_pizarra_gastado"] { aspect-ratio: 1640 / 1040; background-image: url(letrero_pizarra_gastado.webp); --zx: 10.06%; --zy: 31.25%; --zw: 79.82%; --zh: 50.87%; }
+.lt[data-p="letrero_pizarra_nuevo"] { aspect-ratio: 1640 / 1040; background-image: url(letrero_pizarra_nuevo.webp); --zx: 10.06%; --zy: 31.25%; --zw: 79.82%; --zh: 50.87%; }
+.lt[data-p="letrero_rojo_gastado"] { aspect-ratio: 1640 / 1040; background-image: url(letrero_rojo_gastado.webp); --zx: 10.06%; --zy: 31.25%; --zw: 79.82%; --zh: 50.87%; }
+.lt[data-p="pizarra_menu"] { aspect-ratio: 1420 / 1190; background-image: url(pizarra_menu.webp); --zx: 11.76%; --zy: 23.28%; --zw: 76.41%; --zh: 57.56%; }
+.lt[data-p="tablilla_cal"] { aspect-ratio: 720 / 710; background-image: url(tablilla_cal.webp); --zx: 13.47%; --zy: 31.97%; --zw: 72.92%; --zh: 50.0%; }
+.lt[data-p="tablilla_pizarra"] { aspect-ratio: 720 / 710; background-image: url(tablilla_pizarra.webp); --zx: 13.47%; --zy: 31.97%; --zw: 72.92%; --zh: 50.0%; }
+.lt[data-p="tablilla_rojo"] { aspect-ratio: 720 / 710; background-image: url(tablilla_rojo.webp); --zx: 13.47%; --zy: 31.97%; --zw: 72.92%; --zh: 50.0%; }
+.tablon[data-p="tablon_cal_9"] { border-width: 58px; border-image: url(tablon_cal_9.webp) 116 fill / 58px round; border-image-outset: 20px; }
+.tablon[data-p="tablon_madera_9"] { border-width: 58px; border-image: url(tablon_madera_9.webp) 116 fill / 58px round; border-image-outset: 20px; }
+.tablon[data-p="tablon_pizarra_9"] { border-width: 58px; border-image: url(tablon_pizarra_9.webp) 116 fill / 58px round; border-image-outset: 20px; }

@@ -13,10 +13,12 @@ from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import escenas as S          # noqa: E402
+import escenas_extra         # noqa: E402,F401  láminas VII y VIII
 
 M, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
-for i, clave in enumerate(S.ORDEN, 1):
+for clave in S.ORDEN_WEB:
+    i = S.ORDEN.index(clave) + 1 if clave in S.ORDEN else S.NUMERO[clave]
     ruta = os.path.join(M, f'dh_{i:02d}_{clave}.png')
     if not os.path.exists(ruta):
         print('falta', ruta)

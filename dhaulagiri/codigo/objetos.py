@@ -188,6 +188,102 @@ def porteador(P, u, v, esc_px, color, lado, rng, inclinacion=0.42, carga='bidon'
     P.ellipse([hx - r * 1.12, hy - r * 1.3, hx + r * 1.12, hy - r * 0.05], fill=(204, 194, 174))
 
 
+def mula(P, u, v, esc_px, color, lado, rng, mira=1, carga=((168, 50, 44), (69, 80, 92))):
+    """Mula de caravana del Thak Khola (añadido para el Dhaulagiri): alforjas tejidas a los costados, fardo
+    encima, penacho rojo en la cabeza y campanilla al cuello.  `mira` = hacia dónde camina (+1 derecha)."""
+    m = 1.0 * mira
+    s = esc_px                     # píxeles por metro
+    cuerpo_c = _tono(color, 1.0); somb = _tono(color, 0.62); luz = _tono(color, 1.18)
+    alto = 1.35 * s                # cruz
+    largo = 1.9 * s
+    cy = v - alto * 0.78           # centro del cuerpo
+    # patas (las de atrás un poco más oscuras), con un paso alternado
+    fase = rng.uniform(-0.12, 0.12) * s
+    for k, (dx, dk) in enumerate(((-0.62, 0.0), (-0.42, 1.0), (0.48, 1.0), (0.66, 0.0))):
+        x0 = u + m * dx * largo * 0.62
+        sw = fase if k % 2 else -fase
+        P.line([x0, cy + 0.2 * s, x0 + sw, v], fill=somb if dk == 0 else _tono(color, 0.8), width=0.12 * s)
+        P.line([x0 + sw - 0.05 * s, v, x0 + sw + 0.07 * s, v], fill=(36, 30, 30), width=0.09 * s)
+    # cuerpo
+    P.ellipse([u - largo / 2, cy - 0.33 * s, u + largo / 2, cy + 0.33 * s], fill=cuerpo_c)
+    P.ellipse([u - largo / 2 + (0.1 if lado > 0 else 0.2) * s, cy - 0.33 * s, u + largo / 2 - (0.2 if lado > 0 else 0.1) * s, cy - 0.02 * s], fill=luz)
+    # cola
+    xc = u - m * largo / 2
+    P.line([xc, cy - 0.12 * s, xc - m * 0.18 * s, cy + 0.42 * s], fill=somb, width=0.07 * s)
+    # cuello y cabeza
+    xn = u + m * largo * 0.42
+    cuello = [(xn - m * 0.12 * s, cy - 0.2 * s), (xn + m * 0.22 * s, cy - 0.32 * s), (xn + m * 0.46 * s, cy - 0.86 * s),
+              (xn + m * 0.26 * s, cy - 0.92 * s), (xn - m * 0.06 * s, cy - 0.42 * s)]
+    P.polygon(cuello, fill=cuerpo_c)
+    cab = [(xn + m * 0.24 * s, cy - 0.96 * s), (xn + m * 0.50 * s, cy - 0.92 * s), (xn + m * 0.78 * s, cy - 0.62 * s),
+           (xn + m * 0.72 * s, cy - 0.52 * s), (xn + m * 0.40 * s, cy - 0.66 * s)]
+    P.polygon(cab, fill=_tono(color, 0.92))
+    P.line([xn + m * 0.30 * s, cy - 0.94 * s, xn + m * 0.24 * s, cy - 1.18 * s], fill=somb, width=0.07 * s)   # oreja
+    P.line([xn + m * 0.40 * s, cy - 0.95 * s, xn + m * 0.40 * s, cy - 1.20 * s], fill=somb, width=0.07 * s)
+    # penacho rojo y cabezada
+    P.ellipse([xn + m * 0.30 * s - 0.11 * s, cy - 1.36 * s, xn + m * 0.30 * s + 0.11 * s, cy - 1.10 * s], fill=(190, 46, 40))
+    P.line([xn + m * 0.30 * s, cy - 0.96 * s, xn + m * 0.62 * s, cy - 0.62 * s], fill=(190, 46, 40), width=0.05 * s)
+    # campanilla
+    P.ellipse([xn + m * 0.18 * s - 0.06 * s, cy - 0.30 * s, xn + m * 0.18 * s + 0.06 * s, cy - 0.16 * s], fill=(176, 150, 92))
+    # carga: alforja tejida a franjas y fardo encima
+    c1, c2 = carga
+    ax0, ax1 = u - 0.48 * s, u + 0.44 * s
+    ay0, ay1 = cy - 0.36 * s, cy + 0.22 * s
+    P.polygon([(ax0, ay0), (ax1, ay0), (ax1 - 0.04 * s, ay1), (ax0 + 0.04 * s, ay1)], fill=c1)
+    for k in range(3):
+        yk = ay0 + (k + 1) * (ay1 - ay0) / 4
+        P.line([ax0 + 0.02 * s, yk, ax1 - 0.02 * s, yk], fill=c2 if k != 1 else (230, 222, 206), width=0.05 * s)
+    P.ellipse([u - 0.42 * s, cy - 0.62 * s, u + 0.38 * s, cy - 0.30 * s], fill=(214, 206, 190))
+    P.line([u - 0.02 * s, cy - 0.62 * s, u - 0.02 * s, cy - 0.30 * s], fill=(120, 100, 80), width=0.04 * s)
+
+
+def casa(P, u, v, esc_px, lado, rng, ancho_m=9.0, alto_m=5.2, fondo_m=6.0, ventanas=3, banderin=True):
+    """Casa thakali (añadido para el Dhaulagiri): muros encalados, ventanas de marco oscuro, tejado plano con
+    pretil y la leña del invierno apilada en el borde; un mástil de banderas en la esquina."""
+    s = esc_px
+    w, h, f = ancho_m * s, alto_m * s, fondo_m * s
+    cal = (238, 232, 221); cal_s = (176, 172, 170); madera = (58, 44, 40); lena = (150, 120, 92)
+    x0 = u - w / 2; x1 = u + w / 2
+    # cara lateral (en fuga hacia el lado de la sombra)
+    d = -lado * f * 0.38
+    lat = [(x1 if d > 0 else x0, v), (x1 + d if d > 0 else x0 + d, v - f * 0.22), (x1 + d if d > 0 else x0 + d, v - h - f * 0.22),
+           (x1 if d > 0 else x0, v - h)]
+    P.polygon(lat, fill=cal_s)
+    # fachada
+    P.polygon([(x0, v), (x1, v), (x1, v - h), (x0, v - h)], fill=cal)
+    # zócalo de piedra
+    P.polygon([(x0, v), (x1, v), (x1, v - 0.7 * s), (x0, v - 0.7 * s)], fill=(150, 140, 128))
+    # ventanas y puerta
+    for k in range(ventanas):
+        cx = x0 + (k + 0.5) * w / ventanas
+        P.polygon([(cx - 0.55 * s, v - h * 0.78), (cx + 0.55 * s, v - h * 0.78), (cx + 0.55 * s, v - h * 0.50),
+                   (cx - 0.55 * s, v - h * 0.50)], fill=madera)
+        P.polygon([(cx - 0.38 * s, v - h * 0.74), (cx + 0.38 * s, v - h * 0.74), (cx + 0.38 * s, v - h * 0.54),
+                   (cx - 0.38 * s, v - h * 0.54)], fill=(24, 20, 22))
+        P.line([cx - 0.7 * s, v - h * 0.79, cx + 0.7 * s, v - h * 0.79], fill=(168, 50, 44), width=0.12 * s)
+    xp = x0 + w * (0.5 if ventanas % 2 == 0 else 0.5 + 0.5 / ventanas)
+    P.polygon([(xp - 0.5 * s, v), (xp + 0.5 * s, v), (xp + 0.5 * s, v - 1.9 * s), (xp - 0.5 * s, v - 1.9 * s)], fill=madera)
+    # pretil y leña apilada en el borde del tejado
+    P.polygon([(x0 - 0.2 * s, v - h), (x1 + 0.2 * s, v - h), (x1 + 0.2 * s, v - h - 0.35 * s), (x0 - 0.2 * s, v - h - 0.35 * s)],
+              fill=(110, 100, 96))
+    n = max(4, int(w / (0.32 * s)))
+    for fila in range(2):
+        for k in range(n):
+            cx = x0 + (k + 0.5 + 0.5 * (fila % 2)) * w / n
+            if cx > x1:
+                continue
+            r = 0.17 * s * rng.uniform(0.8, 1.15)
+            cy = v - h - 0.35 * s - r - fila * 0.30 * s
+            P.ellipse([cx - r, cy - r, cx + r, cy + r], fill=_tono(lena, rng.uniform(0.78, 1.12)))
+            P.ellipse([cx - r * 0.45, cy - r * 0.45, cx + r * 0.45, cy + r * 0.45], fill=_tono(lena, 1.25))
+    if banderin:
+        xm = x0 + 0.3 * s if lado > 0 else x1 - 0.3 * s
+        P.line([xm, v - h - 0.3 * s, xm, v - h - 3.2 * s], fill=(80, 66, 58), width=0.09 * s)
+        for k, c in enumerate(BANDERAS):
+            P.polygon([(xm, v - h - 3.2 * s + k * 0.34 * s), (xm + lado * 0.8 * s, v - h - 3.1 * s + k * 0.34 * s),
+                       (xm + lado * 0.8 * s, v - h - 2.86 * s + k * 0.34 * s), (xm, v - h - 2.9 * s + k * 0.34 * s)], fill=c)
+
+
 def piedra(P, u, v, r, lado, rng, base=(58, 56, 62), clara=(150, 138, 124)):
     n = rng.integers(6, 10)
     ang = np.sort(rng.uniform(0, 2 * np.pi, n))
@@ -346,7 +442,7 @@ def dibujar_utileria(lienzo, esc, cam, info, U, SS, rng):
                 lista.append((v, lambda u=u, v=v, r=r: piedra(P, u * SS, v * SS, r, lado, rng,
                                                                ob.get('base', (58, 56, 62)), ob.get('clara', (150, 138, 124)))))
             continue
-        if t in ('carpa', 'comedor', 'escalador', 'porteador'):
+        if t in ('carpa', 'comedor', 'escalador', 'porteador', 'mula', 'casa'):
             xy = _xy_de_uv(ob, info, cam)
             if xy is None:
                 continue
@@ -363,6 +459,14 @@ def dibujar_utileria(lienzo, esc, cam, info, U, SS, rng):
                 lista.append((v, lambda u=u, v=v, px_m=px_m, col=col: carpa(P, u * SS, v * SS, px_m, col, lado, rng)))
             elif t == 'comedor':
                 lista.append((v, lambda u=u, v=v, px_m=px_m, col=col: comedor(P, u * SS, v * SS, px_m, col, lado, rng)))
+            elif t == 'mula':
+                lista.append((v, lambda u=u, v=v, px_m=px_m, col=col, ob=ob: mula(
+                    P, u * SS, v * SS, px_m, col, lado, rng, ob.get('mira', 1),
+                    tuple(map(tuple, ob.get('carga', ((168, 50, 44), (69, 80, 92))))))))
+            elif t == 'casa':
+                lista.append((v, lambda u=u, v=v, px_m=px_m, ob=ob: casa(
+                    P, u * SS, v * SS, px_m, lado, rng, ob.get('ancho', 9.0), ob.get('alto', 5.2), ob.get('fondo', 6.0),
+                    ob.get('ventanas', 3), ob.get('banderin', True))))
             elif t == 'porteador':
                 lista.append((v, lambda u=u, v=v, px_m=px_m, col=col, ob=ob: porteador(
                     P, u * SS, v * SS, px_m, col, lado * ob.get('mira', 1), rng, ob.get('inclinacion', 0.42),

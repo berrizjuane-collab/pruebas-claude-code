@@ -23,7 +23,7 @@ PALETAS = {
 # Vegetación y lecho de río (añadido para el Dhaulagiri: la vertiente nepalí baja hasta los 1 500 m del
 # Myagdi y los 2 500 del Kali Gandaki).  Colores a la luz del día; para otras paletas se tiñen con la
 # razón entre su roca y la roca de día.
-VEG = dict(bs=(26, 40, 46), bl=(66, 92, 58),          # bosque (pino, rododendro, abeto)
+VEG = dict(bs=(24, 36, 42), bl=(56, 78, 52),          # bosque (pino, rododendro, abeto)
            ps=(58, 60, 70), pl=(150, 138, 92),        # prado y matorral alpino
            es=(70, 62, 74), el=(184, 150, 112),       # estepa árida (sombra pluviométrica: Mustang, Dolpo)
            gs=(92, 94, 108), gl=(196, 190, 176))      # grava del lecho (Kali Gandaki)
