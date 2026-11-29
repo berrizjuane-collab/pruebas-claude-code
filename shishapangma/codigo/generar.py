@@ -3,7 +3,7 @@
 Uso:
     python3 generar.py <escena|todas|a,b,c> <ancho> <alto> [--ss 2] [--solo-T] [--salida DIR]
 
-Escenas: paiku_tso, campo_base, campo_1, campo_2, campo_3, cumbre (o `todas`).
+Escenas: paiku_tso, campo_base, campo_1, campo_2, campo_3, cumbre (o `todas`); ruta (o `web`: las siete).
 Salida:  salida/sp_0N_<escena>.png (PNG sin pérdida).  --solo-T guarda la imagen objetivo y las
 regiones sin pintar (para ajustar encuadres rápido).
 Determinista: cada escena usa una semilla fija, así que con las mismas versiones de las librerías
@@ -32,12 +32,12 @@ def main():
     ap.add_argument('--solo-T', action='store_true')
     ap.add_argument('--salida', default=os.path.join(HERE, 'salida'))
     a = ap.parse_args()
-    nombres = S.ORDEN if a.escena == 'todas' else a.escena.split(',')
+    nombres = S.ORDEN if a.escena == 'todas' else S.ORDEN_WEB if a.escena == 'web' else a.escena.split(',')
     os.makedirs(a.salida, exist_ok=True)
     for nombre in nombres:
         if nombre not in S.ESCENAS:
-            sys.exit(f'escena desconocida: {nombre}  (opciones: {", ".join(S.ORDEN)})')
-        idx = S.ORDEN.index(nombre) + 1
+            sys.exit(f'escena desconocida: {nombre}  (opciones: {", ".join(S.ORDEN_WEB)})')
+        idx = S.ORDEN_WEB.index(nombre) + 1
         base = os.path.join(a.salida, f'sp_{idx:02d}_{nombre}')
         print(f'== {nombre} ({a.ancho}x{a.alto})', flush=True)
         t = time.time()

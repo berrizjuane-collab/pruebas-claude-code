@@ -16,7 +16,7 @@ import escenas as S          # noqa: E402
 
 M, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
-for i, clave in enumerate(S.ORDEN, 1):
+for i, clave in enumerate(S.ORDEN_WEB, 1):
     ruta = os.path.join(M, f'sp_{i:02d}_{clave}.png')
     if not os.path.exists(ruta):
         print('falta', ruta)

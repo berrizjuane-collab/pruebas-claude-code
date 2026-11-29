@@ -156,8 +156,19 @@ ESCENAS = {
                                    inclinacion=0.0, mira=1)])]),
 }
 
+ESCENAS['ruta'] = dict(
+    titulo='La ruta normal', subtitulo='desde 11 000 m al noroeste · tarde',
+    texto='La vertiente tibetana entera, del Campo Base Avanzado a las dos cimas: el glaciar Yebokangjal, el campo de '
+          'seracs, la pala del Campo 1, el rellano del Campo 2, la arista norte y la arista cimera.',
+    xy=(-5600.0, 20000.0), z_abs=11000.0, rumbo=165.0, hfov=50.0, cy=0.07, dlod=60000.0,
+    sol=(255.0, 30.0), paleta='dorada', cielo='dorada', acabado='dia', cielo_E=12.0, bruma_D=140000.0,
+    resplandor=(255, 230, 196), resplandor_k=0.14, linea_firn=5800.0, nieve_sesgo=11.0, cirros=0.12,
+    bump=0.4, bruma_valle=0.06, intensidad_luz=1.2, objetos=[])
+
 ORDEN = ['paiku_tso', 'campo_base', 'campo_1', 'campo_2', 'campo_3', 'cumbre']
-SEMILLAS = {'paiku_tso': 111, 'campo_base': 222, 'campo_1': 333, 'campo_2': 444, 'campo_3': 555, 'cumbre': 666}
+# la web añade la lámina VII (la ruta desde el aire) a las seis del PDF
+ORDEN_WEB = ORDEN + ['ruta']
+SEMILLAS = {'paiku_tso': 111, 'campo_base': 222, 'campo_1': 333, 'campo_2': 444, 'campo_3': 555, 'cumbre': 666, 'ruta': 777}
 # encuadres verticales (móvil): recorte 1:2 de la apaisada, centrado en esta fracción del ancho
-RECORTE_V = {'paiku_tso': 0.50, 'campo_base': 0.50, 'campo_1': 0.50, 'campo_2': 0.50, 'campo_3': 0.50,
-             'cumbre': 0.50}
+RECORTE_V = {'paiku_tso': 0.32, 'campo_base': 0.52, 'campo_1': 0.46, 'campo_2': 0.72, 'campo_3': 0.40,
+             'cumbre': 0.58, 'ruta': 0.50}
