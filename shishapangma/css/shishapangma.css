@@ -40,6 +40,8 @@ sup.pv { color: var(--color-pangden-texto); font-size: .66em; margin-left: 1px; 
 .pin .hilo { position: absolute; left: -.5px; bottom: 4px; width: 1px; height: var(--h); background: rgba(242,240,234,.85);
   transform-origin: bottom; transform: scaleY(0); transition: transform .5s var(--movimiento-suave); }
 .pin.on .hilo { transform: scaleY(1); }
+.pin.abajo .hilo { bottom: auto; top: 4px; transform-origin: top; }
+.pin.abajo .rotulo { bottom: auto; top: calc(var(--h) + 4px); }
 .pin .rotulo { position: absolute; left: 0; bottom: calc(var(--h) + 4px); transform: translateX(calc(-50% + var(--dx, 0px))) translateY(6px);
   white-space: nowrap; padding: 4px 10px 3px; border-radius: 2px; color: var(--color-tinta); text-align: center;
   background: linear-gradient(180deg, #FBFAF6, var(--color-khata) 55%, #E3E2DC);
@@ -79,7 +81,7 @@ sup.pv { color: var(--color-pangden-texto); font-size: .66em; margin-left: 1px; 
   background-size: auto 100%; transform-origin: left; transform: scaleX(var(--leido, 0)); }
 
 /* ------------------------------------------------------------------------------------------------ mala (altímetro) */
-.mala { position: fixed; z-index: 15; right: max(14px, env(safe-area-inset-right, 0px)); top: 22vh; bottom: 18vh; width: 78px; pointer-events: none; }
+.mala { position: fixed; z-index: 21; right: max(14px, env(safe-area-inset-right, 0px)); top: 22vh; bottom: 18vh; width: 78px; pointer-events: none; }
 .mala .hilo-mala { position: absolute; left: 24px; top: -14px; bottom: -14px; width: 10px;
   background: radial-gradient(circle at 40% 35%, #5B79B8 0 2.2px, #2A3F70 3.6px, transparent 4.2px) center top / 10px 10px repeat-y;
   filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
@@ -272,7 +274,10 @@ main { position: relative; z-index: 5; }
 
 /* ------------------------------------------------------------------------------------------------ móvil */
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  .barra { grid-template-columns: auto 1fr auto; padding-bottom: 22px; }
+  .barra { grid-template-columns: auto 1fr auto; padding-bottom: 64px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(9,24,51,.95) 0%, rgba(9,24,51,.78) 45%, rgba(9,24,51,0) 100%); }
+  .barra a { pointer-events: auto; }
+  .barra .friso { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 41px); }
   .barra .logo { font-size: 19px; }
   .barra .logo span { display: none; }
   .barra .capitulo { text-align: right; font-size: 11px; }

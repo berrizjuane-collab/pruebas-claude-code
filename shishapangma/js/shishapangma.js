@@ -75,6 +75,11 @@ vec3 lamina(sampler2D t, vec4 T, vec2 uv, float listo){
   vec3 c = texture2D(t, clamp(q, vec2(.0005), vec2(.9995))).rgb;
   return mix(uFondo, c, listo);
 }
+vec3 laminaLibre(sampler2D t, vec4 T, vec2 uv, float listo){        // sin recortar al encuadre: el reflejo puede
+  vec2 q = T.xy + uv * T.zw;                                          // mirar más arriba de lo que se ve en pantalla
+  vec3 c = texture2D(t, clamp(q, vec2(.0005), vec2(.9995))).rgb;
+  return mix(uFondo, c, listo);
+}
 vec3 noche(vec3 c){
   float L = clamp(dot(c, vec3(.299, .587, .114)) * 1.45, 0., 1.);
   vec3 base = mix(vec3(6., 12., 30.) / 255., vec3(190., 204., 236.) / 255., pow(L, 1.35));
@@ -106,11 +111,12 @@ void main(){
       float o2 = fbm(vec2(xw * 6. + 3.1, zw * 12. - uT * .35));
       vec2 r = vec2((o1 - .5) * .012, (o2 - .5) * .06) * calma;        // el reflejo se rompe más en vertical
       vec2 ur = vec2(uv.x + r.x, lw - d * .92 + r.y);                    // espejo respecto a la orilla del agua
-      vec3 refl = lamina(uA, uTA, ur, uLA);
+      vec3 refl = laminaLibre(uA, uTA, ur, uLA);
+      float fuera = smoothstep(0., -.06, uTA.y + ur.y * uTA.w);        // por encima de la lámina: el reflejo se apaga
       refl = mix(refl, uAgua, .12 + .3 * clamp(d * 2., 0., 1.)) * vec3(.88, .94, 1.04);
       vec3 tras = lamina(uB, uTB, uv + r * .8 * (1. - p), uLB);          // la lámina nueva, vista a través del agua
       tras = mix(tras, uAgua, .2 * (1. - smoothstep(.5, 1., p)) * exp(-d * 1.5));
-      float fres = clamp(exp(-d * 3.4) * (1. - smoothstep(.72, 1., p)), 0., 1.);
+      float fres = clamp(exp(-d * 3.4) * (1. - smoothstep(.72, 1., p)), 0., 1.) * (1. - fuera);
       col = mix(tras, refl, fres * .93);
       // destellos: rayitas horizontales en las crestas, finas y apretadas junto a la orilla
       float g = ruido(vec2(xw * 22., zw * 36. + uT * .5));
@@ -286,7 +292,7 @@ const GRUPOS = {
   campo1: { lamina: 'campo_1', cimas: ['porong', 'langtang_ri'], destacar: 'porong' },
   campo2: { lamina: 'campo_2', cimas: ['porong', 'langtang_ri'] },
   campo3: { lamina: 'campo_3', cimas: ['porong'] },
-  cumbre: { lamina: 'cumbre', cimas: ['shisha', 'cho_oyu', 'everest', 'lhotse', 'makalu'], destacar: 'shisha' },
+  cumbre: { lamina: 'cumbre', cimas: ['shisha', 'cho_oyu', 'everest', 'lhotse', 'makalu'], destacar: 'shisha', estrecho: ['shisha', 'everest'] },
 };
 let marcas = [];
 function crearPin(clase, html) {
@@ -338,6 +344,10 @@ function escalonar(lista) {
       const x0 = xc - m.ancho / 2 - 6, x1 = xc + m.ancho / 2 + 6, y1 = m.y - hh - 4, y0 = y1 - m.alto - 4;
       return cajas.some(c => x0 < c[2] && x1 > c[0] && y0 < c[3] && y1 > c[1]);
     };
+    // si el rótulo no cabe por encima (barra y mala), cuelga por debajo del punto
+    const techo = VW > 760 ? 70 : 118, abajo = m.y - h - 4 - m.alto < techo;
+    if (abajo !== !!m.abajo) { m.abajo = abajo; m.el.classList.toggle('abajo', abajo); }
+    if (abajo) { cajas.push([xc - m.ancho / 2 - 6, m.y + h + 4, xc + m.ancho / 2 + 6, m.y + h + 8 + m.alto]); continue; }
     while (h < 240 && choca(h)) h += 10;
     const y1 = m.y - h - 4;
     cajas.push([xc - m.ancho / 2 - 6, y1 - m.alto - 4, xc + m.ancho / 2 + 6, y1]);
@@ -395,6 +405,7 @@ function actualizarMarcas() {
     if (activo && g === 'macizo') on = m.id === 'shisha' ? Rn > .3 : Rn > 2.2;
     if (activo && g === 'ruta' && m.tipo !== 'cima') on = (m.idx ?? 0) <= hasta + 1;
     if (activo && g === 'ruta' && m.tipo === 'cima') on = Rr > 5.6;
+    if (activo && cfg.estrecho && VW < 600 && m.tipo === 'cima' && !cfg.estrecho.includes(m.id)) on = false;
     m.el.classList.toggle('on', on);
     if (activo) {
       const [x, yy] = aPantalla(S.TB, ORI === 'v' ? m.c.v[0] : m.c.h[0], m.c.h[1]);
