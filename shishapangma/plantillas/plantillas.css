@@ -20,4 +20,4 @@
 .bloque[data-p="tienda_9"] { border-width: 48px; border-image: url(tienda_9.webp) 96 fill / 48px round; }
 .pz[data-p="tienda_faldon"] { aspect-ratio: 1168 / 1368; background-image: url(tienda_faldon.webp); --zx: 14.38%; --zy: 16.77%; --zw: 71.23%; --zh: 68.08%; }
 .pz[data-p="tienda_pano"] { aspect-ratio: 1408 / 928; background-image: url(tienda_pano.webp); --zx: 11.82%; --zy: 15.52%; --zw: 76.36%; --zh: 68.97%; }
-.pz[data-p="tienda_remiendo"] { aspect-ratio: 1408 / 988; background-image: url(tienda_remiendo.webp); --zx: 11.82%; --zy: 15.18%; --zw: 60.0%; --zh: 69.64%; }
+.pz[data-p="tienda_remiendo"] { aspect-ratio: 1408 / 988; background-image: url(tienda_remiendo.webp); --zx: 11.82%; --zy: 15.18%; --zw: 52.73%; --zh: 69.64%; }

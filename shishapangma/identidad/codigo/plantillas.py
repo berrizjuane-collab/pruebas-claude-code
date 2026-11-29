@@ -282,7 +282,7 @@ def pieza_tienda(nombre, W, H, rng, remiendo=False, franja=96):
     z = zona(MARGEN + W * 0.08, MARGEN + H * 0.10, W * 0.84, H * 0.80, W + 2 * MARGEN, H + 2 * MARGEN,
              'dentro del dobladillo; el remiendo, si lo hay, queda abajo a la derecha')
     if remiendo:
-        z = zona(MARGEN + W * 0.08, MARGEN + H * 0.10, W * 0.66, H * 0.80, W + 2 * MARGEN, H + 2 * MARGEN,
+        z = zona(MARGEN + W * 0.08, MARGEN + H * 0.10, W * 0.58, H * 0.80, W + 2 * MARGEN, H + 2 * MARGEN,
                  'dentro del dobladillo y a la izquierda del remiendo')
     return img, dict(zona_segura=z, nota='paño de tienda negra: relato y anécdotas')
 

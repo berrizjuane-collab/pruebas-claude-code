@@ -29,7 +29,7 @@ const caps = $$('section.cap').map((el, i) => {
     el, i, id: el.id, lamina: d.lamina,
     kbh: nums(d.kb) || [1.04, .5, .5, 1.1, .5, .5], kbv: nums(d.kbV) || nums(d.kb) || [1.04, .5, .5, 1.1, .5, .5],
     dim: +(d.dim || .08), noche: +(d.noche || 0), nieve: +(d.nieve || 0), estrellas: +(d.estrellas || 0),
-    brillos: +(d.brillos || 0), alt: +(d.alt || 0), nombre: d.capitulo || '', pines: d.pines || null, top: 0, h: 1,
+    brillos: +(d.brillos || 0), banda: nums(d.banda) || [.66, .98], alt: +(d.alt || 0), nombre: d.capitulo || '', pines: d.pines || null, top: 0, h: 1,
   };
 });
 const pasosRuta = $$('#ruta .paso[data-tramo]');
@@ -88,7 +88,7 @@ void main(){
   else if (uSuave > .5) col = mix(lamina(uA, uTA, uv, uLA), lamina(uB, uTB, uv, uLB), smoothstep(0., 1., uP));
   else {
     float p = uP;
-    float nivel = mix(1.16, -.16, smoothstep(0., 1., p));
+    float nivel = mix(1.14, -.14, p);                                  // p ya llega suavizado desde el scroll
     float x = uv.x * uAsp;
     float ola = .010 * sin(x * 7.5 + uT * 1.6) + .005 * sin(x * 19. - uT * 2.3) + .004 * (fbm(vec2(x * 3., uT * .3)) - .5);
     float lw = nivel + ola;
@@ -97,21 +97,29 @@ void main(){
       float cerca = smoothstep(.14, 0., lw - uv.y);
       col = mix(col, col * vec3(.84, .9, 1.), cerca * .55);          // la bruma fría sobre el agua
     } else {
+      // bajo la línea de agua: perspectiva de una superficie que se aleja hacia la orilla (las olas se aprietan allí)
       float d = uv.y - lw;
-      float amp = .012 * exp(-d * 2.6) * (1. - .6 * p) + .0018;
-      float fase = fbm(vec2(x * 5., uv.y * 26. + uT * .35));
-      vec2 r = vec2(sin(uv.y * 64. + uT * 2.1 + fase * 5.) * amp * 1.4, sin(x * 23. - uT * 1.4 + fase * 4.) * amp * .55);
-      vec2 ur = vec2(uv.x, lw - d * .9) + r * 1.7;                    // espejo respecto a la orilla del agua
+      float pr = 1. / (d * 3. + .5);
+      float calma = 1. - .7 * smoothstep(.35, 1., p);
+      float zw = pr + uT * .16, xw = x * (1. + pr * .6);
+      float o1 = fbm(vec2(xw * 3., zw * 5.));
+      float o2 = fbm(vec2(xw * 6. + 3.1, zw * 12. - uT * .35));
+      vec2 r = vec2((o1 - .5) * .012, (o2 - .5) * .06) * calma;        // el reflejo se rompe más en vertical
+      vec2 ur = vec2(uv.x + r.x, lw - d * .92 + r.y);                    // espejo respecto a la orilla del agua
       vec3 refl = lamina(uA, uTA, ur, uLA);
-      refl = mix(refl, uAgua, .22 + .25 * clamp(d * 2., 0., 1.)) * vec3(.8, .9, 1.03);
-      vec3 tras = lamina(uB, uTB, uv + r * (1. - p) * 1.1, uLB);      // la lámina nueva, vista a través del agua
-      tras = mix(tras, uAgua, .18 * (1. - smoothstep(.5, 1., p)) * exp(-d * 1.5));
-      float fres = clamp(exp(-d * 4.2) * (1. - smoothstep(.72, 1., p)), 0., 1.);
+      refl = mix(refl, uAgua, .12 + .3 * clamp(d * 2., 0., 1.)) * vec3(.88, .94, 1.04);
+      vec3 tras = lamina(uB, uTB, uv + r * .8 * (1. - p), uLB);          // la lámina nueva, vista a través del agua
+      tras = mix(tras, uAgua, .2 * (1. - smoothstep(.5, 1., p)) * exp(-d * 1.5));
+      float fres = clamp(exp(-d * 3.4) * (1. - smoothstep(.72, 1., p)), 0., 1.);
       col = mix(tras, refl, fres * .93);
-      float cresta = pow(max(0., sin(x * 92. + uT * 3.1 + fbm(vec2(x * 30., uv.y * 90.)) * 6.)), 22.);
-      col += cresta * exp(-d * 11.) * vec3(1., .97, .92) * .6;
-      float orilla = exp(-pow((uv.y - lw) * 170., 2.));
-      col = mix(col, vec3(.93, .96, 1.), orilla * .6);
+      // destellos: rayitas horizontales en las crestas, finas y apretadas junto a la orilla
+      float g = ruido(vec2(xw * 22., zw * 36. + uT * .5));
+      float destello = smoothstep(.85, .98, g) * smoothstep(.42, .7, o2);
+      col += destello * exp(-d * 5.) * vec3(1., .96, .9) * .5 * calma;
+      // la orilla: una línea de espuma fina y viva, con una sombra justo debajo
+      float orilla = exp(-pow(d * 230., 2.)) * (.5 + .5 * fbm(vec2(x * 14., uT * .7)));
+      col *= 1. - .18 * exp(-pow((d - .012) * 90., 2.));
+      col = mix(col, vec3(.93, .96, 1.), orilla * .5);
     }
   }
   col = mix(col, noche(col), uNoche);
@@ -202,7 +210,7 @@ function calcular(t) {
   let cur = 0;
   for (const c of caps) if (c.top - y < VH * .9) cur = c.i;
   const E = caps[cur], P = caps[cur - 1];
-  const ent = P ? suave(clamp((VH * .9 - (E.top - y)) / (VH * .8))) : 1;
+  const ent = P ? suave(clamp((VH * .9 - (E.top - y)) / (VH * .85))) : 1;
   let A, B, p, kA, kB;
   const kE = kbDe(E, progCap(E, y));
   if (P && P.lamina !== E.lamina) { A = P.lamina; B = E.lamina; p = ent; kA = kbDe(P, progCap(P, y)); kB = kE; }
@@ -214,7 +222,7 @@ function calcular(t) {
   const resp = 1 + .005 * Math.sin(t * .0002) * vida;
   const par = k => [k[0] * resp * (1 + .012 * vida), k[1] + ratonS[0] * .008 * vida / k[0], k[2] + ratonS[1] * .006 * vida / k[0]];
   EST = { cur, E, P, ent, A, B, p, TA: encuadre(...par(kA)), TB: encuadre(...par(kB)), dim: v('dim'), noche: v('noche'),
-    nieve: v('nieve'), estrellas: v('estrellas'), brillos: v('brillos'), alt: lerp(P ? P.alt : E.alt, E.alt, ent), y };
+    nieve: v('nieve'), estrellas: v('estrellas'), brillos: v('brillos'), banda: E.banda, alt: lerp(P ? P.alt : E.alt, E.alt, ent), y };
   return EST;
 }
 
@@ -272,7 +280,8 @@ const CORTO = { shisha: 'Shishapangma', central: 'Cima central', molamenqing: 'M
 const CAMPO_TXT = { CBA: 'Campo Base Avanzado', C1: 'Campo 1', C2: 'Campo 2', C3: 'Campo 3', Central: 'Cima central', Cima: 'Cima principal' };
 const GRUPOS = {
   macizo: { lamina: 'paiku_tso', cimas: ['shisha', 'molamenqing', 'porong', 'langtang_ri'], destacar: 'shisha' },
-  ruta: { lamina: 'ruta', cimas: ['shisha', 'molamenqing', 'porong'], campos: ['CBA', 'C1', 'C2', 'C3', 'Central', 'Cima'], rasgos: true, ruta: true, destacar: 'shisha' },
+  // en la ruta, la cima principal la marca su propio hito (destacado) y la arista cimera se lee en el trazo
+  ruta: { lamina: 'ruta', cimas: ['molamenqing', 'porong'], campos: ['CBA', 'C1', 'C2', 'C3', 'Central', 'Cima'], rasgos: true, sinRasgos: ['arista_cimera'], ruta: true, destacarCampo: 'Cima' },
   base: { lamina: 'campo_base', cimas: ['shisha', 'central', 'molamenqing'], destacar: 'shisha' },
   campo1: { lamina: 'campo_1', cimas: ['porong', 'langtang_ri'], destacar: 'porong' },
   campo2: { lamina: 'campo_2', cimas: ['porong', 'langtang_ri'] },
@@ -301,10 +310,10 @@ function montarMarcas() {
     });
     for (const id of (cfg.campos || [])) {
       const c = L.campos.find(x => x.id === id); if (!c || !c.vis) continue;
-      const el = crearPin('campo', `${CAMPO_TXT[id]}<i>${miles(c.cota)} m</i>`);
+      const el = crearPin(cfg.destacarCampo === id ? 'destacado' : 'campo', `${CAMPO_TXT[id]}<i>${miles(c.cota)} m</i>`);
       marcas.push({ el, g, tipo: 'campo', id, c });
     }
-    if (cfg.rasgos) for (const r of L.rasgos) { if (r.vis) marcas.push({ el: crearPin('rasgo', r.nombre), g, tipo: 'rasgo', id: r.id, c: r }); }
+    if (cfg.rasgos) for (const r of L.rasgos) { if (r.vis && !(cfg.sinRasgos || []).includes(r.id)) marcas.push({ el: crearPin('rasgo', r.nombre), g, tipo: 'rasgo', id: r.id, c: r }); }
     if (cfg.ruta) {
       const pts = L.ruta;
       const cerca = (u, v) => { let b = 0, bd = 1e9; pts.forEach((p, k) => { const d = (p[0] - u) ** 2 + (p[1] - v) ** 2; if (d < bd) { bd = d; b = k; } }); return b; };
@@ -322,13 +331,16 @@ function escalonar(lista) {
     const ro = m.el.querySelector('.rotulo');
     if (!m.ancho) { m.ancho = ro.offsetWidth || 110; m.alto = ro.offsetHeight || 28; }
     let h = m.tipo === 'campo' ? 26 : 34;
+    // el rótulo no se sale de la pantalla (ni se mete bajo la mala): se desplaza de lado y el hilo sigue en su sitio
+    const xc = clamp(m.x, 10 + m.ancho / 2, VW - (VW > 760 ? 124 : 10) - m.ancho / 2), dx = Math.round(xc - m.x);
+    if (dx !== m.dx) { m.dx = dx; m.el.style.setProperty('--dx', dx + 'px'); }
     const choca = hh => {
-      const x0 = m.x - m.ancho / 2 - 6, x1 = m.x + m.ancho / 2 + 6, y1 = m.y - hh - 4, y0 = y1 - m.alto - 4;
+      const x0 = xc - m.ancho / 2 - 6, x1 = xc + m.ancho / 2 + 6, y1 = m.y - hh - 4, y0 = y1 - m.alto - 4;
       return cajas.some(c => x0 < c[2] && x1 > c[0] && y0 < c[3] && y1 > c[1]);
     };
     while (h < 240 && choca(h)) h += 10;
     const y1 = m.y - h - 4;
-    cajas.push([m.x - m.ancho / 2 - 6, y1 - m.alto - 4, m.x + m.ancho / 2 + 6, y1]);
+    cajas.push([xc - m.ancho / 2 - 6, y1 - m.alto - 4, xc + m.ancho / 2 + 6, y1]);
     if (Math.abs(h - m.h) > 1) { m.h = h; m.el.style.setProperty('--h', h + 'px'); }
   }
 }
@@ -390,7 +402,7 @@ function actualizarMarcas() {
       if (on && m.tipo !== 'rasgo') { m.x = x; m.y = yy; activos.push(m); }
     }
   }
-  if (activos.length > 1) escalonar(activos);
+  if (activos.length) escalonar(activos);
   capaMarcas.style.opacity = pleno;
   if (cfg && cfg.ruta && pleno > 0) { dibujarTrazo(cfg.L, S.TB, hasta, ORI); trazo.svg.style.opacity = pleno; }
   else trazo.svg.style.opacity = 0;
@@ -508,7 +520,9 @@ function actualizarMala() {
   const a = EST.alt;
   cotaEl.style.setProperty('--y', ((ALT1 - a) / (ALT1 - ALT0) * 100).toFixed(2) + '%');
   cotaEl.style.setProperty('--x', ((a - ALT0) / (ALT1 - ALT0) * 100).toFixed(2) + '%');
-  if (altPrev === null || Math.round(a / 10) !== Math.round(altPrev / 10)) cotaEl.firstChild.textContent = miles(Math.round(a / 10) * 10);
+  // de camino, la cota corre de diez en diez; al llegar, se para en la del capítulo (8 027, no 8 030)
+  const ver = Math.abs(a - EST.E.alt) < 6 ? EST.E.alt : Math.round(a / 10) * 10;
+  if (String(ver) !== cotaEl.dataset.v) { cotaEl.dataset.v = ver; cotaEl.firstChild.textContent = miles(ver); }
   for (const li of cuentas) {
     const b = +li.dataset.alt;
     const pasada = a >= b - 15;
@@ -530,8 +544,20 @@ function prepararAire() {
   const n = tactil ? 90 : 170;
   copos = Array.from({ length: n }, () => ({ x: Math.random() * VW, y: Math.random() * VH, r: .6 + Math.random() * 2.1, v: 18 + Math.random() * 46, f: Math.random() * 6.28 }));
   chispas = Array.from({ length: 70 }, () => ({ x: Math.random() * VW, y: Math.random() * VH * .34, r: .5 + Math.random() * 1.2, f: Math.random() * 6.28, w: .6 + Math.random() * 2 }));
-  destellos = Array.from({ length: tactil ? 50 : 90 }, () => ({ x: Math.random() * VW, y: VH * (.58 + Math.random() * .4), l: 3 + Math.random() * 12, f: Math.random() * 6.28, w: .8 + Math.random() * 2.4 }));
+  // los destellos se reparten con perspectiva: pocos y diminutos junto a la orilla lejana, más y mayores cerca
+  destellos = Array.from({ length: tactil ? 46 : 80 }, () => {
+    const q = Math.random() ** .7;
+    return { x: Math.random() * VW, q, l: 2 + q * q * 13, f: Math.random() * 6.28, w: .7 + Math.random() * 2.2 };
+  });
+  if (!chispa) {                   // un destello suave (elipse con degradado) que se estira al dibujarlo
+    chispa = D.createElement('canvas'); chispa.width = 64; chispa.height = 16;
+    const c = chispa.getContext('2d'), g = c.createRadialGradient(32, 8, 0, 32, 8, 32);
+    g.addColorStop(0, 'rgba(255,250,238,1)'); g.addColorStop(.18, 'rgba(255,244,222,.75)');
+    g.addColorStop(.5, 'rgba(236,228,255,.18)'); g.addColorStop(1, 'rgba(236,228,255,0)');
+    c.setTransform(1, 0, 0, .25, 0, 6); c.fillStyle = g; c.fillRect(0, -26, 64, 64);
+  }
 }
+let chispa = null;
 function dibujarAire(t, dt) {
   const nieve = reducido ? 0 : EST.nieve, est = EST.estrellas, br = reducido ? 0 : EST.brillos * clamp(EST.p * 2 - 1);
   ctx.clearRect(0, 0, VW, VH);
@@ -557,14 +583,17 @@ function dibujarAire(t, dt) {
       ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 6.283); ctx.fill();
     }
   }
-  if (br > .01) {                  // destellos del sol en las ondas del lago: rayitas horizontales que titilan
-    ctx.strokeStyle = '#FFF8EC'; ctx.lineCap = 'round';
+  if (br > .01) {                  // destellos del sol en las ondas del lago: chispas alargadas que titilan y derivan
+    const [y0, y1] = EST.banda;
+    ctx.globalCompositeOperation = 'lighter';
     for (const c of destellos) {
-      const a = Math.max(0, Math.sin(t * .0016 * c.w + c.f)) ** 10 * br * .85;
-      if (a < .03) continue;
-      ctx.globalAlpha = a; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(c.x - c.l / 2, c.y); ctx.lineTo(c.x + c.l / 2, c.y); ctx.stroke();
+      const a = Math.max(0, Math.sin(t * .0016 * c.w + c.f)) ** 8 * br * (.35 + .4 * c.q);
+      if (a < .02) continue;
+      c.x += (6 + 10 * c.q) * s; if (c.x > VW + 20) c.x = -20;
+      const y = VH * (y0 + (y1 - y0) * c.q), L = c.l * (1 + .4 * Math.sin(t * .002 + c.f));
+      ctx.globalAlpha = a; ctx.drawImage(chispa, c.x - L, y - L * .16, L * 2, L * .32);
     }
+    ctx.globalCompositeOperation = 'source-over';
   }
   ctx.globalAlpha = 1;
 }
