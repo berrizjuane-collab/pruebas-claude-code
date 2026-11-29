@@ -10,11 +10,11 @@ Las cumbres que aún no tienen web aparecen como círculos punteados («sin leva
 ochomiles-web/
 ├── index.html              la antesala (HTML + CSS + JS en un archivo, sin dependencias)
 ├── assets/                 el mapa en 1600, 2560 y 3840 px (webp) y mapa.json
-├── annapurna/  k2/  nanga-parbat/  manaslu/  makalu/  kangchenjunga/  lhotse/
-│                           las siete webs ya hechas, tal como se sirven
+├── annapurna/  k2/  nanga-parbat/  manaslu/  makalu/  kangchenjunga/  lhotse/  shishapangma/
+│                           las ocho webs ya hechas, tal como se sirven
 ├── herramientas/
 │   └── pintar_mapa.py      el pintor del mapa (no se despliega)
-├── vercel.json             caché de imágenes y barra final en las rutas
+├── vercel.json             caché de imágenes, barra final en las rutas y atajos (/xixabangma…)
 └── .vercelignore           deja fuera herramientas/ y este README
 ```
 
@@ -83,7 +83,7 @@ copiadas en `PICOS` y `GEO`. Si se cambia la extensión, hay que copiarlas de nu
 
 El círculo punteado pasa a ser un vértice, el contador sube y el índice lo enlaza.
 
-## Procedencia de las siete webs
+## Procedencia de las ocho webs
 
 | Carpeta | Rama de origen | Notas |
 |---|---|---|
@@ -94,6 +94,7 @@ El círculo punteado pasa a ser un vértice, el contador sube y el índice lo en
 | `makalu/` | `claude/optimistic-mccarthy-76ssx0` (`makalu/`) | |
 | `kangchenjunga/` | `main` (`kangchenjunga/site/`) | se le añadió la cabecera `<!doctype>` + `charset` + `viewport` que antes ponía la plataforma de artifacts |
 | `lhotse/` | `main` (`lhotse/`) | |
+| `shishapangma/` | `web/shishapangma` (`shishapangma/`) | sin `codigo/`, `identidad/`, `vista_previa/` ni los zips; relieve Copernicus DEM GLO-30/GLO-90; se regenera con `bash codigo/herramientas/copiar_ochomiles.sh` |
 
 Solo se copian los archivos que la web necesita en el navegador; el código que genera
 las láminas sigue en cada rama.
@@ -107,3 +108,6 @@ las láminas sigue en cada rama.
   (rama `claude/tender-hopper-1yq8ag`). No se dibujan fronteras.
 - Fuentes: Bodoni Moda, Archivo, IBM Plex Mono (SIL Open Font License 1.1), servidas por
   Google Fonts.
+- Relieve de las láminas del Shishapangma: Copernicus DEM GLO-30 y GLO-90, © DLR e.V. 2010-2014 y
+  © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA
+  (la atribución va también en el colofón de `shishapangma/`).

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shishapangma · la cresta sobre los pastos</title>
+<meta name="description" content="Del Paiku Tso a la cima del Shishapangma (8 027 m), el único ochomil enteramente tibetano: la ruta normal campo a campo, la gente de la meseta y la historia del último de los catorce en ser escalado, en siete láminas pintadas sobre el relieve real.">
+<meta name="theme-color" content="#0E2A5C">
+<meta property="og:title" content="Shishapangma · la cresta sobre los pastos">
+<meta property="og:description" content="Del Paiku Tso a la cima: la ruta, la meseta y la historia del único ochomil enteramente tibetano.">
+<meta property="og:image" content="og.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fuentes/gloock-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/piazzolla-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="laminas/paiku_tso-h.webp" as="image" media="(min-aspect-ratio: 4/5)">
+<link rel="preload" href="laminas/paiku_tso-v.webp" as="image" media="(max-aspect-ratio: 4/5)">
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="plantillas/plantillas.css">
+<link rel="stylesheet" href="css/shishapangma.css">
+</head>
+<body>
+
+<!-- escenario: la lámina de cada capítulo; entre una y otra sube el agua del lago y la devuelve del revés -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="ondas" x="-5%" y="-20%" width="110%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.004 0.11" numOctaves="2" seed="7">
+      <animate attributeName="baseFrequency" dur="11s" values="0.004 0.11;0.005 0.14;0.004 0.11" repeatCount="indefinite"/>
+    </feTurbulence>
+    <feDisplacementMap in="SourceGraphic" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<canvas id="fondo" aria-hidden="true"></canvas>
+<div id="respaldo" class="respaldo" hidden aria-hidden="true"><div class="rl"></div><div class="rl"></div></div>
+<canvas id="aire" aria-hidden="true"></canvas>
+<div id="marcas" class="marcas" aria-hidden="true"></div>
+<svg id="trazo" class="trazo" aria-hidden="true"><path class="ocu"/><path class="halo"/><path class="vis"/><circle class="cab-halo"/><circle class="cab"/></svg>
+
+<header class="barra">
+  <a class="logo" href="#portada" aria-label="Shishapangma, al principio">Shishapangma <span>8 027</span></a>
+  <span class="capitulo" id="capitulo" aria-live="polite">Paiku Tso</span>
+  <a class="volver" href="../" aria-label="Volver a los 14 ochomiles">14 ochomiles</a>
+  <div class="friso friso-pangden" aria-hidden="true"></div>
+</header>
+
+<!-- altímetro: una mala de cuentas; las cuentas grandes son los campos -->
+<nav class="mala" id="mala" aria-label="Altímetro: cota de cada lámina">
+  <div class="hilo-mala" aria-hidden="true"></div>
+  <ol id="cuentas">
+    <li data-alt="5620"><a href="#campo-base"><i aria-hidden="true"></i><span>CBA<b>5 620</b></span></a></li>
+    <li data-alt="6360"><a href="#campo-1"><i aria-hidden="true"></i><span>C1<b>6 360</b></span></a></li>
+    <li data-alt="7000"><a href="#campo-2"><i aria-hidden="true"></i><span>C2<b>7 000</b></span></a></li>
+    <li data-alt="7420"><a href="#campo-3"><i aria-hidden="true"></i><span>C3<b>7 420</b></span></a></li>
+    <li data-alt="8027"><a href="#cumbre"><i aria-hidden="true"></i><span>Cima<b>8 027</b></span></a></li>
+  </ol>
+  <div class="cota" id="cota" aria-live="off"><b>4 760</b> m</div>
+</nav>
+
+<main id="relato">
+
+<!-- I · portada ====================================================================================== -->
+<section class="cap portada" id="portada" data-lamina="paiku_tso" data-kb="1.03 .42 .5 1.1 .38 .44" data-kb-v="1.02 .5 .5 1.08 .48 .44"
+  data-alt="4760" data-capitulo="Paiku Tso" data-dim=".06" data-brillos="1">
+  <div class="titulo-lago">
+    <span class="sobre">8 027 m · el único ochomil enteramente tibetano</span>
+    <h1 class="nombre-lago">Shishapangma</h1>
+    <span class="nombre-lago espejo" aria-hidden="true">Shishapangma</span>
+  </div>
+  <p class="entrada">Del Paiku Tso a la cima: la ruta normal por la vertiente tibetana, la gente de la meseta y la historia del último de los catorce ochomiles en ser escalado.</p>
+  <p class="pista" aria-hidden="true"><i></i>Desliza: el lago se abre</p>
+</section>
+
+<!-- II · el nombre =================================================================================== -->
+<section class="cap" id="nombre" data-lamina="paiku_tso" data-kb="1.1 .38 .44 1.5 .34 .36" data-kb-v="1.06 .42 .45 1.24 .4 .38"
+  data-alt="4760" data-capitulo="El nombre" data-pines="macizo" data-dim=".06">
+  <div class="paso" data-paso="0">
+    <div class="bloque relato" data-p="tienda_9">
+      <h2>La cresta sobre los pastos</h2>
+      <p class="capitular">En tibetano, el geólogo suizo Toni Hagen leyó <b>Shishapangma</b> como <i>pangma</i>, «pradera», y <i>shisha</i>, «cresta» o «peine»: la cresta sobre los pastos. Desde la orilla del Paiku Tso, a 62 km, se ve así: una muralla de hielo encima de la estepa.</p>
+      <p>No es la única lectura: el tibetólogo Guntram Hazod propone otra a partir de una leyenda local.</p>
+    </div>
+  </div>
+  <div class="paso" data-paso="1">
+    <div class="bloque relato" data-p="tienda_9">
+      <p>En sánscrito se llama <b>Gosainthan</b>, «la morada del santo», y en chino <b>Xixabangma</b>. Es el único de los catorce ochomiles que queda entero dentro del Tíbet, a unos cinco kilómetros de la frontera con Nepal.</p>
+    </div>
+  </div>
+  <div class="paso" data-paso="2">
+    <div class="bloque relato" data-p="tienda_9">
+      <p>Por eso fue el último en escalarse: el Tíbet estaba cerrado a los extranjeros, y la primera ascensión, en 1964, la hizo una expedición china. A la izquierda de la cima asoma el <b>Molamenqing</b>; a la derecha, el <b>Porong Ri</b> y el <b>Langtang Ri</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- III · cifras: una cuerda de lungta ================================================================ -->
+<section class="cap cifras" id="cifras" data-lamina="ruta" data-kb="1.34 .5 .34 1.1 .5 .42" data-kb-v="1.2 .5 .36 1.06 .5 .42"
+  data-alt="4760" data-capitulo="En cifras" data-dim=".34">
+  <h2 class="rotulo-seccion">En cifras</h2>
+  <ul class="cordel-lungta">
+    <li class="colgado" data-caida><div class="pz bandera" data-p="lungta_azul"><div class="pz-zona"><b class="cifra" data-cuenta="8027">8 027</b><span>m · cima principal</span></div></div></li>
+    <li class="colgado" data-caida><div class="pz bandera clara" data-p="lungta_blanca"><div class="pz-zona"><b class="cifra" data-cuenta="8008">8 008</b><span>m · cima central, 19 m más baja</span></div></div></li>
+    <li class="colgado" data-caida><div class="pz bandera" data-p="lungta_roja"><div class="pz-zona"><b class="cifra" data-cuenta="1964">1964</b><span>primera ascensión, 2 de mayo</span></div></div></li>
+    <li class="colgado" data-caida><div class="pz bandera" data-p="lungta_verde"><div class="pz-zona"><b class="cifra" data-cuenta="2005">2005</b><span>primera invernal, 14 de enero</span></div></div></li>
+    <li class="colgado" data-caida><div class="pz bandera clara" data-p="lungta_amarilla"><div class="pz-zona"><b class="cifra" data-cuenta="62">62</b><span>km del Paiku Tso a la cima</span></div></div></li>
+    <li class="colgado" data-caida><div class="pz bandera" data-p="lungta_azul"><div class="pz-zona"><b class="cifra" data-cuenta="2400">2 400</b><span>m de cara norte sobre el campo avanzado</span></div></div></li>
+  </ul>
+  <p class="nota">Cotas y distancias medidas sobre el relieve Copernicus GLO-30; las alturas de las cimas son las oficiales.</p>
+</section>
+
+<!-- IV · el Paiku Tso ================================================================================= -->
+<section class="cap" id="paiku" data-lamina="paiku_tso" data-kb="1.12 .4 .44 1.36 .2 .76" data-kb-v="1.06 .44 .44 1.22 .3 .74"
+  data-alt="4760" data-capitulo="El Paiku Tso" data-dim=".04" data-brillos="1">
+  <div class="colgado faldon-cap" data-caida>
+    <div class="pz" data-p="tienda_faldon"><div class="pz-zona">
+      <span class="sobre">capítulo I · la meseta</span><h2 class="nom">El Paiku Tso</h2><span class="cota">4 590 m</span><span class="bajo">el lago y su gente</span>
+    </div></div>
+  </div>
+  <div class="paso" data-paso="0">
+    <div class="bloque relato" data-p="tienda_9">
+      <p class="capitular">El <b>Paiku Tso</b> es un lago cerrado, sin salida al mar, a unos 4 590 m, entre los distritos de Nyalam y Gyirong. Su orilla se mueve con los años: unos 270 km² en las medidas de 2015, más de 300 en otras.</p>
+    </div>
+  </div>
+  <div class="paso" data-paso="1">
+    <div class="bloque relato" data-p="tienda_9">
+      <p>En sus orillas pastan los yaks y las ovejas de los <b>drokpa</b>, los pastores nómadas de la meseta, que viven en tiendas negras tejidas con pelo de yak, como la de estos bloques.</p>
+      <p>Los yaks son también los que suben las cargas de las expediciones: del campo base chino, a unos 5 000 m, al Campo Base Avanzado, a 5 600 m. Es un día de marcha de unos 18 km<sup class="pv" title="Dato por verificar">†</sup>.</p>
+    </div>
+  </div>
+  <div class="paso" data-paso="2">
+    <div class="bloque cita" data-p="khata_9">
+      <p>Las banderas de oración se tienden donde sopla el viento: cada sacudida, dicen, lleva la oración impresa. La khata, la seda blanca, se ofrece al llegar y al partir.</p>
+    </div>
+  </div>
+</section>
+
+<!-- V · la ruta normal ================================================================================ -->
+<section class="cap ruta" id="ruta" data-lamina="ruta" data-kb="1.02 .5 .5 1.06 .5 .46" data-kb-v="1.0 .5 .5 1.04 .5 .46"
+  data-alt="5620" data-capitulo="La ruta normal" data-pines="ruta" data-dim=".02">
+  <div class="colgado faldon-cap" data-caida>
+    <div class="pz" data-p="tienda_faldon"><div class="pz-zona">
+      <span class="sobre">capítulo II</span><h2 class="nom">La ruta normal</h2><span class="bajo">por la vertiente tibetana · del campo avanzado a las dos cimas</span>
+    </div></div>
+  </div>
+  <div class="paso" data-paso="0" data-tramo="0">
+    <div class="bloque ficha" data-p="hielo_9"><h3>Campo Base Avanzado · <span class="dm">5 620 m</span></h3><p>En la morrena del glaciar Yebokangjal, donde acaba la marcha de los yaks.</p></div>
+  </div>
+  <div class="paso" data-paso="1" data-tramo="1">
+    <div class="bloque ficha" data-p="hielo_9"><h3>El glaciar y los seracs · <span class="dm">5 800–6 300 m</span></h3><p>La ruta remonta el glaciar y cruza un campo de seracs antes de la pala de nieve.</p></div>
+  </div>
+  <div class="paso" data-paso="2" data-tramo="2">
+    <div class="bloque ficha" data-p="hielo_9"><h3>Campo 1 · <span class="dm">6 360 m</span></h3><p>Una repisa en lo alto de la pala, al pie del Porong Ri.</p></div>
+  </div>
+  <div class="paso" data-paso="3" data-tramo="3">
+    <div class="bloque ficha" data-p="hielo_9"><h3>Campo 2 · <span class="dm">7 000 m</span></h3><p>Un rellano de la cara noroeste. Las crónicas lo sitúan entre 6 900 y 7 100 m.</p></div>
+  </div>
+  <div class="paso" data-paso="4" data-tramo="4">
+    <div class="bloque ficha" data-p="hielo_9"><h3>Campo 3 · <span class="dm">7 420 m</span></h3><p>En el hombro de la arista norte, al pie del último resalte. De aquí se sale de noche.</p></div>
+  </div>
+  <div class="paso" data-paso="5" data-tramo="5">
+    <div class="bloque ficha" data-p="hielo_9"><h3>Cima central · <span class="dm">8 008 m</span></h3><p>La arista norte lleva a la cima central, donde se han detenido muchas expediciones.</p></div>
+  </div>
+  <div class="paso" data-paso="6" data-tramo="6">
+    <div class="bloque ficha" data-p="hielo_9"><h3>Cima principal · <span class="dm">8 027 m</span></h3><p>Y por la arista cimera, afilada, a la principal: una o dos horas más, según las crónicas.</p></div>
+  </div>
+  <figure class="perfil" id="perfil" aria-label="Perfil de la ruta del Campo Base Avanzado a la cima">
+    <svg viewBox="0 0 600 170" preserveAspectRatio="none" aria-hidden="true">
+      <path class="area"/><path class="linea"/><path class="hecho"/><g class="marcas"></g><circle class="punto" r="5"/>
+    </svg>
+    <figcaption><span>Perfil sobre el relieve</span><span id="perfil-dato">0,0 km · 5 620 m</span></figcaption>
+  </figure>
+</section>
+
+<!-- VI · Campo Base Avanzado ========================================================================== -->
+<section class="cap" id="campo-base" data-lamina="campo_base" data-kb="1.04 .5 .45 1.14 .54 .38" data-kb-v="1.02 .5 .5 1.08 .5 .44"
+  data-alt="5620" data-capitulo="Campo Base Avanzado" data-pines="base" data-dim=".04">
+  <div class="colgado faldon-cap" data-caida>
+    <div class="pz" data-p="tienda_faldon"><div class="pz-zona">
+      <span class="sobre">capítulo III</span><h2 class="nom">Campo Base Avanzado</h2><span class="cota">5 620 m</span><span class="bajo">glaciar Yebokangjal</span>
+    </div></div>
+  </div>
+  <div class="paso" data-paso="0">
+    <div class="bloque relato" data-p="tienda_9">
+      <p class="capitular">La cara norte se levanta 2 400 m sobre las carpas, a 9,5 km. Desde aquí se ven las dos cimas: la central, a la derecha, y la principal. A la izquierda, el <b>Molamenqing</b>, de 7 703 m.</p>
+    </div>
+  </div>
+  <div class="paso" data-paso="1">
+    <div class="bloque ficha" data-p="hielo_9">
+      <table class="tabla"><tbody>
+        <tr><th>Cota</th><td>5 618 m</td></tr>
+        <tr><th>Posición</th><td>28.437 N · 85.775 E</td></tr>
+        <tr><th>A la cima</th><td>9,5 km · +2 409 m</td></tr>
+        <tr><th>Glaciar</th><td>Yebokangjal</td></tr>
+      </tbody></table>
+      <p class="pie-ficha">Medido sobre el Copernicus GLO-30.</p>
+    </div>
+  </div>
+  <div class="paso" data-paso="2">
+    <div class="colgado anecdota" data-caida>
+      <div class="pz" data-p="tienda_remiendo"><div class="pz-zona remiendo">
+        <span class="sobre">se cuenta en el campo base que…</span>
+        <p>…la expedición china de 1964 levantó su campo base al norte de la montaña, hacia los 5 000 m, a mediados de marzo. Era un equipo enorme de montañeros chinos y tibetanos, científicos y personal de apoyo.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- VII · Campo 1 ===================================================================================== -->
+<section class="cap" id="campo-1" data-lamina="campo_1" data-kb="1.04 .5 .5 1.14 .54 .4" data-kb-v="1.02 .5 .5 1.1 .5 .42"
+  data-alt="6360" data-capitulo="Campo 1" data-pines="campo1" data-dim=".03" data-nieve=".22">
+  <div class="colgado faldon-cap" data-caida>
+    <div class="pz" data-p="tienda_faldon"><div class="pz-zona">
+      <span class="sobre">capítulo IV</span><h2 class="nom">Campo 1</h2><span class="cota">6 360 m</span><span class="bajo">a los pies del Porong Ri</span>
+    </div></div>
+  </div>
+  <div class="paso" data-paso="0">
+    <div class="bloque relato" data-p="tienda_9">
+      <p class="capitular">Una repisa llana sobre el campo de seracs. Al oeste, a 3,4 km y 900 m más arriba, el <b>Porong Ri</b> (7 292 m) cierra el circo; detrás queda el Langtang Ri, en la frontera con Nepal.</p>
+    </div>
+  </div>
+  <div class="paso" data-paso="1">
+    <div class="colgado anecdota" data-caida>
+      <div class="pz" data-p="tienda_remiendo"><div class="pz-zona remiendo">
+        <span class="sobre">se cuenta en el campo base que…</span>
+        <p>…el 18 de septiembre de 1987, Jerzy Kukuczka y Artur Hajzer abrieron una ruta nueva por la arista oeste, en estilo alpino. Era el decimocuarto ochomil de Kukuczka, el segundo hombre en subir los catorce, después de Messner.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- VIII · Campo 2 ==================================================================================== -->
+<section class="cap" id="campo-2" data-lamina="campo_2" data-kb="1.04 .5 .5 1.12 .62 .44" data-kb-v="1.02 .5 .5 1.08 .5 .44"
+  data-alt="7000" data-capitulo="Campo 2" data-pines="campo2" data-dim=".04" data-nieve=".12">
+  <div class="colgado faldon-cap" data-caida>
+    <div class="pz" data-p="tienda_faldon"><div class="pz-zona">
+      <span class="sobre">capítulo V</span><h2 class="nom">Campo 2</h2><span class="cota">7 000 m</span><span class="bajo">alba en la cara noroeste</span>
+    </div></div>
+  </div>
+  <div class="paso" data-paso="0">
+    <div class="bloque relato" data-p="tienda_9">
+      <p class="capitular">Amanece en el rellano de la cara noroeste. El sol, a la espalda, enciende el Porong Ri y el Langtang Ri; encima se ven la sombra de la Tierra y el cinturón rosa del alba.</p>
+    </div>
+  </div>
+  <div class="paso" data-paso="1">
+    <div class="bloque relato" data-p="tienda_9">
+      <p>Por esta vertiente subió en 1964 la expedición china de <b>Xu Jing</b>. El 2 de mayo llegó a la cima una cordada de diez alpinistas: según Explorersweb, seis chinos y cuatro tibetanos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- IX · Campo 3 ====================================================================================== -->
+<section class="cap" id="campo-3" data-lamina="campo_3" data-kb="1.04 .5 .5 1.1 .46 .44" data-kb-v="1.02 .5 .5 1.06 .5 .44"
+  data-alt="7420" data-capitulo="Campo 3" data-pines="campo3" data-dim=".02" data-nieve=".3" data-estrellas="1">
+  <div class="colgado faldon-cap" data-caida>
+    <div class="pz" data-p="tienda_faldon"><div class="pz-zona">
+      <span class="sobre">capítulo VI</span><h2 class="nom">Campo 3</h2><span class="cota">7 420 m</span><span class="bajo">medianoche en la arista norte</span>
+    </div></div>
+  </div>
+  <div class="paso" data-paso="0">
+    <div class="bloque relato" data-p="tienda_9">
+      <p class="capitular">Medianoche en el hombro de la arista norte. La luna alumbra la cara noroeste y, 2 500 m más abajo, la meseta; a 60 km brilla el Paiku Tso. Se sale de madrugada, con frontal, para tener luz en la arista cimera.</p>
+    </div>
+  </div>
+  <div class="paso" data-paso="1">
+    <div class="colgado memoria" data-caida>
+      <div class="pz" data-p="khata_cuerda"><div class="pz-zona">
+        <span class="sobre">en memoria · 7 de octubre de 2023</span>
+        <p>Dos aludes barrieron la ruta entre los 7 600 y los 8 000 m. Murieron <b>Anna Gutu</b> y su guía <b>Mingmar Sherpa</b>, y <b>Gina Marie Rzucidlo</b> y su guía <b>Tenjen Lama Sherpa</b>. Las dos estadounidenses competían por ser la primera de su país en subir los catorce ochomiles; este era el último que les faltaba.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- X · Cumbre ======================================================================================== -->
+<section class="cap" id="cumbre" data-lamina="cumbre" data-kb="1.04 .46 .46 1.1 .44 .42" data-kb-v="1.02 .5 .5 1.06 .5 .44"
+  data-alt="8027" data-capitulo="Cumbre" data-pines="cumbre" data-dim=".02" data-nieve=".14">
+  <div class="colgado faldon-cap" data-caida>
+    <div class="pz" data-p="tienda_faldon"><div class="pz-zona">
+      <span class="sobre">capítulo VII</span><h2 class="nom">Cumbre</h2><span class="cota">8 008 · 8 027 m</span><span class="bajo">la arista cimera</span>
+    </div></div>
+  </div>
+  <div class="paso" data-paso="0">
+    <div class="pz escarcha" data-p="hielo_escarcha"><div class="pz-zona">
+      <div class="dos-cimas"><div><b>8 008</b><span>cima central</span></div><div><b>8 027</b><span>cima principal</span></div></div>
+    </div></div>
+  </div>
+  <div class="paso" data-paso="1">
+    <div class="bloque relato" data-p="tienda_9">
+      <p class="capitular">La cima central queda 19 m por debajo de la principal y a una o dos horas por la arista. Muchas expediciones se han quedado aquí, y la Himalayan Database no la cuenta como cumbre del Shishapangma.</p>
+    </div>
+  </div>
+  <div class="paso" data-paso="2">
+    <div class="colgado anecdota" data-caida>
+      <div class="pz" data-p="tienda_remiendo"><div class="pz-zona remiendo">
+        <span class="sobre">se cuenta en el campo base que…</span>
+        <p>…Ed Viesturs llegó a la cima central en 1993. Elizabeth Hawley, la cronista del Himalaya, no se la contó: solo valía la principal. Volvió en 2001 con Veikka Gustafsson y cruzó la arista a horcajadas hasta el punto más alto.</p>
+      </div></div>
+    </div>
+  </div>
+  <div class="paso" data-paso="3">
+    <div class="bloque relato" data-p="tienda_9">
+      <p>En el horizonte del este, a entre 90 y 140 km, asoman el <b>Cho Oyu</b>, el <b>Everest</b>, el <b>Lhotse</b> y el <b>Makalu</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- XI · historia ===================================================================================== -->
+<section class="cap historia" id="historia" data-lamina="cumbre" data-kb="1.1 .44 .42 1.24 .5 .34" data-kb-v="1.06 .5 .44 1.14 .5 .38"
+  data-alt="8027" data-capitulo="Historia" data-dim=".55">
+  <div class="colgado faldon-cap" data-caida>
+    <div class="pz" data-p="tienda_faldon"><div class="pz-zona">
+      <span class="sobre">1964 · 2023</span><h2 class="nom">Historia</h2><span class="bajo">el último de los catorce</span>
+    </div></div>
+  </div>
+  <ol class="cronologia">
+    <li class="destacada"><b>1964</b><p><span class="fecha">2 de mayo.</span> Primera ascensión, por la vertiente norte: diez alpinistas de la expedición china dirigida por Xu Jing. Es el último de los catorce ochomiles en ser escalado.</p></li>
+    <li><b>1980</b><p><span class="fecha">7 de mayo.</span> Segunda ascensión, la primera extranjera: los alemanes Michl Dacher, Wolfgang Schaffert, Günter Sturm y Fritz Zintl, por la misma ruta. El 12 de mayo suben Manfred Sturm y Sigi Hupfauer.</p></li>
+    <li><b>1982</b><p><span class="fecha">27 de mayo.</span> Doug Scott, Alex MacIntyre y Roger Baxter-Jones abren la cara suroeste en estilo alpino, sin reconocerla antes.</p></li>
+    <li><b>1987</b><p><span class="fecha">18 de septiembre.</span> Jerzy Kukuczka y Artur Hajzer, por la arista oeste. Con este cierra Kukuczka sus catorce ochomiles.</p></li>
+    <li class="luto"><b>1999</b><p><span class="fecha">5 de octubre.</span> Un alud sepulta a Alex Lowe y a David Bridges, que preparaban el primer descenso con esquís; Conrad Anker sobrevive.</p></li>
+    <li><b>2005</b><p><span class="fecha">14 de enero.</span> Primera invernal: Simone Moro y Piotr Morawski, por la cara sur, sin oxígeno embotellado.</p></li>
+    <li class="luto"><b>2016</b><p><span class="fecha">27 de abril.</span> David Göttler y Ueli Steck, que aclimataban para la cara sur, encuentran los cuerpos de Lowe y Bridges: el glaciar los había devuelto.</p></li>
+    <li class="luto"><b>2023</b><p><span class="fecha">7 de octubre.</span> Dos aludes en la ruta normal matan a cuatro alpinistas.</p></li>
+  </ol>
+  <div class="paso" data-paso="0">
+    <div class="pz memoria-khata" data-p="khata_seda"><div class="pz-zona">
+      <span class="sobre">en memoria</span>
+      <p>de Alex Lowe y David Bridges, de Anna Gutu, Mingmar Sherpa, Gina Marie Rzucidlo y Tenjen Lama Sherpa, y de todos los que no volvieron del Shishapangma.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- XII · cuaderno de láminas ========================================================================= -->
+<section class="cap laminas" id="laminas" data-lamina="paiku_tso" data-kb="1.1 .4 .5 1.1 .4 .5" data-alt="4760" data-capitulo="Las láminas" data-dim=".78">
+  <h2 class="rotulo-seccion">Las siete láminas</h2>
+  <div class="galeria" id="galeria">
+    <div class="pista-galeria" id="pista-galeria"></div>
+  </div>
+</section>
+
+<!-- XIII · colofón ==================================================================================== -->
+<section class="cap colofon" id="colofon" data-lamina="paiku_tso" data-kb="1.1 .4 .5 1.1 .4 .5" data-alt="4760" data-capitulo="Colofón" data-dim=".82">
+  <div class="bloque relato" data-p="tienda_9">
+    <h3>Cómo está hecha</h3>
+    <p>Las siete láminas están pintadas a pincel seco por código sobre el relieve real: <b>Copernicus DEM GLO-30 y GLO-90</b> © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA. Las siluetas, las ocultaciones y las distancias son las del relieve. El detalle fino, la nieve, las nubes, el agua y la gente están pintados.</p>
+    <p>El campo base avanzado, la ruta, el campo de seracs y la arista cimera están medidos sobre el relieve. Los campos 1, 2 y 3 no tienen coordenadas publicadas: van en su cota habitual, con un margen de 200 a 300 m. Las dos cimas están llevadas a su altura oficial.</p>
+    <p>La historia está contrastada con el <i>American Alpine Journal</i>, el <i>Himalayan Journal</i>, Explorersweb, National Geographic, Guinness World Records, la Encyclopaedia Britannica y Wikipedia; la tabla completa de procedencia está en el README del proyecto.</p>
+    <p><sup class="pv">†</sup> Dato pendiente de verificar con fuentes publicadas.</p>
+    <p>Identidad «Paiku»: la tienda negra de los drokpa, el hielo del Paiku Tso y la seda de las khatas. Tipografías Gloock, Piazzolla y DM Mono (SIL Open Font License).</p>
+    <p><a href="../">← Los 14 ochomiles</a></p>
+  </div>
+</section>
+
+</main>
+
+<noscript><p class="sin-js">Esta web cuenta la historia con el scroll y necesita JavaScript para mostrar las láminas.</p></noscript>
+<script src="js/shishapangma.js" defer></script>
+</body>
+</html>

@@ -2,6 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": false,
   "trailingSlash": true,
+  "redirects": [
+    { "source": "/shisha-pangma", "destination": "/shishapangma/", "permanent": false },
+    { "source": "/xixabangma", "destination": "/shishapangma/", "permanent": false },
+    { "source": "/gosainthan", "destination": "/shishapangma/", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(.*)\\.(webp|png|jpg|woff2|svg|mp3|ogg|json)",
