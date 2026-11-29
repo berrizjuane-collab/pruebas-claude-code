@@ -1,0 +1,308 @@
+<title>Plantillas Thak Khola</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Martel:wght@400;700&family=Kalam:wght@400;700&display=swap">
+<style>
+  /* Identidad «Thak Khola» del Dhaulagiri: un solo tema oscuro a propósito (humo de enebro).
+     Maqueta: una columna de lectura; cada familia de plantilla es una lámina de boceto con su ficha. */
+  :root {
+    color-scheme: dark;
+    --humo: #1E1917;      /* fondo */
+    --cal: #EEE8DD;       /* letreros, paneles, texto sobre oscuro */
+    --hollin: #2B2320;    /* texto sobre claro */
+    --rojo: #A8322C;      /* rojo de chorten */
+    --pizarra: #45505C;   /* pizarra de tejado */
+    --manzano: #86963F;
+    --yak: #8A7B6E;       /* lana de yak */
+    --cal-2: #DCD5C8;     /* cal en sombra */
+    --humo-2: #2A2321;    /* humo un punto más claro, para bloques */
+    --t-titulo: 'Yatra One', 'Martel', Georgia, serif;
+    --t-texto: 'Martel', Georgia, 'Times New Roman', serif;
+    --t-mano: 'Kalam', 'Comic Sans MS', cursive;
+  }
+  html, body { background: var(--humo); color: var(--cal); }
+  body { font-family: var(--t-texto); font-size: 16px; line-height: 1.6; }
+  .envoltura { max-width: 760px; margin: 0 auto; padding-block: 28px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid; gap: 44px; }
+  h1, h2, h3 { font-family: var(--t-titulo); font-weight: 400; text-wrap: balance; line-height: 1.1; }
+  .cabeza h1 { font-size: clamp(34px, 8vw, 52px); }
+  .cabeza h1 small { display: block; font-size: .42em; color: var(--rojo); margin-top: 6px; }
+  .cabeza p { color: #C9BFB3; max-width: 62ch; margin-top: 12px; }
+  .dhaka-tira { height: 16px; background-color: var(--hollin);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' viewBox='0 0 32 16'%3E%3Crect width='32' height='16' fill='%232B2320'/%3E%3Cpath d='M0 8 L8 0 L16 8 L8 16 Z' fill='%23A8322C'/%3E%3Cpath d='M16 8 L24 0 L32 8 L24 16 Z' fill='%2345505C'/%3E%3Cpath d='M5 8 L8 5 L11 8 L8 11 Z' fill='%23EEE8DD'/%3E%3Cpath d='M21 8 L24 5 L27 8 L24 11 Z' fill='%2386963F'/%3E%3C/svg%3E"); }
+
+  /* ficha de cada familia */
+  .familia { display: grid; gap: 16px; }
+  .familia > header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .familia > header .letra { font-family: var(--t-titulo); color: var(--rojo); font-size: 30px; }
+  .familia > header h2 { font-size: clamp(24px, 5.6vw, 32px); }
+  .familia > header .material { font-family: var(--t-mano); color: var(--yak); font-size: 17px; }
+  .uso { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 22px; font-size: 14.5px; color: #CFC6BA; }
+  .uso b { display: block; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--yak); font-weight: 700; }
+  .boceto { min-width: 0; }
+  .nota-boceto { font-family: var(--t-mano); color: var(--yak); font-size: 15px; }
+
+  /* A · LETRERO DE LODGE ------------------------------------------------------------------ */
+  .colgado { position: relative; padding-top: 34px; }
+  .colgado::before, .colgado::after { content: ''; position: absolute; top: 0; height: 40px; width: 2px; background: var(--yak); }
+  .colgado::before { left: 18%; transform: rotate(-14deg); transform-origin: top; }
+  .colgado::after { right: 18%; transform: rotate(14deg); transform-origin: top; }
+  .letrero { position: relative; padding: 26px 30px 24px; text-align: center; color: var(--cal);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='120'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .08 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E"),
+      linear-gradient(180deg, transparent 0 32.6%, rgba(0,0,0,.45) 32.6% 33.4%, transparent 33.4% 65.9%, rgba(0,0,0,.45) 65.9% 66.7%, transparent 66.7%),
+      var(--pizarra);
+    border: 6px solid var(--hollin); border-radius: 4px; box-shadow: 0 10px 0 -4px rgba(0,0,0,.35); }
+  .letrero .clavo { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #9a958c; box-shadow: inset -2px -2px 0 rgba(0,0,0,.4); }
+  .letrero .clavo.a { left: 10px; top: 10px; } .letrero .clavo.b { right: 10px; top: 10px; }
+  .letrero .clavo.c { left: 10px; bottom: 10px; } .letrero .clavo.d { right: 10px; bottom: 10px; }
+  .letrero .sobre { font-family: var(--t-mano); font-size: 17px; color: var(--cal-2); }
+  .letrero h3 { font-size: clamp(32px, 8vw, 46px); color: var(--cal); text-shadow: 2px 2px 0 var(--rojo); margin: 4px 0 6px; }
+  .letrero .cota { font-family: var(--t-titulo); font-size: clamp(22px, 5vw, 28px); color: #F2C9C4; }
+  .letrero .bajo { font-size: 14px; color: var(--cal-2); margin-top: 6px; }
+  .letrero.claro { background-color: var(--cal); color: var(--hollin); }
+  .letrero.claro h3 { color: var(--rojo); text-shadow: none; }
+  .letrero.claro .sobre, .letrero.claro .bajo { color: var(--pizarra); }
+  .par { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; align-items: end; }
+  .letrero.claro .menu { font-family: var(--t-mano); color: var(--hollin); font-size: 17px; line-height: 1.5; text-align: left; display: inline-block; margin-top: 6px; }
+  .letrero.claro .menu span { color: var(--rojo); }
+
+  /* B · MURO DE CAL DE MARPHA ------------------------------------------------------------- */
+  .muro { position: relative; }
+  .lena { height: 34px; margin: 0 6px -4px; position: relative; z-index: 1;
+    background:
+      radial-gradient(circle at 50% 50%, #B7A48E 0 22%, #8A7B6E 23% 44%, #5d5046 45% 50%, transparent 51%) 0 0 / 30px 17px,
+      radial-gradient(circle at 50% 50%, #C2B09A 0 22%, #8A7B6E 23% 44%, #5d5046 45% 50%, transparent 51%) 15px 17px / 30px 17px; }
+  .losa-pizarra { height: 9px; background: var(--pizarra); margin: 0 -4px; position: relative; z-index: 2; border-radius: 2px; }
+  .cal { position: relative; color: var(--hollin); padding: 30px 32px 34px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045' numOctaves='4' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .45 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"),
+      var(--cal);
+    clip-path: polygon(0 0, 100% 0, 100% 96%, 98.5% 100%, 76% 98.6%, 52% 100%, 30% 98.8%, 9% 100%, 0 98%); }
+  .cal h3 { font-size: 26px; color: var(--rojo); margin-bottom: 10px; }
+  .cal p { max-width: 62ch; }
+  .cal p + p { margin-top: 12px; }
+  .cal .zocalo { position: absolute; left: 0; right: 0; bottom: 0; height: 22px;
+    background: linear-gradient(180deg, transparent, rgba(138,123,110,.35)); }
+
+  /* C · PAÑO DHAKA ------------------------------------------------------------------------ */
+  .dhaka { position: relative; padding: 22px; background-color: var(--hollin);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' viewBox='0 0 32 16'%3E%3Crect width='32' height='16' fill='%232B2320'/%3E%3Cpath d='M0 8 L8 0 L16 8 L8 16 Z' fill='%23A8322C'/%3E%3Cpath d='M16 8 L24 0 L32 8 L24 16 Z' fill='%2345505C'/%3E%3Cpath d='M5 8 L8 5 L11 8 L8 11 Z' fill='%23EEE8DD'/%3E%3Cpath d='M21 8 L24 5 L27 8 L24 11 Z' fill='%2386963F'/%3E%3C/svg%3E"); }
+  .dhaka .campo { padding: 22px 24px 20px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 1px, transparent 1px 4px),
+      #241D1B; }
+  .dhaka h3 { font-size: 24px; color: var(--cal); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .dhaka h3 small { font-family: var(--t-mano); font-size: 16px; color: var(--yak); }
+  .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 20px; margin-top: 14px; }
+  .datos div { border-top: 2px solid var(--rojo); padding-top: 8px; }
+  .datos b { display: block; font-family: var(--t-titulo); font-weight: 400; font-size: 26px; color: var(--cal); line-height: 1.1;
+    font-variant-numeric: tabular-nums; }
+  .datos span { font-size: 13px; color: #BFB4A7; }
+  .flecos { height: 16px; margin: 0 22px; background: repeating-linear-gradient(90deg, var(--rojo) 0 2px, transparent 2px 6px); opacity: .9; }
+
+  /* D · LIBRO DE CUENTAS DE LA SAL --------------------------------------------------------- */
+  .libro { position: relative; color: var(--hollin); padding: 22px 24px 26px 64px; background-color: #E6DFD1;
+    background-image:
+      linear-gradient(90deg, transparent 46px, var(--rojo) 46px 47px, transparent 47px 50px, var(--rojo) 50px 51px, transparent 51px),
+      repeating-linear-gradient(180deg, transparent 0 29px, rgba(69,80,92,.45) 29px 30px);
+    background-position: 0 0, 0 18px;
+    box-shadow: 0 1px 0 var(--yak), 0 12px 26px rgba(0,0,0,.35); }
+  .libro::before { content: ''; position: absolute; left: 14px; top: 14px; bottom: 14px; width: 3px;
+    background: repeating-linear-gradient(180deg, var(--rojo) 0 10px, transparent 10px 20px); }
+  .libro::after { content: ''; position: absolute; right: 0; top: 0; width: 34px; height: 34px;
+    background: linear-gradient(225deg, var(--humo) 0 50%, #CFC6B6 50%); }
+  .libro h3 { font-family: var(--t-mano); font-weight: 700; font-size: 26px; color: var(--rojo); line-height: 30px; }
+  .asiento { display: grid; grid-template-columns: 70px 1fr; gap: 0 14px; line-height: 30px; }
+  .asiento .ano { font-family: var(--t-mano); font-weight: 700; color: var(--pizarra); font-size: 19px; }
+  .asiento p { font-size: 15px; }
+  .rayas { font-family: var(--t-mano); color: var(--rojo); letter-spacing: .1em; }
+  .verificar { font-family: var(--t-mano); color: var(--yak); font-size: 14px; line-height: 30px; }
+
+  /* E · ALFORJA DE MULA -------------------------------------------------------------------- */
+  .alforja-caja { display: flex; justify-content: center; }
+  .alforja { position: relative; width: min(100%, 420px); color: var(--cal); }
+  .correa { display: flex; justify-content: space-between; padding: 0 70px; }
+  .correa i { display: block; width: 14px; height: 30px; background: var(--yak); border-radius: 3px 3px 0 0; }
+  .solapa { height: 46px; border-radius: 6px 6px 22px 22px; background:
+      repeating-linear-gradient(90deg, var(--rojo) 0 10px, var(--hollin) 10px 13px, var(--pizarra) 13px 22px, var(--hollin) 22px 25px);
+    position: relative; z-index: 1; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+  .bolsa { margin-top: -12px; padding: 30px 26px 26px; border-radius: 4px 4px 26px 26px; text-align: center;
+    background: repeating-linear-gradient(180deg, var(--pizarra) 0 18px, #3A434D 18px 20px, var(--pizarra) 20px 34px, var(--rojo) 34px 37px);
+    outline: 2px dashed rgba(238,232,221,.45); outline-offset: -9px; }
+  .parche { background: var(--humo-2); padding: 16px 18px; border-radius: 3px; }
+  .parche .eti { font-family: var(--t-mano); color: #F2C9C4; font-size: 17px; }
+  .parche p { font-size: 15.5px; margin-top: 4px; }
+  .borlas { display: flex; justify-content: space-around; padding: 0 40px; }
+  .borlas i { width: 14px; height: 34px; background: var(--rojo); border-radius: 7px 7px 3px 3px; position: relative; }
+  .borlas i::before { content: ''; position: absolute; left: 5px; top: -8px; width: 4px; height: 10px; background: var(--yak); }
+
+  /* SISTEMA -------------------------------------------------------------------------------- */
+  .sistema h2 { font-size: clamp(26px, 6vw, 34px); }
+  .sistema > p { color: #CFC6BA; margin-top: 8px; max-width: 62ch; }
+  .tabla { display: grid; gap: 10px; margin-top: 18px; }
+  .fila { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; padding: 12px 14px; background: var(--humo-2); border-radius: 4px; align-items: center; }
+  .fila .tipo b { display: block; font-size: 15.5px; }
+  .fila .tipo span { font-size: 13.5px; color: #BFB4A7; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--hollin); border: 1px solid var(--yak); white-space: nowrap; }
+  .chip.uno { background: var(--rojo); border-color: var(--rojo); color: var(--cal); }
+  .leyenda { font-size: 13px; color: var(--yak); margin-top: 10px; }
+  .descarte { font-size: 14.5px; color: #CFC6BA; border-left: 3px solid var(--pizarra); padding-left: 14px; }
+  .descarte b { color: var(--cal); }
+  @media (max-width: 480px) {
+    .fila { grid-template-columns: 1fr; }
+    .cal, .letrero { padding-left: 20px; padding-right: 20px; }
+    .libro { padding-left: 58px; padding-right: 16px; }
+    .asiento { grid-template-columns: 56px 1fr; }
+  }
+</style>
+
+<div class="envoltura">
+
+  <header class="cabeza">
+    <h1>Plantillas Thak Khola<small>Dhaulagiri · bocetos de contenedores de texto</small></h1>
+    <p>Cinco familias, cada una salida de un material del Thak Khola y de su gente. Son bocetos para elegir la dirección: la textura, el tamaño y las variantes se afinan después, igual que en el G II. Abajo está el sistema que recomiendo.</p>
+  </header>
+
+  <div class="dhaka-tira" role="presentation"></div>
+
+  <!-- A -->
+  <section class="familia" aria-labelledby="f-a">
+    <header><span class="letra">A</span><h2 id="f-a">Letrero de lodge</h2><span class="material">tabla pintada a mano, colgada con alambre</span></header>
+    <div class="par boceto">
+      <div class="colgado">
+        <div class="letrero">
+          <i class="clavo a"></i><i class="clavo b"></i><i class="clavo c"></i><i class="clavo d"></i>
+          <div class="sobre">bienvenidos al</div>
+          <h3>Campo Base</h3>
+          <div class="cota">4 700 m</div>
+          <div class="bajo">glaciar Chhonbardan · capítulo II</div>
+        </div>
+      </div>
+      <div class="colgado">
+        <div class="letrero claro">
+          <i class="clavo a"></i><i class="clavo b"></i><i class="clavo c"></i><i class="clavo d"></i>
+          <div class="sobre">Marpha · 2 670 m</div>
+          <h3>Dhaulagiri View Lodge</h3>
+          <div class="menu">dal bhat <span>·</span> momo de yak <span>·</span> tarta de manzana<br>chiya caliente <span>·</span> hot shower</div>
+        </div>
+      </div>
+    </div>
+    <div class="uso">
+      <div><b>Para qué</b>Apertura de cada capítulo: nombre del campo y su cota, la portada y el colofón.</div>
+      <div><b>Variantes</b>Pizarra (capítulos de montaña) y cal (capítulos de valle, con el menú escrito a mano).</div>
+      <div><b>Detalle</b>Tablones con su veta, clavos en las esquinas y las letras en cal con sombra roja.</div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="familia" aria-labelledby="f-b">
+    <header><span class="letra">B</span><h2 id="f-b">Muro de cal de Marpha</h2><span class="material">piedra encalada con la leña del invierno apilada encima</span></header>
+    <div class="muro boceto">
+      <div class="lena" role="presentation"></div>
+      <div class="losa-pizarra" role="presentation"></div>
+      <div class="cal">
+        <h3>La ruta normal</h3>
+        <p>Del campo base, la ruta sube por el glaciar Chhonbardan y por la cascada de hielo que baja del collado noreste, a 5 850 m. Allí arranca la arista: cuatro kilómetros de cresta y 2 300 m de desnivel hasta la cima.</p>
+        <p>El Campo 2 ocupa una repisa a 6 500 m y el Campo 3, a 7 300 m, queda al pie de la pirámide cimera. De allí se sale de noche hacia la cumbre.</p>
+        <div class="zocalo" role="presentation"></div>
+      </div>
+    </div>
+    <div class="uso">
+      <div><b>Para qué</b>El texto largo: la narración de la ruta, la historia contada, la explicación de cada lámina.</div>
+      <div><b>Variantes</b>Ancho (escritorio), estrecho de una columna (móvil) y muro corto para un solo párrafo.</div>
+      <div><b>Detalle</b>Cal irregular con el canto bajo gastado; en lo alto, la losa de pizarra y las rodajas de leña.</div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="familia" aria-labelledby="f-c">
+    <header><span class="letra">C</span><h2 id="f-c">Paño dhaka</h2><span class="material">tela tejida en telar, con cenefa de rombos</span></header>
+    <div class="boceto">
+      <div class="dhaka">
+        <div class="campo">
+          <h3>Dhaulagiri I <small>medido sobre el relieve</small></h3>
+          <div class="datos">
+            <div><b>8 167 m</b><span>altitud · 7.ª del mundo</span></div>
+            <div><b>3 400 m</b><span>cara norte sobre el glaciar</span></div>
+            <div><b>5 850 m</b><span>collado noreste, Campo 1</span></div>
+            <div><b>34 km</b><span>hasta el Annapurna I</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="flecos" role="presentation"></div>
+    </div>
+    <div class="uso">
+      <div><b>Para qué</b>Las fichas de datos: cifras, cotas, distancias, la ficha de cada campo y los pies de lámina.</div>
+      <div><b>Variantes</b>Paño (ficha completa) y tira (separador entre capítulos, como la de arriba de esta página).</div>
+      <div><b>Detalle</b>Trama de tejido visible en el campo oscuro, cenefa de rombos rojo, pizarra, cal y manzano, y flecos abajo.</div>
+    </div>
+  </section>
+
+  <!-- D -->
+  <section class="familia" aria-labelledby="f-d">
+    <header><span class="letra">D</span><h2 id="f-d">Libro de cuentas de la sal</h2><span class="material">el cuaderno rayado de un comerciante de Tukuche</span></header>
+    <div class="libro boceto">
+      <h3>Cronología</h3>
+      <div class="asiento"><span class="ano">1808</span><p>Los topógrafos la miden y la tienen por la montaña más alta del mundo.</p></div>
+      <div class="asiento"><span class="ano">1950</span><p>Los franceses de Herzog la reconocen, la juzgan imposible y se van al Annapurna.</p></div>
+      <div class="asiento"><span class="ano">1960</span><p>Primera ascensión por la arista noreste <span class="rayas">||||| |</span></p></div>
+      <div class="verificar">fechas y datos por verificar antes de la web</div>
+    </div>
+    <div class="uso">
+      <div><b>Para qué</b>La cronología de ascensiones, las citas y las notas al margen escritas a mano.</div>
+      <div><b>Variantes</b>Página (cronología), recorte de una línea (cita) y nota al margen sobre las láminas.</div>
+      <div><b>Detalle</b>Renglones azul pizarra, doble margen rojo, costura roja en el lomo y la esquina doblada.</div>
+    </div>
+  </section>
+
+  <!-- E -->
+  <section class="familia" aria-labelledby="f-e">
+    <header><span class="letra">E</span><h2 id="f-e">Alforja de mula</h2><span class="material">bolsa tejida de las caravanas, con borlas de lana roja</span></header>
+    <div class="alforja-caja boceto">
+      <div class="alforja">
+        <div class="correa" role="presentation"><i></i><i></i></div>
+        <div class="solapa" role="presentation"></div>
+        <div class="bolsa">
+          <div class="parche">
+            <div class="eti">en la caravana se cuenta que…</div>
+            <p>En 1960 un avión suizo, el Pilatus Porter «Yeti», llevó cargas y hombres hasta el collado noreste.</p>
+          </div>
+        </div>
+        <div class="borlas" role="presentation"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <div class="uso">
+      <div><b>Para qué</b>Hazañas y anécdotas cortas: una idea por alforja, para salpicar el recorrido.</div>
+      <div><b>Variantes</b>Alforja suelta y par de alforjas a los lados de una lámina (dos datos enfrentados).</div>
+      <div><b>Detalle</b>Franjas tejidas, costura de pespunte, correas de cuero y las borlas que llevan las mulas del Kali Gandaki.</div>
+    </div>
+  </section>
+
+  <div class="dhaka-tira" role="presentation"></div>
+
+  <!-- SISTEMA -->
+  <section class="sistema" aria-labelledby="sis">
+    <h2 id="sis">Sistema recomendado</h2>
+    <p>Tres familias forman la base: el muro de cal para leer, el paño dhaka para los datos y el letrero para abrir cada capítulo. El libro de cuentas y la alforja entran como acentos, solo donde el contenido lo pide. En rojo, la familia principal de cada tipo; en gris, la alternativa.</p>
+    <div class="tabla">
+      <div class="fila"><div class="tipo"><b>Portada y capítulos</b><span>campo, cota, lugar</span></div><div class="chips"><span class="chip uno">A · Letrero</span><span class="chip">C · tira dhaka</span></div></div>
+      <div class="fila"><div class="tipo"><b>Texto de lectura</b><span>ruta, lámina, historia contada</span></div><div class="chips"><span class="chip uno">B · Muro de cal</span><span class="chip">A · Letrero claro</span></div></div>
+      <div class="fila"><div class="tipo"><b>Datos y cifras</b><span>ficha técnica, campos, pies de lámina</span></div><div class="chips"><span class="chip uno">C · Paño dhaka</span><span class="chip">B · muro corto</span></div></div>
+      <div class="fila"><div class="tipo"><b>Cronología y citas</b><span>ascensiones de 1808 a hoy</span></div><div class="chips"><span class="chip uno">D · Libro de cuentas</span><span class="chip">C · Paño dhaka</span></div></div>
+      <div class="fila"><div class="tipo"><b>Hazañas y anécdotas</b><span>un dato suelto, una historia corta</span></div><div class="chips"><span class="chip uno">E · Alforja</span><span class="chip">D · recorte</span></div></div>
+      <div class="fila"><div class="tipo"><b>Altímetro y navegación</b><span>la cota mientras se sube</span></div><div class="chips"><span class="chip uno">ristra de campanillas</span><span class="chip">C · tira dhaka</span></div></div>
+    </div>
+    <p class="leyenda">Si prefieres un sistema más sobrio: solo B, C y A. El libro y la alforja se pueden sustituir por variantes del muro y del paño.</p>
+  </section>
+
+  <section class="descarte">
+    <b>Descartadas a propósito:</b> la madera tallada (las ventanas negras de Tukuche y Marpha), porque las tallas y la ventana ya son la identidad del G I, y la piedra mani, porque las lajas de piedra ya son las del Lhotse.
+  </section>
+
+</div>
