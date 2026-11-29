@@ -1,0 +1,49 @@
+/* Tokens de la identidad «Thak Khola» (Dhaulagiri I). Generado por codigo/tokens.py: no editar a mano. */
+:root {
+  color-scheme: dark;
+  --color-humo: #1E1917;  /* fondo: humo de enebro de las cocinas thakalis */
+  --color-humo-2: #2A2321;  /* superficie oscura, bandas */
+  --color-cal: #EEE8DD;  /* cal de Marpha: letreros claros y texto sobre oscuro */
+  --color-cal-sombra: #D8D0C2;  /* texto secundario sobre oscuro */
+  --color-hollin: #2B2320;  /* texto sobre cal */
+  --color-rojo: #A8322C;  /* rojo de chorten: acento, títulos, la ruta (solo tamaños grandes sobre oscuro) */
+  --color-rojo-texto: #E08A80;  /* rojo legible sobre humo (enlaces, rótulos pequeños) */
+  --color-pizarra: #45505C;  /* pizarra de tejado: marcos, tercera franja del chorten */
+  --color-manzano: #86963F;  /* acento secundario: datos del valle */
+  --color-yak: #8A7B6E;  /* lana de yak: líneas, cuerdas, texto terciario */
+  --color-madera: #7A6A5E;  /* madera curtida de los letreros sin pintar */
+  --color-oxido: #8A4A2C;  /* óxido de los clavos */
+  --color-pizarra-menu: #2B3035;  /* pizarra del menú del lodge */
+  --color-tiza: #E9E6DE;  /* tiza sobre la pizarra del menú */
+  --fuente-titulo: 'Yatra One', 'Martel', Georgia, serif;  /* títulos: pincel grueso, latín y devanagari */
+  --fuente-texto: 'Martel', Georgia, 'Times New Roman', serif;  /* texto de lectura (400 y 700) */
+  --fuente-mano: 'Kalam', 'Segoe Print', cursive;  /* notas a mano: menús, tiza, cuaderno */
+  --tamano-xs: clamp(0.74rem, 0.70rem + 0.15vw, 0.82rem);
+  --tamano-s: clamp(0.86rem, 0.82rem + 0.2vw, 0.95rem);
+  --tamano-m: clamp(1.00rem, 0.95rem + 0.3vw, 1.12rem);
+  --tamano-l: clamp(1.30rem, 1.10rem + 0.9vw, 1.70rem);
+  --tamano-xl: clamp(1.80rem, 1.30rem + 2.4vw, 3.00rem);
+  --tamano-xxl: clamp(2.60rem, 1.60rem + 5.0vw, 5.40rem);
+  --tamano-cifra: clamp(2.20rem, 1.40rem + 4.0vw, 4.60rem);
+  --interlineado-texto: 1.78;
+  --interlineado-titulo: 1.04;
+  --interlineado-mano: 1.35;
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+  --espacio-7: 48px;
+  --espacio-8: 64px;
+  --espacio-9: 96px;
+  --radio-tabla: 6px;
+  --radio-chip: 999px;
+  --sombra-letrero: 0 22px 34px -12px rgba(0,0,0,.55);
+  --sombra-texto-sobre-lamina: 0 1px 2px rgba(0,0,0,.65), 0 0 18px rgba(0,0,0,.35);
+  --movimiento-suave: cubic-bezier(.22,.7,.2,1);
+  --movimiento-balanceo: cubic-bezier(.36,.07,.19,.97);
+  --movimiento-corto: 240ms;
+  --movimiento-medio: 600ms;
+  --movimiento-largo: 1200ms;
+}

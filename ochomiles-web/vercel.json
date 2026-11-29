@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": false,
   "trailingSlash": true,
+  "redirects": [
+    { "source": "/dhaulagiri-i", "destination": "/dhaulagiri/", "permanent": false },
+    { "source": "/dhaulagiri-1", "destination": "/dhaulagiri/", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(.*)\\.(webp|png|jpg|woff2|svg|mp3|ogg|json)",
