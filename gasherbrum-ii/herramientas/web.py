@@ -34,6 +34,6 @@ for n, k in ESCALA.items():
     print(n, im.size, os.path.getsize(dst) // 1024, 'KB')
 # artifact.html: el mismo documento sin doctype ni metas de charset/viewport (el visor de claude.ai las pone)
 src = open(os.path.join(WEB, 'index.html'), encoding='utf-8').read()
-lineas = [l for l in src.split('\n') if not l.startswith(('<!doctype', '<meta charset', '<meta name="viewport"'))]
+lineas = [l for l in src.split('\n') if not l.startswith(('<!doctype', '<html', '<meta charset', '<meta name="viewport"'))]
 open(os.path.join(WEB, 'artifact.html'), 'w', encoding='utf-8').write('\n'.join(lineas))
 print('artifact.html')
