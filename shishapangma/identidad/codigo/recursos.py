@@ -18,7 +18,7 @@ RAIZ = os.path.abspath(os.path.join(AQUI, '..', '..'))
 sys.path.insert(0, os.path.join(RAIZ, 'codigo'))
 import dem          # noqa: E402
 
-OUT = os.path.join(RAIZ, 'identidad', 'recursos')
+OUT = os.path.join(RAIZ, 'identidad', 'propuestas', 'recursos')
 os.makedirs(OUT, exist_ok=True)
 VP = os.path.join(RAIZ, 'vista_previa')
 
