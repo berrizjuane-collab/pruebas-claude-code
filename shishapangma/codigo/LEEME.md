@@ -63,6 +63,17 @@ python3 herramientas/vista_previa.py salida vista_previa
 python3 herramientas/exportar.py salida laminas      # WebP para la web: -h 2560, -v 1440x2880, -g 1280
 ```
 
+Para la web hacen falta también la lámina VII (la ruta normal vista desde el aire) y las proyecciones
+de cimas, campos, rasgos y ruta con la cámara de cada lámina:
+
+```bash
+python3 generar.py web 5120 2880                                 # las siete (ORDEN_WEB = las seis + ruta)
+python3 herramientas/exportar.py salida ../laminas               # WebP -h/-v/-g de las siete
+python3 herramientas/proyectar.py ../datos/proyecciones.json     # rótulos, ruta y perfil para la web
+bash herramientas/copiar_ochomiles.sh                            # (desde shishapangma/) copia a ochomiles-web/
+python3 herramientas/artifact.py                                 # (desde shishapangma/) artifact.html
+```
+
 Todo se mide en unidades U = √(ancho·alto)/1946, así que cualquier tamaño da la misma pintura. Un
 master de 5120 × 2880 tarda de 4 a 5 minutos con 4 núcleos y cabe en 15 GB de RAM; para 8K conviene
 tener más.
@@ -75,6 +86,7 @@ tener más.
 | IV | sp_04_campo_2 | Campo 2 | 28.367 N, 85.766 E · 7 000 m, rellano de la cara NO | ONO (284°) | alba |
 | V | sp_05_campo_3 | Campo 3 | 28.362 N, 85.781 E · 7 450 m, arista norte | NNO (328°) | medianoche, luna |
 | VI | sp_06_cumbre | Cumbre | 28.355 N, 85.778 E · cima central, 8 008 m | SE (131°) | primera hora |
+| VII | sp_07_ruta | La ruta normal (solo web) | 28.532 N, 85.724 E · 11 000 m, en el aire al NNO | SSE (165°) | tarde |
 
 **Reencuadrar.** Cada escena es un diccionario en `escenas.py`:
 
@@ -131,10 +143,11 @@ cielo.py           cielo, cúmulos y mar de nubes
 escena.py          tubería de una lámina y reflejo en el agua
 pintor.py          campo de orientación, cinco pasadas de pinceladas, repintado y acabado
 objetos.py         utilería vectorial: carpas, comedor, banderas, escaladores, yaks, piedras, crestas
-escenas.py         las seis escenas, los campos, la ruta y la arista cimera
+escenas.py         las siete escenas (seis del PDF y la ruta aérea de la web), los campos, la ruta y la arista cimera
 generar.py         línea de órdenes
 pdf_laminas.py     el PDF a partir de los PNG
-herramientas/      campos.py, explorar.py, horizonte.py, renderizar.sh, exportar.py, vista_previa.py, empaquetar.py
+herramientas/      campos.py, explorar.py, horizonte.py, renderizar.sh, exportar.py, vista_previa.py, empaquetar.py,
+                   proyectar.py (proyecciones para la web), copiar_ochomiles.sh, artifact.py
 ```
 
 ## Atribuciones
