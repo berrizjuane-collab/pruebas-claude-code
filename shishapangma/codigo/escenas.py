@@ -50,10 +50,10 @@ TREKKERS = [(214, 104, 38), (64, 112, 168), (196, 58, 44), (92, 140, 70), (226, 
 
 ESCENAS = {
     'paiku_tso': dict(
-        titulo='El macizo desde el Paiku Tso', subtitulo='4 700 m · atardecer · mirando al sur-sureste',
-        texto='El último sol enciende la cara noroeste del Shishapangma, a 66 km, por encima del Paiku Tso, el '
-              'gran lago de la meseta, a 4 580 m. A la derecha del macizo, el Porong Ri y el Langtang Ri; a la '
-              'izquierda, el Molamenqing. Los yaks bajan a beber a la orilla.',
+        titulo='El macizo desde el Paiku Tso', subtitulo='4 760 m · atardecer · mirando al sur-sureste',
+        texto='El último sol enciende el macizo del Shishapangma, a 62 km, y el Paiku Tso, el gran lago de la '
+              'meseta a 4 580 m, lo devuelve del revés. A la izquierda de la cima, el Molamenqing; a la derecha, '
+              'el Porong Ri y el Langtang Ri. Dos yaks pastan junto a las banderas de oración de la península.',
         xy=PAIKU, ojo=2.0, rumbo=163.0, hfov=16.0, cy=0.46, dlod=90000.0, intensidad_luz=1.35,
         sol=(250.0, 4.0), paleta='ocaso', cielo='venus', acabado='ocaso', cielo_E=16.0, cirros=0.14,
         resplandor=(255, 200, 160), resplandor_k=0.12, bruma_D=120000.0, linea_firn=5600.0, nieve_sesgo=9.0,
@@ -70,8 +70,8 @@ ESCENAS = {
     'campo_base': dict(
         titulo='Campo Base Avanzado', subtitulo='5 620 m · tarde · al sur, el glaciar Yebokangjal',
         texto='La caravana de yaks llega al Campo Base Avanzado, en la morrena del glaciar Yebokangjal. Al fondo, '
-              'a 9 km, la vertiente norte del Shishapangma: la cima central a la derecha de la principal, y el '
-              'Molamenqing a la izquierda. La ruta sube por el glaciar, entre los penitentes.',
+              'a 9,5 km y 2 400 m más arriba, la vertiente norte del Shishapangma: la cima central a la derecha de '
+              'la principal y el Molamenqing a la izquierda. La ruta sube por el glaciar hacia la cara noroeste.',
         xy=CAMPOS['CBA'], ojo=1.7, rumbo=178.0, hfov=52.0, cy=0.68,
         sol=(236.0, 30.0), paleta='dorada', cielo='altura', acabado='dia', cielo_E=38.0, bruma_D=120000.0,
         resplandor=(255, 230, 196), resplandor_k=0.18, linea_firn=5800.0, nieve_sesgo=9.0, textura_d=260.0,
@@ -91,9 +91,10 @@ ESCENAS = {
                               dict(tipo='escalador', uv=(0.965, 0.998), alto=0.13, color=(150, 44, 46),
                                    inclinacion=-0.05, piolet=False, mira=-1)])]),
     'campo_1': dict(
-        titulo='Campo 1', subtitulo='6 360 m · media mañana · al sureste, la cara noroeste',
-        texto='Desde la repisa del Campo 1, sobre el campo de seracs, la cara noroeste sube 1 650 m hasta las '
-              'dos cimas. A la derecha, la arista norte; arriba, la cima central y, detrás, la principal.',
+        titulo='Campo 1', subtitulo='6 360 m · media mañana · al oeste, el Porong Ri',
+        texto='Media mañana en la repisa del Campo 1, sobre el campo de seracs del glaciar. Al oeste, a 3,4 km y '
+              '900 m más alto, el Porong Ri cierra el circo; el sol del sureste dibuja sus costillas de roca. La '
+              'ruta sigue a la espalda de la cámara, hacia la cara noroeste y el Campo 2.',
         xy=CAMPOS['C1'], ojo=1.7, rumbo=289.0, hfov=52.0, cy=0.74, bump_roca=1.2,
         sol=(142.0, 30.0), paleta='dia', cielo='altura', acabado='dia', cielo_E=42.0, bruma_D=120000.0,
         linea_firn=5800.0, nieve_sesgo=13.0, bump=0.4, objetos=[dict(tipo='cresta', luz=(250, 248, 242), sombra=(140, 160, 206),
@@ -104,10 +105,10 @@ ESCENAS = {
                               dict(tipo='escalador', uv=(0.62, 0.965), alto=0.13, color=(64, 112, 168),
                                    inclinacion=0.0, mira=-1)])]),
     'campo_2': dict(
-        titulo='Campo 2', subtitulo='7 000 m · alba · al oeste, el Porong Ri y el Langtang',
-        texto='Amanece en el rellano del Campo 2. El sol, a la espalda, enciende las cimas del oeste: el Porong Ri, '
-              'el Langtang Ri y, más lejos, el Langtang Lirung; en el horizonte, a 120 km, el Manaslu. Sobre ellas '
-              'cae la sombra de la Tierra.',
+        titulo='Campo 2', subtitulo='7 000 m · alba · al oeste, el Porong Ri y el Langtang Ri',
+        texto='Amanece en el rellano del Campo 2. El sol, a la espalda, enciende las cimas del oeste: a la '
+              'derecha, el Porong Ri, a 5 km; en el centro, el Langtang Ri, sobre la frontera con Nepal. Encima, '
+              'la sombra de la Tierra y el cinturón rosa del alba.',
         xy=CAMPOS['C2'], ojo=1.7, rumbo=284.0, hfov=50.0, cy=0.60,
         sol=(100.0, 2.5), paleta='alba', cielo='venus', acabado='alba', cielo_E=26.0, bruma_D=140000.0,
         resplandor=(255, 206, 176), resplandor_k=0.10, linea_firn=5800.0, nieve_sesgo=7.5, cirros=0.10,
@@ -118,10 +119,10 @@ ESCENAS = {
                               dict(tipo='escalador', uv=(0.86, 0.965), alto=0.13, color=(64, 112, 168),
                                    inclinacion=0.05, mira=-1)])]),
     'campo_3': dict(
-        titulo='Campo 3', subtitulo='7 420 m · medianoche · al norte, la meseta bajo la luna',
+        titulo='Campo 3', subtitulo='7 450 m · medianoche · al noroeste, la meseta bajo la luna',
         texto='Medianoche en el hombro de la arista norte, antes del ataque a la cima. La luna alumbra la cara '
-              'noroeste y, 3 000 m más abajo, la meseta tibetana; a 65 km brilla el Paiku Tso. Un escalador '
-              'enciende el frontal.',
+              'noroeste y, 2 500 m más abajo, la meseta tibetana; a 60 km, el Paiku Tso. A la izquierda, el '
+              'Porong Ri. En las carpas aún hay luz; un escalador enciende el frontal.',
         xy=C3_VISTA, ojo=1.7, rumbo=328.0, hfov=70.0, cy=0.40,
         sol=(205.0, 34.0), paleta='noche', cielo='noche', acabado='noche', cielo_E=40.0, bruma_D=140000.0,
         linea_firn=5800.0, nieve_sesgo=7.5, bump=0.3, bruma_valle=0.03, reflejo=0.9, intensidad_luz=1.25,
@@ -138,9 +139,9 @@ ESCENAS = {
                               dict(tipo='frontal', uv=(0.742, 0.866), r=0.0034, haz=(0.62, 0.95))])]),
     'cumbre': dict(
         titulo='Cumbre', subtitulo='8 008 m, cima central · primera hora · al sureste, la cima principal',
-        texto='Desde la cima central, donde se detienen casi todas las expediciones, la arista cimera sigue afilada '
-              'hasta la cima principal, 19 m más alta y a 560 m: la última hora de la subida. En el horizonte del '
-              'este, a 90-140 km, el Cho Oyu, el Everest, el Lhotse y el Makalu.',
+        texto='Desde la cima central, donde se han detenido muchas expediciones, la arista cimera sigue afilada '
+              'hasta la cima principal, 19 m más alta. Una cordada la recorre. En el horizonte del este, a '
+              '90-140 km, el Cho Oyu, el Everest, el Lhotse y el Makalu.',
         en_cumbre='Shishapangma Central', ojo=1.7, rumbo=131.0, hfov=48.0, cy=0.40,
         sol=(100.0, 22.0), paleta='dia', cielo='altura', acabado='dia', cielo_E=34.0, bruma_D=150000.0,
         resplandor=(255, 236, 206), resplandor_k=0.20,

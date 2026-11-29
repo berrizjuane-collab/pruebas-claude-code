@@ -1,33 +1,55 @@
-# Dhaulagiri I · 8 167 m — código de reconstrucción de las láminas
+# Shishapangma · 8 027 m — código de reconstrucción de las láminas
 
 Este código **regenera las seis láminas a máxima calidad**. El PDF lleva versiones JPEG comprimidas
 para pesar poco. Con el mismo código, la misma semilla y las mismas versiones de las librerías salen
 los mismos píxeles, a cualquier resolución.
 
-Es el motor de las láminas del Gasherbrum II (pincel seco sobre fondo oscuro: imagen objetivo, campo
-de orientación, cinco pasadas de pinceladas, utilería, repintado y acabado de papel, tiza y viñeta),
-portado al Dhaulagiri con estos cambios:
+Es el motor de las láminas del Gasherbrum II y del Dhaulagiri: pincel seco sobre fondo oscuro, con
+imagen objetivo, campo de orientación, cinco pasadas de pinceladas, utilería, repintado y acabado de
+papel, tiza y viñeta. Al portarlo al Shishapangma, el único ochomil enteramente tibetano, cambia esto:
 
-- **Relieve más fino.** Copernicus DEM GLO-30 (~30 m) en lugar de GLO-90 (~90 m): el nivel fino L0
-  (12,5 m, 44 × 28 km) y el medio L1 (30 m, 150 × 150 km) salen del GLO-30; los horizontes lejanos
-  (L2, 400 m, 700 × 700 km) salen del GLO-90.
-- **Vegetación y lecho de río.** La vertiente nepalí baja a los 2 500 m del Kali Gandaki y a los
-  1 500 m del Myagdi. El sombreado añade bosque bajo la línea de árboles (~3 900 m), prado y matorral
-  alpino hasta ~5 000 m, estepa ocre al norte de la cordillera (sombra de lluvia: Mustang, Dolpo,
-  Hidden Valley) y la grava del lecho del Kali Gandaki.
-- **Línea de nieve propia.** ~4 750 m de media, más alta en las solanas y más baja en las umbrías.
-- **Cascadas de hielo del collado noreste.** La de la ruta (hacia el Chhonbardan) y la del lado del
-  Kali Gandaki, trazadas sobre el DEM.
+- **Relieve hasta el Everest.** Copernicus DEM GLO-30 (~30 m). El nivel fino L0 tiene 12,5 m de
+  rejilla y cubre 44 × 34 km, de la cara sur al pie del glaciar Yebokangjal. El medio L1, a 30 m,
+  cubre 226 × 152 km, del Paiku Tso (norte) al Makalu (este), para que el Cho Oyu, el Everest, el
+  Lhotse y el Makalu de la lámina de la cumbre salgan del GLO-30 y no de una rejilla de 400 m. Los
+  horizontes lejanos (L2, 400 m, 700 × 700 km) salen del GLO-90.
+- **Las dos cimas.** El GLO-30 da la cima central más alta que la principal (7 920 frente a 7 886 m).
+  Las dos se llevan a su cota oficial, 8 008 y 8 027 m. La principal está sobre una arista larga y casi
+  horizontal, así que su máximo se busca con una ventana que se amplía si cae en el borde. Las
+  correcciones grandes (Molamenqing, Makalu: ~200 m) llevan una base más ancha para que no salga una
+  aguja.
+- **La meseta tibetana.** Un mapa de aridez (0 en la vertiente nepalí, 1 al norte del macizo) gobierna:
+  - la línea de nieve: ~5 150 m al sur, ~5 800 m en el Tíbet;
+  - la cota mínima de los glaciares: ~4 400 y ~5 400 m;
+  - la del glaciar cubierto de piedra y las pedreras;
+  - la estepa ocre, que sube hasta ~5 300 m;
+  - los llanos de grava y arena.
+
+  Sin él, los llanos de 4 600 m de la meseta salían como glaciar.
+- **Lagos con reflejo.** El GLO-30 da los lagos planos a cota constante. `terreno.mascara_agua` los
+  detecta: zonas planas al centímetro en 5 × 5 celdas y de más de 4 ha (el Paiku Tso, 293 km², a
+  4 579 m). `escena.reflejar` pinta en ellos el reflejo especular del cuadro:
+  - **Paralaje.** Un punto de agua a distancia d_w refleja lo que la cámara ve con pendiente
+    −s·(1 − 2·d_w/D).
+  - **Ondas.** Ruido alargado en horizontal hace temblar la imagen reflejada.
+  - **Fresnel (Schlick).** El agua es casi un espejo en incidencia rasante y deja ver su fondo
+    azul cuando se mira hacia abajo.
+
+  El pintor los trata como una región propia, de trazo horizontal largo.
+- **Yaks.** `objetos.yak` dibuja los yaks de las caravanas que suben las cargas del campo base chino al
+  avanzado: giba, falda de pelo largo, cuernos en lira, borla roja y, si llevan carga, manta roja con
+  bidones o fardos.
+- **La ruta medida sobre el DEM** (`herramientas/campos.py`, ver §3).
 
 ## 1. Requisitos
 
 ```bash
 python3 -m pip install -r requirements.txt     # numpy, scipy, pillow, numba, tifffile, imagecodecs, reportlab
-python3 descargar_dem.py                       # ~460 MB de teselas Copernicus a data/ (AWS, sin cuenta)
+python3 descargar_dem.py                       # ~720 MB de teselas Copernicus a data/ (AWS, sin cuenta)
 ```
 
-Hace falta Python ≥ 3.10. La primera ejecución construye la caché del relieve: `cache/`, ~850 MB,
-unos 7 minutos y unos 6 GB de RAM.
+Hace falta Python ≥ 3.10. La primera ejecución construye la caché del relieve en `cache/`. Ocupa
+~1,3 GB, tarda unos 10 minutos y usa unos 7 GB de RAM.
 
 ## 2. Reconstruir las láminas (PNG sin pérdida)
 
@@ -35,65 +57,84 @@ unos 7 minutos y unos 6 GB de RAM.
 bash herramientas/renderizar.sh salida               # las seis a 5120 x 2880 (las del PDF)
 bash herramientas/renderizar.sh salida 7680 4320     # 8K: el mismo cuadro con más definición
 python3 generar.py cumbre 3840 2160                  # una sola, a 4K
-python3 pdf_laminas.py salida Dhaulagiri_laminas.pdf # rehace el PDF
+python3 pdf_laminas.py salida Shishapangma_laminas.pdf
+python3 herramientas/empaquetar.py Shishapangma_laminas.pdf Shishapangma_laminas.zip
+python3 herramientas/vista_previa.py salida vista_previa
 python3 herramientas/exportar.py salida laminas      # WebP para la web: -h 2560, -v 1440x2880, -g 1280
 ```
 
 Todo se mide en unidades U = √(ancho·alto)/1946, así que cualquier tamaño da la misma pintura. Un
-master de 5120 × 2880 tarda unos 6 a 8 minutos con 4 núcleos y usa unos 9 GB de RAM. Para 8K
-conviene tener 16 GB o más.
+master de 5120 × 2880 tarda de 5 a 9 minutos con 4 núcleos y usa unos 9 GB de RAM. Para 8K conviene
+tener 16 GB o más.
 
 | # | archivo | lámina | cámara | mira hacia | luz |
 |---|---|---|---|---|---|
-| I | dh_01_poon_hill | El macizo desde Poon Hill | 28.400 N, 83.689 E · 3 210 m | NO (327°) | alba |
-| II | dh_02_campo_base | Campo Base | 28.746 N, 83.502 E · 4 700 m, glaciar Chhonbardan | S (178°) | última hora de la tarde |
-| III | dh_03_campo_1 | Campo 1 | 28.710 N, 83.529 E · 5 850 m, collado NE | OSO (246°) | media mañana |
-| IV | dh_04_campo_2 | Campo 2 | 28.707 N, 83.514 E · 6 500 m, arista NE | E (104°) | atardecer |
-| V | dh_05_campo_3 | Campo 3 | 28.703 N, 83.504 E · 7 300 m, arista NE | NE (46°) | medianoche, luna |
-| VI | dh_06_cumbre | Cumbre | 28.699 N, 83.487 E · arista cimera, 220 m al O de la cima | ONO (290°) | media mañana |
+| I | sp_01_paiku_tso | El macizo desde el Paiku Tso | 28.880 N, 85.565 E · 4 760 m, punta de la península | SSE (163°) | atardecer |
+| II | sp_02_campo_base | Campo Base Avanzado | 28.437 N, 85.775 E · 5 620 m, morrena del Yebokangjal | S (178°) | tarde |
+| III | sp_03_campo_1 | Campo 1 | 28.381 N, 85.754 E · 6 360 m, repisa sobre los seracs | ONO (289°) | media mañana |
+| IV | sp_04_campo_2 | Campo 2 | 28.367 N, 85.766 E · 7 000 m, rellano de la cara NO | ONO (284°) | alba |
+| V | sp_05_campo_3 | Campo 3 | 28.362 N, 85.781 E · 7 450 m, arista norte | NNO (328°) | medianoche, luna |
+| VI | sp_06_cumbre | Cumbre | 28.355 N, 85.778 E · cima central, 8 008 m | SE (131°) | primera hora |
 
-**Reencuadrar.** Cada escena es un diccionario en `escenas.py`: `rumbo`, `hfov` y `cy` (fila del
-horizonte) para el encuadre, `sol` (acimut, elevación) para la luz, la paleta, las nubes y la
-utilería. `herramientas/explorar.py <escena> 960 540 prueba.png` da en segundos la imagen objetivo sin
-pintar, con las cimas rotuladas (blanco = se ve; rojo = queda oculta tras el relieve) y la ruta encima.
-`herramientas/horizonte.py x y` da el perfil del horizonte desde cualquier punto. Para el móvil,
-`exportar.py` recorta 1:2 de la apaisada, centrado donde dice `RECORTE_V`.
+**Reencuadrar.** Cada escena es un diccionario en `escenas.py`:
+
+- `rumbo`, `hfov` y `cy` (fila del horizonte) fijan el encuadre;
+- `sol` (acimut, elevación) fija la luz;
+- la paleta, las nubes, el agua (`reflejo`, `ondas`, `brillo_agua`) y la utilería.
+
+Herramientas para encuadrar:
+
+- `herramientas/explorar.py <escena> 960 540 prueba.png` da en segundos la imagen objetivo sin
+  pintar. Rotula las cimas (blanco = se ve; rojo = queda oculta tras el relieve) y dibuja encima la
+  ruta y los campos.
+- `herramientas/horizonte.py x y` da el perfil del horizonte desde cualquier punto.
+- Para el móvil, `exportar.py` recorta 1:2 de la apaisada, centrado donde dice `RECORTE_V`.
 
 ## 3. Fidelidad topográfica
 
-- **Relieve real.** Copernicus GLO-30 en un radio de 75 km y GLO-90 hasta 350 km. Siluetas, ángulos,
-  ocultaciones y distancias son los de la montaña: el trazado es en perspectiva columna a columna, con
-  curvatura terrestre y refracción.
-- **Correcciones.** Las cimas llevadas a su altura oficial. El GLO-30 da 8 136 m en el Dhaulagiri I;
-  se lleva a 8 167 m con un abultamiento de ~160 m.
+- **Relieve real.** Copernicus GLO-30 del Paiku Tso al Makalu y GLO-90 hasta 350 km. Siluetas, ángulos,
+  ocultaciones y distancias son los de la montaña. El trazado es en perspectiva columna a columna,
+  con curvatura terrestre y refracción. Desde la cima central, el Everest, a 119 km, asoma en el
+  horizonte, y el Molamenqing ya no tapa nada.
+- **Correcciones.** Las cimas se llevan a su altura oficial. El GLO-30 rebaja la principal unos 140 m y
+  el Molamenqing 199 m.
 - **Rasgos de la ruta medidos sobre el DEM** (`herramientas/campos.py`):
-  - el collado noreste, punto de silla entre el Dhaulagiri I y el Tukuche Peak: 5 850 m en
-    28.7103 N, 83.5292 E;
-  - la arista noreste, camino de crestería del collado a la cima, unos 4 km;
-  - la cascada de hielo hacia el glaciar Chhonbardan;
-  - el llano del campo base, a 4 654 m en el DEM.
-- **Campos situados por su cota habitual** sobre la arista: C2 a ~6 500 m y C3 a ~7 300 m. No tienen
-  coordenadas publicadas, así que el margen es de unos 200 a 300 m.
+  - **Campo Base Avanzado.** El rellano (< 9°) a 5 560-5 660 m más cercano a la lengua del glaciar
+    Yebokangjal: 5 618 m en 28.4369 N, 85.7753 E.
+  - **Ruta.** Camino de coste mínimo sobre el GLO-30 que prefiere las pendientes suaves (el glaciar,
+    la pala de nieve, las rampas de la cara noroeste) y castiga las paredes de más de ~35°. Del C3
+    sigue la crestería de la arista norte hasta la cima central.
+  - **Campos.** Están a sus cotas habituales en las crónicas (C1 ~6 400 m, C2 ~7 000 m,
+    C3 ~7 400 m), corridos al rellano más llano cercano: C1 a 6 364 m, en una repisa de 5°; C2 a
+    6 995 m, en un rellano de 4°; C3 a 7 423 m, en el hombro de la arista norte. No tienen
+    coordenadas publicadas, así que el margen es de unos 200 a 300 m. La lámina del C3 se pinta
+    desde 110 m al suroeste del hombro, donde la arista no tapa el norte.
+  - **Arista cimera.** La crestería de la cima central a la principal.
+  - **Campo de seracs.** El tramo de la ruta entre 5 800 y 6 300 m, que se pinta con grietas
+    transversales.
+- **Paiku Tso.** El mirador es la punta de la península que separa los dos lóbulos del lago. Se eligió
+  buscando, en la orilla, el punto en que el macizo sobresale más del horizonte con el lago delante en
+  la línea de mira.
 - **Lo que es procedural.** El detalle por debajo de ~150 m (acanaladuras, bandas de roca, seracs,
-  morrenas), el reparto nieve/roca/vegetación, las nubes y la utilería (carpas, banderas,
-  escaladores).
+  morrenas), el reparto de nieve, roca, estepa y grava, las nubes, las ondas del agua y la utilería
+  (carpas, banderas, escaladores, yaks).
 
 ## 4. Estructura
 
 ```
 descargar_dem.py   teselas Copernicus GLO-30 / GLO-90 desde AWS
 dem.py             lectura de las GeoTIFF y mosaico
-terreno.py         niveles L0/L1/L2, cimas oficiales, afilado, microrrelieve, materiales (caché)
+terreno.py         niveles L0/L1/L2, cimas oficiales, aridez, lagos, afilado, microrrelieve, materiales (caché)
 render3d.py        cámara, trazado del relieve, normales y sombras (numba)
-sombreado.py       imagen objetivo: nieve, roca, hielo, derrubio, vegetación, oclusión, bruma
+sombreado.py       imagen objetivo: nieve, roca, hielo, derrubio, estepa, grava, agua, oclusión, bruma
 cielo.py           cielo, cúmulos y mar de nubes
+escena.py          tubería de una lámina y reflejo en el agua
 pintor.py          campo de orientación, cinco pasadas de pinceladas, repintado y acabado
-objetos.py         utilería vectorial: carpas, comedor, banderas, escaladores, piedras, crestas
-escena.py          tubería de una lámina
-escenas.py         las seis escenas, los campos y la arista
+objetos.py         utilería vectorial: carpas, comedor, banderas, escaladores, yaks, piedras, crestas
+escenas.py         las seis escenas, los campos, la ruta y la arista cimera
 generar.py         línea de órdenes
 pdf_laminas.py     el PDF a partir de los PNG
-herramientas/      campos.py, explorar.py, horizonte.py, renderizar.sh, exportar.py
+herramientas/      campos.py, explorar.py, horizonte.py, renderizar.sh, exportar.py, vista_previa.py, empaquetar.py
 ```
 
 ## Atribuciones

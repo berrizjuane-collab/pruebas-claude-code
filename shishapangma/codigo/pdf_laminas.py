@@ -34,12 +34,12 @@ except Exception:
 
 # ficha de cada lámina: posición de la cámara y orientación (para el pie)
 FICHA = {
-    'poon_hill': '28.400° N  83.689° E  ·  3 210 m (torre, +14 m)  ·  mirando al NO (327°)  ·  Dhaulagiri I a 38 km',
-    'campo_base': '28.746° N  83.502° E  ·  4 700 m  ·  mirando al S (178°)  ·  la cima a 5.5 km y 3 400 m más alta',
-    'campo_1': '28.710° N  83.529° E  ·  5 850 m  ·  mirando al OSO (246°)  ·  la cima a 4.1 km por la arista NE',
-    'campo_2': '28.707° N  83.514° E  ·  6 500 m  ·  mirando al E (104°)  ·  Annapurna I a 33 km',
-    'campo_3': '28.703° N  83.504° E  ·  7 300 m  ·  mirando al NE (46°)  ·  Tukuche Peak a 7 km, 400 m más bajo',
-    'cumbre': '28.699° N  83.487° E  ·  arista cimera, 220 m al O de la cima  ·  mirando al ONO (290°)  ·  Dhaulagiri II a 12 km',
+    'paiku_tso': '28.880° N  85.565° E  ·  4 760 m, 180 m sobre el lago  ·  mirando al SSE (163°)  ·  Shishapangma a 62 km',
+    'campo_base': '28.437° N  85.775° E  ·  5 620 m  ·  mirando al S (178°)  ·  la cima a 9,5 km y 2 400 m más alta',
+    'campo_1': '28.381° N  85.754° E  ·  6 360 m  ·  mirando al ONO (289°)  ·  Porong Ri a 3,4 km y 900 m más alto',
+    'campo_2': '28.367° N  85.766° E  ·  7 000 m  ·  mirando al ONO (284°)  ·  Porong Ri a 5,1 km, Langtang Ri a 8,2 km',
+    'campo_3': '28.362° N  85.781° E  ·  7 450 m  ·  mirando al NNO (328°)  ·  Paiku Tso a 60 km',
+    'cumbre': '28.355° N  85.778° E  ·  cima central, 8 008 m  ·  mirando al SE (131°)  ·  Everest a 119 km',
 }
 
 PW, PH = 1152.0, 760.0          # página apaisada (pt)
