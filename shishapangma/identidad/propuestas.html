@@ -1,0 +1,329 @@
+<title>Identidad del Shishapangma</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Mono:wght@400;500&family=Gloock&family=Piazzolla:ital,opsz,wght@0,8..30,400;0,8..30,600;1,8..30,400&family=Antonio:wght@500;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=ZCOOL+QingKe+HuangYou&display=swap">
+<style>
+/* Layout: muro de exposición oscuro y neutro; cada propuesta es una lámina con su propia piel,
+   imagen arriba (o a la izquierda en pantallas anchas) y su sistema tipográfico y de color debajo. */
+:root {
+  color-scheme: dark;
+  /* muro */
+  --muro: #111216; --muro-2: #191B21; --txt: #E6E5E1; --tenue: #9C9CA6; --filo: #2A2C34;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* A · Cresta */
+  --a-noche: #14161B; --a-roca: #2A2E37; --a-nieve: #EEF1F4; --a-hielo: #9EC0E0; --a-estepa: #A8A27E; --a-alba: #E2A3B7;
+  --a-tit: "Syne", "Arial Black", sans-serif; --a-txt: "Source Serif 4", Georgia, serif; --a-mono: "DM Mono", ui-monospace, monospace;
+  /* B · Paiku */
+  --b-lago: #0E2A5C; --b-noche: #091833; --b-khata: #F2F0EA; --b-pangden: #C23B7C; --b-lungta: #5C8FE0;
+  --b-tit: "Gloock", Georgia, serif; --b-txt: "Piazzolla", Georgia, serif;
+  /* C · 1964 */
+  --c-papel: #E4E2DA; --c-tinta: #1A1A1F; --c-bermellon: #D64022; --c-azul: #2D5FA8; --c-gris: #77756F;
+  --c-tit: "Antonio", "Arial Narrow", sans-serif; --c-txt: "Old Standard TT", Georgia, serif; --c-han: "ZCOOL QingKe HuangYou", "Noto Sans SC", sans-serif;
+}
+* { box-sizing: border-box; }
+body { background: var(--muro); color: var(--txt); font-family: var(--sans); line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 4rem; }
+.marco { max-width: 1180px; margin: 0 auto; display: grid; gap: 3.5rem; }
+.cabecera { padding-block: 3rem 0.5rem; display: grid; gap: 0.9rem; max-width: 760px; }
+.cabecera .eyebrow { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tenue); }
+.cabecera h1 { margin: 0; font: 700 clamp(1.9rem, 4.5vw, 3rem)/1.05 var(--sans); letter-spacing: -0.01em; text-wrap: balance; }
+.cabecera p { margin: 0; color: #C9C8C3; max-width: 64ch; }
+.indice { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+.indice a { color: var(--txt); text-decoration: none; border: 1px solid var(--filo); border-radius: 999px; padding: 0.3rem 0.85rem; font-size: 0.85rem; }
+.indice a:hover, .indice a:focus-visible { border-color: var(--tenue); outline: none; }
+
+/* ---------- tarjeta común ---------- */
+.opcion { border-radius: 6px; overflow: hidden; display: grid; scroll-margin-top: 1rem; }
+.opcion .rotulo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; align-items: baseline;
+  font: 500 0.75rem/1.3 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; padding: 0.9rem 1.4rem; }
+.lienzo { position: relative; aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; }
+.lienzo img.lamina { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.cuerpo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.2rem; padding: 2rem 1.4rem 2.2rem; }
+.cuerpo > * { min-width: 0; }
+.sistema { display: grid; gap: 1.6rem; align-content: start; }
+.sistema h4 { margin: 0 0 0.6rem; font: 600 0.72rem/1.2 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.75; }
+.paleta { display: grid; gap: 0.45rem; }
+.color { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; font-size: 0.86rem; }
+.color .muestra { height: 2.6rem; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(127,127,127,0.25); }
+.color b { display: block; font-weight: 600; }
+.color span { opacity: 0.75; }
+.color code { font: 0.8rem/1 ui-monospace, monospace; opacity: 0.85; }
+.tipos { display: grid; gap: 0.7rem; }
+.tipo { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: 0.8rem; align-items: baseline; }
+.tipo small { font: 600 0.68rem/1.2 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.65; }
+.firma p, .angulo { margin: 0; font-size: 0.92rem; }
+
+/* ---------- A · Cresta ---------- */
+#cresta { background: var(--a-noche); color: var(--a-nieve); }
+#cresta .rotulo { color: var(--a-hielo); border-bottom: 1px solid rgba(158,192,224,0.18); font-family: var(--a-mono); }
+#cresta .lienzo::after { content: ""; position: absolute; inset: 0; background: url("recursos/contornos.svg") center / cover no-repeat; opacity: 0.38; mix-blend-mode: screen; }
+.regla { position: absolute; z-index: 2; top: 6%; bottom: 10%; right: 3.2%; width: 4.2rem; border-right: 1.5px solid var(--a-hielo);
+  font: 500 0.7rem/1 var(--a-mono); color: var(--a-nieve); }
+.regla i { position: absolute; right: 0; display: flex; align-items: center; gap: 0.35rem; font-style: normal; transform: translateY(-50%); }
+.regla i::after { content: ""; width: 0.55rem; height: 1.5px; background: var(--a-hielo); }
+.regla i.marca { color: var(--a-alba); }
+.regla i.marca::after { width: 1.1rem; background: var(--a-alba); }
+.cota { position: absolute; z-index: 2; left: 3.2%; bottom: 7%; font: 500 clamp(0.62rem, 1.4vw, 0.8rem)/1.5 var(--a-mono); color: var(--a-nieve);
+  background: rgba(20,22,27,0.72); padding: 0.35rem 0.6rem; border-left: 2px solid var(--a-alba); }
+#cresta h3 { margin: 0; font: 800 clamp(1.55rem, 3.9vw, 2.75rem)/0.95 var(--a-tit); letter-spacing: 0.05em; overflow-wrap: anywhere; text-transform: uppercase; text-wrap: balance; }
+#cresta .sub { font: 400 0.82rem/1.4 var(--a-mono); color: var(--a-hielo); letter-spacing: 0.04em; margin: 0.8rem 0 1.2rem; }
+#cresta .texto p { font: 400 1.08rem/1.62 var(--a-txt); margin: 0 0 1rem; max-width: 62ch; }
+#cresta .texto p.dato { font: 400 0.82rem/1.5 var(--a-mono); color: var(--a-estepa); }
+#cresta .sistema h4 { color: var(--a-hielo); }
+
+/* ---------- B · Paiku ---------- */
+#paiku { background: var(--b-lago); color: var(--b-khata); }
+#paiku .rotulo { color: var(--b-khata); background: var(--b-noche); }
+.pangden { height: 18px; background: linear-gradient(to bottom,
+  var(--b-pangden) 0 22%, var(--b-khata) 22% 30%, var(--b-lungta) 30% 52%, var(--b-noche) 52% 60%, var(--b-pangden) 60% 74%,
+  var(--b-khata) 74% 80%, var(--b-lungta) 80% 100%); }
+#paiku .reflejo { display: grid; justify-items: start; }
+#paiku h3 { margin: 0; font: 400 clamp(2.6rem, 7vw, 4.8rem)/0.95 var(--b-tit); letter-spacing: 0.005em; }
+#paiku h3.espejo { transform: scaleY(-1); filter: url(#ondas); color: var(--b-lungta); opacity: 0.55; margin-top: -0.06em;
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 78%); mask-image: linear-gradient(to top, #000 10%, transparent 78%); }
+#paiku .sub { font: italic 400 1rem/1.4 var(--b-txt); color: #B9C6E4; margin: 0.2rem 0 1.1rem; }
+#paiku .texto p { font: 400 1.1rem/1.62 var(--b-txt); margin: 0 0 1rem; max-width: 62ch; }
+#paiku .texto .sub + p::first-letter { font: 400 3.4em/0.8 var(--b-tit); float: left; color: var(--b-pangden); margin: 0.08em 0.1em 0 0; }
+#paiku .sistema h4 { color: #B9C6E4; }
+
+/* ---------- C · 1964 ---------- */
+#mil964 { background: var(--c-papel); color: var(--c-tinta); }
+#mil964 .rotulo { color: var(--c-papel); background: var(--c-tinta); font-family: var(--c-tit); font-size: 0.9rem; letter-spacing: 0.18em; }
+.sello { position: absolute; z-index: 2; top: 6%; right: 4%; background: var(--c-bermellon); color: var(--c-papel);
+  font: 400 clamp(1.3rem, 3.6vw, 2.5rem)/1.02 var(--c-han); writing-mode: vertical-rl; text-orientation: upright; padding: 0.45em 0.3em; letter-spacing: 0.05em;
+  border: 3px double rgba(228,226,218,0.85); transform: rotate(-3deg); box-shadow: 2px 2px 0 rgba(26,26,31,0.35); }
+.fecha { position: absolute; z-index: 2; left: 3%; bottom: 6%; background: var(--c-papel); color: var(--c-tinta);
+  font: 700 clamp(0.75rem, 1.9vw, 1.05rem)/1 var(--c-tit); letter-spacing: 0.12em; text-transform: uppercase; padding: 0.45rem 0.7rem;
+  border-left: 6px solid var(--c-bermellon); }
+#mil964 h3 { margin: 0; font: 700 clamp(2.6rem, 7.5vw, 5.4rem)/0.88 var(--c-tit); text-transform: uppercase; letter-spacing: 0.01em; text-wrap: balance; }
+#mil964 h3 em { font-style: normal; color: var(--c-bermellon); }
+#mil964 .sub { font: 500 0.9rem/1.3 var(--c-tit); letter-spacing: 0.16em; text-transform: uppercase; color: var(--c-azul); margin: 0.9rem 0 1.1rem; }
+#mil964 .texto p { font: 400 1.06rem/1.62 var(--c-txt); margin: 0 0 1rem; max-width: 62ch; }
+#mil964 .texto .sub + p::first-letter { font: 700 3.2em/0.82 var(--c-tit); float: left; color: var(--c-bermellon); margin: 0.06em 0.12em 0 0; }
+#mil964 .sistema h4 { color: var(--c-azul); opacity: 1; }
+#mil964 .color .muestra { box-shadow: inset 0 0 0 1px rgba(26,26,31,0.3); }
+
+/* ---------- recomendación ---------- */
+.veredicto { display: grid; gap: 1.4rem; padding: 2rem 1.4rem; background: var(--muro-2); border-radius: 6px; }
+.veredicto h2 { margin: 0; font: 700 clamp(1.4rem, 3vw, 2rem)/1.15 var(--sans); text-wrap: balance; }
+.veredicto p { margin: 0; max-width: 70ch; color: #CFCEC9; }
+.mezclas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.mezcla { border: 1px solid var(--filo); border-radius: 6px; padding: 1rem 1.1rem; display: grid; gap: 0.45rem; align-content: start; }
+.mezcla b { font-size: 0.98rem; }
+.mezcla span { font-size: 0.88rem; color: #BDBCB7; }
+.mezcla .chips { display: flex; gap: 4px; }
+.mezcla .chips i { width: 22px; height: 22px; border-radius: 3px; display: block; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
+.recomendada { border-color: var(--b-pangden); }
+.etiqueta { font: 600 0.68rem/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--b-pangden); }
+.avisos { display: grid; gap: 0.6rem; }
+.avisos ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.45rem; color: #CFCEC9; max-width: 78ch; }
+.pie { color: var(--tenue); font-size: 0.82rem; }
+
+@media (max-width: 820px) {
+  .cuerpo { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; padding: 1.5rem 1rem 1.8rem; }
+  .opcion .rotulo { padding: 0.8rem 1rem; }
+  .regla { width: 3.4rem; font-size: 0.6rem; }
+  .veredicto { padding: 1.5rem 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { #paiku h3.espejo { filter: none; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ondas" x="-5%" y="-20%" width="110%" height="140%">
+    <feTurbulence id="turb" type="fractalNoise" baseFrequency="0.004 0.12" numOctaves="2" seed="7">
+      <animate attributeName="baseFrequency" dur="11s" values="0.004 0.12;0.005 0.15;0.004 0.12" repeatCount="indefinite"/>
+    </feTurbulence>
+    <feDisplacementMap in="SourceGraphic" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<main class="marco">
+  <header class="cabecera">
+    <span class="eyebrow">Shishapangma · 8 027 m · identidad de la web</span>
+    <h1>Tres identidades para el único ochomil enteramente tibetano</h1>
+    <p>Cada propuesta mira la montaña desde un ángulo. «Cresta» es la montaña misma: su roca, su hielo y la meseta que corona. «Paiku» es su gente: los pastores, los yaks y el gran lago. «1964» es su historia: la primera ascensión y el último ochomil en caer. Cada una está montada sobre una de las láminas, con sus fuentes de Google Fonts, su paleta con el papel de cada color y su firma visual.</p>
+    <nav class="indice" aria-label="Propuestas">
+      <a href="#cresta">I · Cresta</a><a href="#paiku">II · Paiku</a><a href="#mil964">III · 1964</a><a href="#recomendacion">Recomendación y mezclas</a>
+    </nav>
+  </header>
+
+  <!-- ================= I · CRESTA ================= -->
+  <section class="opcion" id="cresta" aria-labelledby="t-cresta">
+    <div class="rotulo"><span>I · Cresta</span><span>la montaña: roca, hielo y meseta</span></div>
+    <div class="lienzo">
+      <img class="lamina" src="recursos/alba_c2.jpg" alt="Lámina IV: el alba desde el Campo 2, con el Porong Ri encendido" width="1600" height="900">
+      <div class="regla" aria-hidden="true">
+        <i style="top:0%">8 027</i><i style="top:25%">7 500</i><i class="marca" style="top:50%">C2 · 7 000</i><i style="top:75%">6 500</i><i style="top:100%">6 000</i>
+      </div>
+      <div class="cota">▲ 6 995 m · 28.367 N · 85.766 E · rellano de 4°</div>
+    </div>
+    <div class="cuerpo">
+      <div class="texto">
+        <h3 id="t-cresta">Shishapangma</h3>
+        <p class="sub">CAMPO 2 · 7 000 m · ALBA · AL OESTE, EL PORONG RI</p>
+        <p>Al alba, la sombra de la Tierra se levanta sobre el Porong Ri y el Langtang Ri. El Shishapangma es el único ochomil enteramente tibetano, y su nombre se ha leído como «la cresta sobre los pastos»: una muralla de hielo de 8 000 m sobre los pastos de la meseta.</p>
+        <p class="dato">Curvas de nivel: Copernicus GLO-30, cada 100 m; las maestras, cada 500.</p>
+      </div>
+      <div class="sistema">
+        <p class="angulo">Una identidad de cartógrafo: la letra ancha de Syne tiene la anchura del macizo visto desde la meseta, y todas las cifras van en mono, como en una libreta de campo.</p>
+        <div>
+          <h4>Tipografía</h4>
+          <div class="tipos">
+            <div class="tipo"><small>Títulos</small><span style="font:800 1.5rem/1 var(--a-tit);letter-spacing:.06em">SYNE</span></div>
+            <div class="tipo"><small>Texto</small><span style="font:400 1.1rem/1.2 var(--a-txt)">Source Serif 4</span></div>
+            <div class="tipo"><small>Cotas</small><span style="font:500 0.95rem/1.2 var(--a-mono)">DM Mono · 8 027 m</span></div>
+          </div>
+        </div>
+        <div>
+          <h4>Paleta</h4>
+          <div class="paleta">
+            <div class="color"><i class="muestra" style="background:#14161B"></i><div><b>Granito en sombra</b><span>fondo</span></div><code>#14161B</code></div>
+            <div class="color"><i class="muestra" style="background:#2A2E37"></i><div><b>Gneis</b><span>bloques y superficies</span></div><code>#2A2E37</code></div>
+            <div class="color"><i class="muestra" style="background:#EEF1F4"></i><div><b>Nieve venteada</b><span>texto</span></div><code>#EEF1F4</code></div>
+            <div class="color"><i class="muestra" style="background:#9EC0E0"></i><div><b>Hielo del Yebokangjal</b><span>curvas de nivel, enlaces, líneas</span></div><code>#9EC0E0</code></div>
+            <div class="color"><i class="muestra" style="background:#A8A27E"></i><div><b>Estepa seca</b><span>datos de la meseta</span></div><code>#A8A27E</code></div>
+            <div class="color"><i class="muestra" style="background:#E2A3B7"></i><div><b>Sombra de la Tierra</b><span>acento: la cota del momento</span></div><code>#E2A3B7</code></div>
+          </div>
+        </div>
+        <div class="firma">
+          <h4>Firma visual</h4>
+          <p>Las curvas de nivel reales del macizo, sacadas del mismo relieve que pinta las láminas, corren detrás de títulos e imágenes. Un altímetro con la cota de cada campo acompaña el scroll, y cada cima va marcada con el triángulo de vértice geodésico.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= II · PAIKU ================= -->
+  <section class="opcion" id="paiku" aria-labelledby="t-paiku">
+    <div class="rotulo"><span>II · Paiku</span><span>su gente: pastores, yaks y el lago</span></div>
+    <div class="lienzo">
+      <img class="lamina" src="recursos/paiku.jpg" alt="Lámina I: el macizo reflejado en el Paiku Tso, con dos yaks y banderas de oración" width="1600" height="900">
+    </div>
+    <div class="pangden" aria-hidden="true"></div>
+    <div class="cuerpo">
+      <div class="texto">
+        <div class="reflejo">
+          <h3 id="t-paiku">Paiku Tso</h3>
+          <h3 class="espejo" aria-hidden="true">Paiku Tso</h3>
+        </div>
+        <p class="sub">el lago que devuelve la montaña del revés · 4 580 m</p>
+        <p>A 4 580 m, el gran lago de la meseta devuelve del revés el macizo del Shishapangma, a 62 km. En sus orillas pastan los yaks de los drokpa, los pastores nómadas tibetanos. Son los mismos animales que hoy suben las cargas de las expediciones hasta el Campo Base Avanzado.</p>
+      </div>
+      <div class="sistema">
+        <p class="angulo">Una identidad de agua y lana: el azul hondo del lago enmarca las láminas oscuras como la noche sobre el Paiku, y Gloock tiene el corte de las piedras mani grabadas.</p>
+        <div>
+          <h4>Tipografía</h4>
+          <div class="tipos">
+            <div class="tipo"><small>Títulos</small><span style="font:400 1.6rem/1 var(--b-tit)">Gloock</span></div>
+            <div class="tipo"><small>Texto</small><span style="font:400 1.1rem/1.2 var(--b-txt)">Piazzolla <em>y su cursiva</em></span></div>
+            <div class="tipo"><small>Tibetano</small><span style="font-size:0.85rem;opacity:.85">Sin fuente nueva disponible: ver avisos</span></div>
+          </div>
+        </div>
+        <div>
+          <h4>Paleta</h4>
+          <div class="paleta">
+            <div class="color"><i class="muestra" style="background:#0E2A5C"></i><div><b>Paiku hondo</b><span>fondo</span></div><code>#0E2A5C</code></div>
+            <div class="color"><i class="muestra" style="background:#091833"></i><div><b>Noche sobre el lago</b><span>bloques, pies de lámina</span></div><code>#091833</code></div>
+            <div class="color"><i class="muestra" style="background:#F2F0EA"></i><div><b>Khata</b><span>texto (la seda blanca de las ofrendas)</span></div><code>#F2F0EA</code></div>
+            <div class="color"><i class="muestra" style="background:#C23B7C"></i><div><b>Magenta de pangden</b><span>acento: capitulares, el campo actual</span></div><code>#C23B7C</code></div>
+            <div class="color"><i class="muestra" style="background:#5C8FE0"></i><div><b>Azul lungta</b><span>enlaces, reflejos, cotas</span></div><code>#5C8FE0</code></div>
+          </div>
+        </div>
+        <div class="firma">
+          <h4>Firma visual</h4>
+          <p>El reflejo: cada título tiene debajo su imagen invertida que ondula como el lago, y la misma onda sirve de transición entre capítulos. Las franjas del pangden, el delantal a rayas de las tibetanas, separan las secciones.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= III · 1964 ================= -->
+  <section class="opcion" id="mil964" aria-labelledby="t-1964">
+    <div class="rotulo"><span>III · 1964</span><span>su historia: la primera ascensión, el último ochomil</span></div>
+    <div class="lienzo">
+      <img class="lamina" src="recursos/trama_1964.jpg" alt="Lámina VI en trama de semitono a dos tintas: la arista hasta la cima principal" width="1600" height="900">
+      <div class="sello" lang="zh-Hans">希夏邦马峰</div>
+      <div class="fecha">Vertiente norte · 8 027 m</div>
+    </div>
+    <div class="cuerpo">
+      <div class="texto">
+        <h3 id="t-1964">2 de mayo<br>de <em>1964</em></h3>
+        <p class="sub">Primera ascensión · el último de los catorce</p>
+        <p>Diez alpinistas de la expedición china dirigida por Xu Jing alcanzan la cima del Shishapangma por la vertiente norte. Es el último de los catorce ochomiles en ser escalado, catorce años después del Annapurna.</p>
+      </div>
+      <div class="sistema">
+        <p class="angulo">Una identidad de archivo: la prensa y los carteles de los años sesenta, con titulares estrechos, tinta, bermellón y la montaña reproducida en trama de periódico.</p>
+        <div>
+          <h4>Tipografía</h4>
+          <div class="tipos">
+            <div class="tipo"><small>Títulos</small><span style="font:700 1.6rem/1 var(--c-tit);text-transform:uppercase;letter-spacing:.02em">Antonio</span></div>
+            <div class="tipo"><small>Texto</small><span style="font:400 1.08rem/1.2 var(--c-txt)">Old Standard TT</span></div>
+            <div class="tipo"><small>Acento</small><span style="font:400 1.3rem/1.2 var(--c-han)" lang="zh-Hans">ZCOOL 希夏邦马</span></div>
+          </div>
+        </div>
+        <div>
+          <h4>Paleta</h4>
+          <div class="paleta">
+            <div class="color"><i class="muestra" style="background:#E4E2DA"></i><div><b>Papel de diario</b><span>fondo</span></div><code>#E4E2DA</code></div>
+            <div class="color"><i class="muestra" style="background:#1A1A1F"></i><div><b>Tinta de imprenta</b><span>texto y trama</span></div><code>#1A1A1F</code></div>
+            <div class="color"><i class="muestra" style="background:#D64022"></i><div><b>Bermellón de cartel</b><span>titulares, sello</span></div><code>#D64022</code></div>
+            <div class="color"><i class="muestra" style="background:#2D5FA8"></i><div><b>Azul de cartel</b><span>datos, subtítulos, enlaces</span></div><code>#2D5FA8</code></div>
+            <div class="color"><i class="muestra" style="background:#77756F"></i><div><b>Gris de trama</b><span>pies y texto secundario</span></div><code>#77756F</code></div>
+          </div>
+        </div>
+        <div class="firma">
+          <h4>Firma visual</h4>
+          <p>Las láminas pasan a trama de semitono a dos tintas, como una foto impresa en 1964, y el nombre chino de la montaña va en un sello bermellón. En la web, la trama se resolvería en la pintura original al hacer scroll: del recorte de prensa a la montaña.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RECOMENDACIÓN ================= -->
+  <section class="veredicto" id="recomendacion" aria-labelledby="t-rec">
+    <span class="etiqueta">Recomendación</span>
+    <h2 id="t-rec">Paiku, con las cotas en DM Mono</h2>
+    <p>Es la única identidad que solo podía tener esta montaña: ningún otro ochomil de la serie tiene un Paiku Tso ni una meseta tibetana alrededor. El azul hondo del lago enmarca las láminas oscuras sin competir con ellas. El reflejo nace de la lámina I y sirve, además, de transición entre capítulos en la web. Le sumaría la DM Mono de «Cresta» para cotas y coordenadas, que Paiku no tiene.</p>
+    <div class="mezclas">
+      <div class="mezcla recomendada">
+        <div class="chips"><i style="background:#0E2A5C"></i><i style="background:#F2F0EA"></i><i style="background:#C23B7C"></i><i style="background:#5C8FE0"></i></div>
+        <b>Paiku + DM Mono</b>
+        <span>Gloock y Piazzolla con la paleta del lago; DM Mono de «Cresta» para altitudes, coordenadas y el altímetro.</span>
+      </div>
+      <div class="mezcla">
+        <div class="chips"><i style="background:#0E2A5C"></i><i style="background:#9EC0E0"></i><i style="background:#F2F0EA"></i><i style="background:#C23B7C"></i></div>
+        <b>Fuentes de Cresta, paleta de Paiku</b>
+        <span>Syne, Source Serif 4 y DM Mono sobre el azul del lago. Más técnica y cartográfica, menos cálida.</span>
+      </div>
+      <div class="mezcla">
+        <div class="chips"><i style="background:#0E2A5C"></i><i style="background:#E4E2DA"></i><i style="background:#D64022"></i><i style="background:#1A1A1F"></i></div>
+        <b>Paiku con un capítulo en piel de 1964</b>
+        <span>La web en Paiku y el capítulo de la primera ascensión con la trama, el bermellón y Antonio, como si el scroll abriera un recorte de prensa.</span>
+      </div>
+      <div class="mezcla">
+        <div class="chips"><i style="background:#0E2A5C"></i><i style="background:#5C8FE0"></i><i style="background:#9EC0E0"></i></div>
+        <b>Paiku con las curvas de Cresta</b>
+        <span>Las curvas de nivel reales en azul lungta como textura de fondo de los capítulos de los campos.</span>
+      </div>
+    </div>
+    <div class="avisos">
+      <span class="etiqueta">Alfabetos y datos por verificar</span>
+      <ul>
+        <li><b>Tibetano.</b> Google Fonts solo tiene dos tipografías con escritura tibetana, Jomolhari y Noto Serif Tibetan, y las dos ya se usan en la serie. Si «Paiku» lleva palabras en tibetano, habría que repetir una de ellas solo para esas palabras, o dibujarlas como imagen. La grafía tibetana del nombre debe revisarla un hablante.</li>
+        <li><b>Chino.</b> 希夏邦马峰 (Xixiabangma Feng) es el nombre chino oficial. En «1964» es decorativo; si va en la web, que lo revise alguien que lea chino.</li>
+        <li><b>«La cresta sobre los pastos».</b> Es la lectura del nombre que se atribuye al geólogo Toni Hagen. Hay otras, así que conviene citarla como una interpretación y verificarla en la fuente.</li>
+        <li><b>1964.</b> El 2 de mayo, diez cimeros y la jefatura de Xu Jing salen de fuentes secundarias (Wikipedia, Explorersweb). Para la web los contrastaría con la crónica de la expedición en el Alpine Journal o en fuentes chinas.</li>
+        <li><b>Yaks hasta el Campo Base Avanzado.</b> Es la logística habitual de las expediciones por la vertiente norte. Conviene confirmar si sigue igual en las temporadas recientes.</li>
+      </ul>
+    </div>
+  </section>
+  <p class="pie">Láminas: pincel seco sobre el relieve Copernicus GLO-30 (rama web/shishapangma). Curvas de nivel: el mismo GLO-30, alrededor de las dos cimas.</p>
+</main>
+<script>
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var a = document.querySelector('#turb animate'); if (a) a.remove();
+    }
+  } catch (e) {}
+</script>
