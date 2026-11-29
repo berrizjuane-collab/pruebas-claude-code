@@ -1,0 +1,475 @@
+{
+ "_leeme": "Imágenes a 2x: úsense a la mitad de su tamaño en px CSS. zona_segura.pct = [x, y, ancho, alto] en % de la imagen (sombra incluida). Las de 9 cortes llevan su regla border-image; el friso se repite en x.",
+ "friso_pangden": {
+  "archivo": "friso_pangden.webp",
+  "px": [
+   576,
+   40
+  ],
+  "css_px": [
+   288,
+   20
+  ],
+  "kb": 8,
+  "nota": "friso de pangden: separador y barra de lectura; se repite en x (periodo 576 px)",
+  "periodo": 576,
+  "repetir": "x"
+ },
+ "hielo_9": {
+  "archivo": "hielo_9.webp",
+  "px": [
+   480,
+   480
+  ],
+  "css_px": [
+   240,
+   240
+  ],
+  "kb": 17,
+  "zona_segura": {
+   "nota": "el contenido va en el centro; padding mínimo 22 px CSS"
+  },
+  "nota": "losa de hielo de 9 cortes: fichas y tablas de cualquier tamaño",
+  "corte": 96,
+  "margen": 0,
+  "periodo": 288,
+  "css": "border-width: 48px; border-image: url(hielo_9.webp) 96 fill / 48px round;"
+ },
+ "hielo_burbujas": {
+  "archivo": "hielo_burbujas.webp",
+  "px": [
+   1408,
+   948
+  ],
+  "css_px": [
+   704,
+   474
+  ],
+  "kb": 108,
+  "zona_segura": {
+   "px": [
+    153,
+    137,
+    1100,
+    672
+   ],
+   "pct": [
+    10.91,
+    14.54,
+    78.18,
+    70.93
+   ],
+   "nota": "dentro del bisel"
+  },
+  "nota": "losa de hielo del Paiku Tso: fichas y tablas de datos"
+ },
+ "hielo_escarcha": {
+  "archivo": "hielo_escarcha.webp",
+  "px": [
+   1328,
+   1008
+  ],
+  "css_px": [
+   664,
+   504
+  ],
+  "kb": 295,
+  "zona_segura": {
+   "px": [
+    232,
+    204,
+    864,
+    598
+   ],
+   "pct": [
+    17.47,
+    20.32,
+    65.06,
+    59.37
+   ],
+   "nota": "dentro del bisel; la escarcha ocupa los bordes"
+  },
+  "nota": "losa de hielo del Paiku Tso: una cifra o una cita breve en la ventana"
+ },
+ "hielo_grietas": {
+  "archivo": "hielo_grietas.webp",
+  "px": [
+   1408,
+   948
+  ],
+  "css_px": [
+   704,
+   474
+  ],
+  "kb": 103,
+  "zona_segura": {
+   "px": [
+    153,
+    137,
+    1100,
+    672
+   ],
+   "pct": [
+    10.91,
+    14.54,
+    78.18,
+    70.93
+   ],
+   "nota": "dentro del bisel"
+  },
+  "nota": "losa de hielo del Paiku Tso: notas de fidelidad, avisos"
+ },
+ "khata_9": {
+  "archivo": "khata_9.webp",
+  "px": [
+   480,
+   480
+  ],
+  "css_px": [
+   240,
+   240
+  ],
+  "kb": 10,
+  "zona_segura": {
+   "nota": "padding mínimo 30 px CSS a los lados (bandas tejidas) y 16 arriba y abajo"
+  },
+  "nota": "khata de 9 cortes: citas de cualquier tamaño (flecos a izquierda y derecha)",
+  "corte": 96,
+  "margen": 0,
+  "periodo": 288,
+  "css": "border-width: 48px; border-image: url(khata_9.webp) 96 fill / 48px round;"
+ },
+ "khata_azul": {
+  "archivo": "khata_azul.webp",
+  "px": [
+   1528,
+   768
+  ],
+  "css_px": [
+   764,
+   384
+  ],
+  "kb": 115,
+  "zona_segura": {
+   "px": [
+    239,
+    147,
+    1049,
+    473
+   ],
+   "pct": [
+    15.65,
+    19.17,
+    68.69,
+    61.67
+   ],
+   "nota": "entre las bandas tejidas de los extremos"
+  },
+  "nota": "khata de seda: citas, testimonios y memoria"
+ },
+ "khata_cuerda": {
+  "archivo": "khata_cuerda.webp",
+  "px": [
+   1368,
+   1188
+  ],
+  "css_px": [
+   684,
+   594
+  ],
+  "kb": 116,
+  "zona_segura": {
+   "px": [
+    188,
+    280,
+    992,
+    704
+   ],
+   "pct": [
+    13.74,
+    23.57,
+    72.51,
+    59.26
+   ],
+   "nota": "bajo la solapa y por encima de las bandas tejidas"
+  },
+  "nota": "khata echada sobre una cuerda: memoriales"
+ },
+ "khata_seda": {
+  "archivo": "khata_seda.webp",
+  "px": [
+   1528,
+   768
+  ],
+  "css_px": [
+   764,
+   384
+  ],
+  "kb": 117,
+  "zona_segura": {
+   "px": [
+    239,
+    147,
+    1049,
+    473
+   ],
+   "pct": [
+    15.65,
+    19.17,
+    68.69,
+    61.67
+   ],
+   "nota": "entre las bandas tejidas de los extremos"
+  },
+  "nota": "khata de seda: citas, testimonios y memoria"
+ },
+ "lungta_amarilla": {
+  "archivo": "lungta_amarilla.webp",
+  "px": [
+   488,
+   558
+  ],
+  "css_px": [
+   244,
+   279
+  ],
+  "kb": 27,
+  "zona_segura": {
+   "px": [
+    107,
+    132,
+    273,
+    275
+   ],
+   "pct": [
+    21.97,
+    23.8,
+    56.07,
+    49.32
+   ],
+   "nota": "dentro del marco estampado; la joya central queda detrás de la cifra"
+  },
+  "nota": "bandera lungta: una cifra con su rótulo",
+  "tinta": "clara"
+ },
+ "lungta_azul": {
+  "archivo": "lungta_azul.webp",
+  "px": [
+   488,
+   558
+  ],
+  "css_px": [
+   244,
+   279
+  ],
+  "kb": 22,
+  "zona_segura": {
+   "px": [
+    107,
+    132,
+    273,
+    275
+   ],
+   "pct": [
+    21.97,
+    23.8,
+    56.07,
+    49.32
+   ],
+   "nota": "dentro del marco estampado; la joya central queda detrás de la cifra"
+  },
+  "nota": "bandera lungta: una cifra con su rótulo",
+  "tinta": "oscura"
+ },
+ "lungta_blanca": {
+  "archivo": "lungta_blanca.webp",
+  "px": [
+   488,
+   558
+  ],
+  "css_px": [
+   244,
+   279
+  ],
+  "kb": 27,
+  "zona_segura": {
+   "px": [
+    107,
+    132,
+    273,
+    275
+   ],
+   "pct": [
+    21.97,
+    23.8,
+    56.07,
+    49.32
+   ],
+   "nota": "dentro del marco estampado; la joya central queda detrás de la cifra"
+  },
+  "nota": "bandera lungta: una cifra con su rótulo",
+  "tinta": "clara"
+ },
+ "lungta_roja": {
+  "archivo": "lungta_roja.webp",
+  "px": [
+   488,
+   558
+  ],
+  "css_px": [
+   244,
+   279
+  ],
+  "kb": 21,
+  "zona_segura": {
+   "px": [
+    107,
+    132,
+    273,
+    275
+   ],
+   "pct": [
+    21.97,
+    23.8,
+    56.07,
+    49.32
+   ],
+   "nota": "dentro del marco estampado; la joya central queda detrás de la cifra"
+  },
+  "nota": "bandera lungta: una cifra con su rótulo",
+  "tinta": "oscura"
+ },
+ "lungta_verde": {
+  "archivo": "lungta_verde.webp",
+  "px": [
+   488,
+   558
+  ],
+  "css_px": [
+   244,
+   279
+  ],
+  "kb": 18,
+  "zona_segura": {
+   "px": [
+    107,
+    132,
+    273,
+    275
+   ],
+   "pct": [
+    21.97,
+    23.8,
+    56.07,
+    49.32
+   ],
+   "nota": "dentro del marco estampado; la joya central queda detrás de la cifra"
+  },
+  "nota": "bandera lungta: una cifra con su rótulo",
+  "tinta": "oscura"
+ },
+ "tienda_9": {
+  "archivo": "tienda_9.webp",
+  "px": [
+   480,
+   480
+  ],
+  "css_px": [
+   240,
+   240
+  ],
+  "kb": 56,
+  "zona_segura": {
+   "nota": "el contenido va en el centro; padding mínimo 24 px CSS"
+  },
+  "nota": "paño de tienda de 9 cortes: bloques de relato de cualquier tamaño",
+  "corte": 96,
+  "margen": 0,
+  "periodo": 288,
+  "css": "border-width: 48px; border-image: url(tienda_9.webp) 96 fill / 48px round;"
+ },
+ "tienda_faldon": {
+  "archivo": "tienda_faldon.webp",
+  "px": [
+   1168,
+   1368
+  ],
+  "css_px": [
+   584,
+   684
+  ],
+  "kb": 328,
+  "zona_segura": {
+   "px": [
+    168,
+    229,
+    832,
+    931
+   ],
+   "pct": [
+    14.38,
+    16.77,
+    71.23,
+    68.08
+   ],
+   "nota": "bajo la vara, dentro del dobladillo"
+  },
+  "nota": "faldón de la puerta de la tienda: apertura de capítulo"
+ },
+ "tienda_pano": {
+  "archivo": "tienda_pano.webp",
+  "px": [
+   1408,
+   928
+  ],
+  "css_px": [
+   704,
+   464
+  ],
+  "kb": 314,
+  "zona_segura": {
+   "px": [
+    166,
+    144,
+    1075,
+    640
+   ],
+   "pct": [
+    11.82,
+    15.52,
+    76.36,
+    68.97
+   ],
+   "nota": "dentro del dobladillo; el remiendo, si lo hay, queda abajo a la derecha"
+  },
+  "nota": "paño de tienda negra: relato y anécdotas"
+ },
+ "tienda_remiendo": {
+  "archivo": "tienda_remiendo.webp",
+  "px": [
+   1408,
+   988
+  ],
+  "css_px": [
+   704,
+   494
+  ],
+  "kb": 337,
+  "zona_segura": {
+   "px": [
+    166,
+    150,
+    844,
+    688
+   ],
+   "pct": [
+    11.82,
+    15.18,
+    60.0,
+    69.64
+   ],
+   "nota": "dentro del dobladillo y a la izquierda del remiendo"
+  },
+  "nota": "paño de tienda negra: relato y anécdotas"
+ }
+}
