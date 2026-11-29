@@ -126,7 +126,8 @@ main { position: relative; z-index: 5; }
 .cartel .deva { font: 400 4cqw/1.25 var(--fuente-titulo); color: var(--color-rojo); }
 .cartel .bajo { font-size: 2.15cqw; }
 .entrada { max-width: 34em; margin-top: 3vh; text-align: center; font-size: var(--tamano-m); color: var(--color-cal);
-  text-shadow: var(--sombra-texto-sobre-lamina); padding: 0 8px; }
+  text-shadow: var(--sombra-texto-sobre-lamina); padding: 12px 20px; border-radius: 6px;
+  background: rgba(30,25,23,.58); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 .pista { margin-top: auto; padding-top: 6vh; display: flex; flex-direction: column; align-items: center; gap: 10px;
   font: 400 15px/1 var(--fuente-mano); color: var(--color-cal-sombra); text-shadow: var(--sombra-texto-sobre-lamina); }
 .pista i { width: 16px; height: 20px; border-radius: 8px 8px 3px 3px; background: linear-gradient(90deg, #b9a58c, #EEE8DD 45%, #c7b9a6);
@@ -212,7 +213,7 @@ main { position: relative; z-index: 5; }
 .lamina-g { scroll-snap-align: center; width: min(78vw, 720px); flex: 0 0 auto; }
 .lamina-g .marco { border-style: solid; border-width: 22px; border-image: url(../letreros/tablon_madera_9.webp) 116 / 22px round; border-image-outset: 4px;
   background: var(--color-humo-2); filter: drop-shadow(0 16px 18px rgba(0,0,0,.45)); }
-.lamina-g img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.lamina-g img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .lamina-g h3 { font: 400 var(--tamano-l) / 1.1 var(--fuente-titulo); margin-top: 14px; color: var(--color-cal); }
 .lamina-g h3 small { display: block; font: 400 var(--tamano-xs) / 1.4 var(--fuente-mano); color: var(--color-yak); margin-top: 4px; }
 .lamina-g p { font-size: var(--tamano-s); color: var(--color-cal-sombra); margin-top: 6px; max-width: 60ch; }
