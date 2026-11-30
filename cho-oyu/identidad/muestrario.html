@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muestrario · Meseta</title>
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="plantillas/plantillas.css">
+<link rel="stylesheet" href="piezas.css">
+<style>
+  body { margin: 0; background: var(--color-sombra-del-hielo); color: var(--color-nieve); font-family: var(--fuente-texto); }
+  header { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 18px; padding: 14px max(16px, 4vw);
+    background: rgba(7,26,22,.92); border-bottom: 1px solid var(--color-grieta); }
+  header h1 { margin: 0; font-family: var(--fuente-titulo); font-weight: 800; font-size: 20px; }
+  header p { margin: 0 auto 0 0; font-family: var(--fuente-cotas); font-size: 12px; color: var(--color-caliza); letter-spacing: .08em; }
+  button { font: 500 13px var(--fuente-cotas); color: var(--color-sombra-del-hielo); background: var(--color-diosa-turquesa);
+    border: 0; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  main { padding: 0 max(16px, 4vw) 80px; }
+  .familia h2 { font-family: var(--fuente-titulo); font-weight: 800; font-size: clamp(28px, 4vw, 48px); margin: 56px 0 4px; }
+  .material { margin: 0 0 24px; color: var(--color-nieve-tenue); max-width: 70ch; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 40px 32px; align-items: start; }
+  .ficha { margin: 0; display: grid; gap: 12px; }
+  .escena { display: grid; place-items: center; padding: 28px 12px; border-radius: 6px;
+    background: radial-gradient(120% 120% at 50% 0%, #163f35, var(--color-abismo)); }
+  figcaption { font-family: var(--fuente-cotas); font-size: 12.5px; line-height: 1.5; color: var(--color-nieve-tenue); }
+  figcaption b { color: var(--color-nieve); font-weight: 500; }
+  figcaption .tec { color: var(--color-caliza); }
+  code { font-family: var(--fuente-cotas); }
+  .zonas .pieza { outline: 1px dashed rgba(220,239,229,.55); outline-offset: 0; }
+  .zonas .pieza > .pz, .zonas .pieza.texto { background-color: rgba(255, 92, 92, .2); background-clip: content-box; }
+  .zonas .pieza > .pz { outline: 1px dashed #ff6b6b; outline-offset: -1px; }
+</style>
+</head>
+<body>
+<header><h1>Meseta · muestrario</h1><p>19 piezas · texto real de la web del Cho Oyu</p>
+<button type="button" id="zonas" aria-pressed="false">Ver zonas seguras</button></header>
+<main>
+<section class="familia" id="sastrugi">
+  <h2>Nieve venteada</h2><p class="material">la nieve que el viento talla en la meseta cimera: crestas, cornisas y costras · <i>texto largo y capítulos de montaña</i></p>
+  <div class="rejilla"><figure class="ficha">
+  <div class="escena"><div class="pieza sastrugi-meseta " style="width:min(620px,100%)"><div class="pz"><p class="pz-k">V · Campo 2 · 7 120 m · alba</p>
+<p class="pz-x">El sol, todavía a la espalda, proyecta la sombra del Cho Oyu sobre el Tíbet: una cuña azul que se pierde
+85 km hacia el oeste. Más allá, el alba enciende el Shishapangma, a 89 km.</p></div></div></div>
+  <figcaption><b>sastrugi_meseta.webp</b> · 2912 × 1512 px (2x)<br>
+  <span>Texto de los capítulos de montaña cuando cabe en una pieza de proporción fija.</span><br><span class="tec">proporción fija 2912:1512; zona segura 19–81 % en x, 22–74 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza sastrugi-meseta-9 texto" style="width:min(560px,100%)"><div class="pz"><p>El Nangpa La es un collado de hielo entre el Tíbet y el valle de Thame. Para los sherpas era el camino
+comercial a Tingri y el de peregrinación a Rongbuk. Por él cruzaban a lomos de yak la sal y la lana de la meseta y el
+grano de los valles del sur.</p>
+<p>Por aquí, según su tradición oral, bajaron del Kham los cuatro clanes que fundaron el pueblo sherpa, entre los
+siglos XV y XVI.</p></div></div></div>
+  <figcaption><b>sastrugi_meseta_9.webp</b> · 1944 × 1944 px (2x)<br>
+  <span>El bloque de lectura de la web: crece con el texto sin deformar el canto.</span><br><span class="tec">9 cortes (<code>border-image</code>), corte 522 · 522 · 576 · 522 px; crece en alto y en ancho</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza sastrugi-cornisa " style="width:min(620px,100%)"><div class="pz"><p class="pz-k">IV · última luz</p><h3 class="pz-t">Campo 1</h3>
+<p class="pz-k">6 400 m · hacia la barrera de hielo</p></div></div></div>
+  <figcaption><b>sastrugi_cornisa.webp</b> · 2902 × 1382 px (2x)<br>
+  <span>Apertura de capítulo: número, nombre y cota bajo la cornisa de nieve.</span><br><span class="tec">proporción fija 2902:1382; zona segura 15–85 % en x, 35–78 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza sastrugi-costra " style="width:min(560px,100%)"><div class="pz"><p class="pz-k">1954 · la tormenta</p>
+<p class="pz-x">A unos 7 000 m, una tormenta rasgó las tiendas de los austriacos y a Herbert Tichy se le congelaron las
+manos. Pasang Dawa Lama y Angnima Sherpa se las calentaron entre los muslos.</p></div></div></div>
+  <figcaption><b>sastrugi_costra.webp</b> · 2524 × 1684 px (2x)<br>
+  <span>Datos duros y avisos: la tormenta, las congelaciones, los límites de la fidelidad.</span><br><span class="tec">proporción fija 2524:1684; zona segura 18–82 % en x, 22–76 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza sastrugi-penacho " style="width:min(340px,100%)"><div class="pz"><p class="pz-k">la carrera de 1954</p><h3 class="pz-t">Tres días</h3>
+<p class="pz-x">Pasang Dawa Lama volvió desde Marlung por el Nangpa La en tres días, para no quedarse fuera de la
+cumbre.</p></div></div></div>
+  <figcaption><b>sastrugi_penacho.webp</b> · 1770 × 2930 px (2x)<br>
+  <span>Columna estrecha y móvil: una anécdota con su título.</span><br><span class="tec">proporción fija 1770:2930; zona segura 17–83 % en x, 37–79 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza sastrugi-bloque " style="width:min(420px,100%)"><div class="pz pz-centro"><p class="pz-cifra">39°</p>
+<p class="pz-k">el resalte de la banda amarilla</p></div></div></div>
+  <figcaption><b>sastrugi_bloque.webp</b> · 2114 × 1554 px (2x)<br>
+  <span>Una cifra o un dato con su rótulo.</span><br><span class="tec">proporción fija 2114:1554; zona segura 18–82 % en x, 18–61 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza sastrugi-ventisquero " style="width:min(760px,100%)"><div class="pz"><p class="pz-k">VI · Campo 3 · 7 450 m · medianoche</p></div></div></div>
+  <figcaption><b>sastrugi_ventisquero.webp</b> · 3040 × 560 px (2x)<br>
+  <span>Pie de lámina y separador: una línea de rótulo sobre el ventisquero.</span><br><span class="tec">proporción fija 3040:560; zona segura 9–91 % en x, 24–72 % en y</span></figcaption>
+</figure></div>
+</section>
+<section class="familia" id="turquesa">
+  <h2>Turquesa</h2><p class="material">la piedra de la Diosa, con su matriz en tela de araña y el pulido de las cuentas · <i>lo esencial: el nombre, la cumbre, las citas y la memoria</i></p>
+  <div class="rejilla"><figure class="ficha">
+  <div class="escena"><div class="pieza turquesa-tabla " style="width:min(600px,100%)"><div class="pz"><p class="pz-k">19 · X · 1954 · 15 h</p><h3 class="pz-t">Gracia de los dioses</h3>
+<p class="pz-x">Herbert Tichy, Sepp Jöchler y Pasang Dawa Lama, sin oxígeno, por la arista noroeste.</p></div></div></div>
+  <figcaption><b>turquesa_tabla.webp</b> · 2708 × 1468 px (2x)<br>
+  <span>Lo esencial: el nombre, la cumbre, una cita corta.</span><br><span class="tec">proporción fija 2708:1468; zona segura 18–82 % en x, 22–78 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza turquesa-tabla-9 texto memoria" style="width:min(560px,100%)"><div class="pz"><p class="pz-k">30 de septiembre de 2006</p>
+<p>Hacia las 10:30, la policía armada china abrió fuego contra un grupo de unos 75 refugiados tibetanos que cruzaban el
+Nangpa La. Murió Kelsang Namtso, monja, de 17 años. Lo vieron decenas de alpinistas desde el Campo Base Avanzado.</p></div></div></div>
+  <figcaption><b>turquesa_tabla_9.webp</b> · 1944 × 1944 px (2x)<br>
+  <span>Citas y memoria de cualquier tamaño; con la clase `memoria`, el lazo de luto.</span><br><span class="tec">9 cortes (<code>border-image</code>), corte 504 · 504 · 504 · 504 px; crece en alto y en ancho</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza turquesa-cabujon " style="width:min(360px,100%)"><div class="pz pz-centro"><p class="pz-cifra">8 188</p><p class="pz-k">metros · la cima</p></div></div></div>
+  <figcaption><b>turquesa_cabujon.webp</b> · 1560 × 1080 px (2x)<br>
+  <span>La cota del momento: en la web, el cabujón de la barra.</span><br><span class="tec">proporción fija 1560:1080; zona segura 23–77 % en x, 26–74 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza turquesa-esquirla " style="width:min(460px,100%)"><div class="pz"><p class="pz-k">el nombre</p>
+<p class="pz-x"><span class="bo" lang="bo">ཇོ་བོ་དབུ་ཡག</span> · <i>jo bo dbu yag</i>. Casi siempre, «la Diosa Turquesa»;
+también se lee «Cabeza poderosa».</p></div></div></div>
+  <figcaption><b>turquesa_esquirla.webp</b> · 1944 × 1424 px (2x)<br>
+  <span>Notas al margen: el topónimo, la etimología.</span><br><span class="tec">proporción fija 1944:1424; zona segura 25–75 % en x, 28–72 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza turquesa-cuentas " style="width:min(760px,100%)"></div></div>
+  <figcaption><b>turquesa_cuentas.webp</b> · 3034 × 474 px (2x)<br>
+  <span>Adorno de cierre y separador de listas: un hilo de cuentas, sin texto.</span><br><span class="tec">proporción fija 3034:474; zona segura 3–97 % en x, 4–96 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza turquesa-teselas " style="width:min(760px,100%)"></div></div>
+  <figcaption><b>turquesa_teselas.webp</b> · 3040 × 540 px (2x)<br>
+  <span>Separador entre capítulos y pie de lámina: sin texto.</span><br><span class="tec">proporción fija 3040:540; zona segura 7–93 % en x, 27–73 % en y</span></figcaption>
+</figure></div>
+</section>
+<section class="familia" id="sal">
+  <h2>Costra de sal</h2><p class="material">la sal de los lagos de la meseta, la mercancía de las caravanas del Nangpa La · <i>datos, cifras y cronologías; el relato de la gente</i></p>
+  <div class="rejilla"><figure class="ficha">
+  <div class="escena"><div class="pieza sal-salar " style="width:min(640px,100%)"><div class="pz"><p class="pz-k">el paso, en fechas</p><dl class="cron">
+<dt>s. XV-XVI</dt><dd>los clanes sherpas cruzan desde el Kham</dd>
+<dt>1952</dt><dd>Shipton e Hillary acampan bajo el paso</dd>
+<dt>1954</dt><dd>los austriacos llegan por aquí al Cho Oyu</dd>
+<dt>~2009</dt><dd>se corta el comercio por el paso</dd></dl></div></div></div>
+  <figcaption><b>sal_salar.webp</b> · 2914 × 1554 px (2x)<br>
+  <span>Cronologías y cifras del paso de la sal.</span><br><span class="tec">proporción fija 2914:1554; zona segura 19–81 % en x, 22–72 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza sal-salar-9 texto" style="width:min(560px,100%)"><div class="pz"><p>Tingri es una llanura alta, a 4 348 m, donde el viento levanta polvo y los rebaños pacen entre
+ruinas. Durante siglos fue la última plaza tibetana antes del Nangpa La: de aquí salían las caravanas de yaks hacia
+el sur, con sal y lana, y aquí llegaban los sherpas del Khumbu a cambiarlas.</p></div></div></div>
+  <figcaption><b>sal_salar_9.webp</b> · 1944 × 1944 px (2x)<br>
+  <span>Relato de la gente y datos de cualquier tamaño.</span><br><span class="tec">9 cortes (<code>border-image</code>), corte 522 · 522 · 576 · 522 px; crece en alto y en ancho</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza sal-ladrillo " style="width:min(480px,100%)"><div class="pz pz-centro"><p class="pz-cifra">5 716</p><p class="pz-k">metros · el collado de hielo</p></div></div></div>
+  <figcaption><b>sal_ladrillo.webp</b> · 2182 × 1382 px (2x)<br>
+  <span>Una cifra grande: la cota del paso, en el ladrillo de sal atado para el yak.</span><br><span class="tec">proporción fija 2182:1382; zona segura 31–69 % en x, 24–76 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza sal-veta " style="width:min(640px,100%)"><div class="pz pz-tabla"><p class="pz-k">los campos, medidos sobre el relieve</p><table class="campos">
+<tr><th>CBA</th><td>5 657 m</td><td>0 km</td></tr><tr><th>C1</th><td>6 396 m</td><td>3,9 km</td></tr>
+<tr><th>C2</th><td>7 120 m</td><td>5,9 km</td></tr><tr><th>C3</th><td>7 445 m</td><td>6,7 km</td></tr>
+<tr><th>cima</th><td>8 188 m</td><td>8,1 km</td></tr></table></div></div></div>
+  <figcaption><b>sal_veta.webp</b> · 2704 × 1424 px (2x)<br>
+  <span>Tablas y datos en columnas.</span><br><span class="tec">proporción fija 2704:1424; zona segura 12–88 % en x, 18–82 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza sal-terron " style="width:min(340px,100%)"><div class="pz pz-centro"><p class="pz-cifra pz-cifra-s">177 m</p>
+<p class="pz-k">del campo medido a la lectura GPS</p></div></div></div>
+  <figcaption><b>sal_terron.webp</b> · 1396 × 1036 px (2x)<br>
+  <span>Una cifra al margen del texto.</span><br><span class="tec">proporción fija 1396:1036; zona segura 25–75 % en x, 26–65 % en y</span></figcaption>
+</figure>
+<figure class="ficha">
+  <div class="escena"><div class="pieza sal-cristal " style="width:min(340px,100%)"><div class="pz pz-centro"><p class="pz-cifra pz-cifra-s">54 km</p><p class="pz-k">de Tingri a la cima</p></div></div></div>
+  <figcaption><b>sal_cristal.webp</b> · 1208 × 1208 px (2x)<br>
+  <span>Un número dentro del cristal de sal.</span><br><span class="tec">proporción fija 1208:1208; zona segura 28–72 % en x, 28–72 % en y</span></figcaption>
+</figure></div>
+</section>
+</main>
+<script>
+  const b = document.getElementById('zonas');
+  b.addEventListener('click', () => {
+    const on = document.body.classList.toggle('zonas');
+    b.setAttribute('aria-pressed', on); b.textContent = on ? 'Ocultar zonas seguras' : 'Ver zonas seguras';
+  });
+</script>
+</body>
+</html>

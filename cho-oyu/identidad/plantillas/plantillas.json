@@ -1,0 +1,381 @@
+{
+ "sal_cristal": {
+  "archivo": "sal_cristal.webp",
+  "ancho": 1208,
+  "alto": 1208,
+  "uso": "un número dentro del cristal",
+  "zona": [
+   0.2775,
+   0.2775,
+   0.7225,
+   0.7225
+  ],
+  "zona_px": [
+   335,
+   335,
+   872,
+   872
+  ],
+  "escala": 2.0
+ },
+ "sal_ladrillo": {
+  "archivo": "sal_ladrillo.webp",
+  "ancho": 2182,
+  "alto": 1382,
+  "uso": "una cifra grande (la cota del paso)",
+  "zona": [
+   0.3093,
+   0.2407,
+   0.6907,
+   0.7593
+  ],
+  "zona_px": [
+   675,
+   332,
+   1507,
+   1049
+  ],
+  "escala": 2.0
+ },
+ "sal_salar": {
+  "archivo": "sal_salar.webp",
+  "ancho": 2914,
+  "alto": 1554,
+  "uso": "cronologías y cifras del paso",
+  "zona": [
+   0.1925,
+   0.222,
+   0.8075,
+   0.7224
+  ],
+  "zona_px": [
+   561,
+   345,
+   2353,
+   1122
+  ],
+  "escala": 2.0
+ },
+ "sal_salar_9": {
+  "archivo": "sal_salar_9.webp",
+  "ancho": 1944,
+  "alto": 1944,
+  "uso": "datos de cualquier tamaño (border-image)",
+  "zona": [
+   0.2222,
+   0.2222,
+   0.7778,
+   0.7778
+  ],
+  "zona_px": [
+   432,
+   432,
+   1512,
+   1512
+  ],
+  "escala": 2.0,
+  "nueve": [
+   522,
+   522,
+   576,
+   522
+  ]
+ },
+ "sal_terron": {
+  "archivo": "sal_terron.webp",
+  "ancho": 1396,
+  "alto": 1036,
+  "uso": "una cifra al margen",
+  "zona": [
+   0.2542,
+   0.2591,
+   0.7458,
+   0.6483
+  ],
+  "zona_px": [
+   354,
+   268,
+   1041,
+   671
+  ],
+  "escala": 2.0
+ },
+ "sal_veta": {
+  "archivo": "sal_veta.webp",
+  "ancho": 2704,
+  "alto": 1424,
+  "uso": "tablas y datos en columnas",
+  "zona": [
+   0.1154,
+   0.1848,
+   0.8846,
+   0.8152
+  ],
+  "zona_px": [
+   312,
+   263,
+   2392,
+   1160
+  ],
+  "escala": 2.0
+ },
+ "sastrugi_bloque": {
+  "archivo": "sastrugi_bloque.webp",
+  "ancho": 2114,
+  "alto": 1554,
+  "uso": "una cifra o un dato, con su rótulo",
+  "zona": [
+   0.1783,
+   0.1849,
+   0.8217,
+   0.6112
+  ],
+  "zona_px": [
+   377,
+   287,
+   1737,
+   949
+  ],
+  "escala": 2.0
+ },
+ "sastrugi_cornisa": {
+  "archivo": "sastrugi_cornisa.webp",
+  "ancho": 2902,
+  "alto": 1382,
+  "uso": "apertura de capítulo: número, nombre y cota",
+  "zona": [
+   0.1527,
+   0.3518,
+   0.8473,
+   0.7779
+  ],
+  "zona_px": [
+   443,
+   486,
+   2459,
+   1075
+  ],
+  "escala": 2.0
+ },
+ "sastrugi_costra": {
+  "archivo": "sastrugi_costra.webp",
+  "ancho": 2524,
+  "alto": 1684,
+  "uso": "datos duros: la tormenta, las congelaciones, los avisos",
+  "zona": [
+   0.1767,
+   0.2221,
+   0.8233,
+   0.7594
+  ],
+  "zona_px": [
+   446,
+   374,
+   2078,
+   1278
+  ],
+  "escala": 2.0
+ },
+ "sastrugi_meseta": {
+  "archivo": "sastrugi_meseta.webp",
+  "ancho": 2912,
+  "alto": 1512,
+  "uso": "texto largo de los capítulos de montaña",
+  "zona": [
+   0.1923,
+   0.2222,
+   0.8077,
+   0.7407
+  ],
+  "zona_px": [
+   560,
+   336,
+   2352,
+   1120
+  ],
+  "escala": 2.0
+ },
+ "sastrugi_meseta_9": {
+  "archivo": "sastrugi_meseta_9.webp",
+  "ancho": 1944,
+  "alto": 1944,
+  "uso": "bloque de cualquier tamaño (border-image)",
+  "zona": [
+   0.2222,
+   0.2222,
+   0.7778,
+   0.7778
+  ],
+  "zona_px": [
+   432,
+   432,
+   1512,
+   1512
+  ],
+  "escala": 2.0,
+  "nueve": [
+   522,
+   522,
+   576,
+   522
+  ]
+ },
+ "sastrugi_penacho": {
+  "archivo": "sastrugi_penacho.webp",
+  "ancho": 1770,
+  "alto": 2930,
+  "uso": "columna y móvil",
+  "zona": [
+   0.1664,
+   0.3662,
+   0.8336,
+   0.7867
+  ],
+  "zona_px": [
+   294,
+   1073,
+   1475,
+   2305
+  ],
+  "escala": 2.0
+ },
+ "sastrugi_ventisquero": {
+  "archivo": "sastrugi_ventisquero.webp",
+  "ancho": 3040,
+  "alto": 560,
+  "uso": "pie de lámina, separador",
+  "zona": [
+   0.0855,
+   0.24,
+   0.9145,
+   0.7229
+  ],
+  "zona_px": [
+   260,
+   134,
+   2780,
+   404
+  ],
+  "escala": 2.0
+ },
+ "turquesa_cabujon": {
+  "archivo": "turquesa_cabujon.webp",
+  "ancho": 1560,
+  "alto": 1080,
+  "uso": "una cifra: la cota del momento",
+  "zona": [
+   0.2344,
+   0.2593,
+   0.7656,
+   0.7407
+  ],
+  "zona_px": [
+   365,
+   280,
+   1194,
+   800
+  ],
+  "escala": 2.0
+ },
+ "turquesa_cuentas": {
+  "archivo": "turquesa_cuentas.webp",
+  "ancho": 3034,
+  "alto": 474,
+  "uso": "listas, créditos, adorno de cierre",
+  "zona": [
+   0.0254,
+   0.0359,
+   0.9746,
+   0.9641
+  ],
+  "zona_px": [
+   77,
+   17,
+   2957,
+   457
+  ],
+  "escala": 2.0
+ },
+ "turquesa_esquirla": {
+  "archivo": "turquesa_esquirla.webp",
+  "ancho": 1944,
+  "alto": 1424,
+  "uso": "notas al margen",
+  "zona": [
+   0.2539,
+   0.2775,
+   0.7461,
+   0.7225
+  ],
+  "zona_px": [
+   493,
+   395,
+   1450,
+   1028
+  ],
+  "escala": 2.0
+ },
+ "turquesa_tabla": {
+  "archivo": "turquesa_tabla.webp",
+  "ancho": 2708,
+  "alto": 1468,
+  "uso": "el nombre, las citas, los topónimos",
+  "zona": [
+   0.1832,
+   0.2221,
+   0.8168,
+   0.7779
+  ],
+  "zona_px": [
+   496,
+   326,
+   2212,
+   1142
+  ],
+  "escala": 2.0
+ },
+ "turquesa_tabla_9": {
+  "archivo": "turquesa_tabla_9.webp",
+  "ancho": 1944,
+  "alto": 1944,
+  "uso": "cita o nota de cualquier tamaño (border-image)",
+  "zona": [
+   0.2222,
+   0.2222,
+   0.7778,
+   0.7778
+  ],
+  "zona_px": [
+   432,
+   432,
+   1512,
+   1512
+  ],
+  "escala": 2.0,
+  "nueve": [
+   504,
+   504,
+   504,
+   504
+  ]
+ },
+ "turquesa_teselas": {
+  "archivo": "turquesa_teselas.webp",
+  "ancho": 3040,
+  "alto": 540,
+  "uso": "separador entre capítulos, pie de lámina",
+  "zona": [
+   0.0658,
+   0.2685,
+   0.9342,
+   0.7315
+  ],
+  "zona_px": [
+   200,
+   145,
+   2840,
+   395
+  ],
+  "escala": 2.0
+ }
+}

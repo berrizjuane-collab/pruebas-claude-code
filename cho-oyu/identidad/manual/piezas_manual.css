@@ -1,0 +1,39 @@
+/* Generado por manual.py: plantillas.css con las piezas en JPEG para el PDF. */
+/* Piezas de la identidad «Meseta» (Cho Oyu). Generado por codigo/web.py desde plantillas.json. */
+.pieza { position: relative; box-sizing: border-box; container-type: inline-size; }
+.pieza > .pz { box-sizing: border-box; height: 100%; }
+.pieza.sal-cristal { aspect-ratio: 1208 / 1208; background: url(img/sal_cristal.jpg) center / 100% 100% no-repeat; }
+.pieza.sal-cristal > .pz { padding: 27.75% 27.75% 27.75% 27.75%; }
+.pieza.sal-ladrillo { aspect-ratio: 2182 / 1382; background: url(img/sal_ladrillo.jpg) center / 100% 100% no-repeat; }
+.pieza.sal-ladrillo > .pz { padding: 15.25% 30.93% 15.25% 30.93%; }
+.pieza.sal-salar { aspect-ratio: 2914 / 1554; background: url(img/sal_salar.jpg) center / 100% 100% no-repeat; }
+.pieza.sal-salar > .pz { padding: 11.84% 19.25% 14.80% 19.25%; }
+.pieza.sal-salar-9 { border: solid transparent; border-image: url(img/sal_salar_9.jpg) 522 522 576 522 fill / clamp(46px, 12.0vw, 110px) clamp(46px, 12.0vw, 110px) clamp(51px, 13.2vw, 121px) clamp(46px, 12.0vw, 110px) / 0 round; padding: clamp(43px, 11.0vw, 101px) clamp(47px, 12.2vw, 112px) clamp(50px, 12.9vw, 119px) clamp(47px, 12.2vw, 112px); }
+.pieza.sal-terron { aspect-ratio: 1396 / 1036; background: url(img/sal_terron.jpg) center / 100% 100% no-repeat; }
+.pieza.sal-terron > .pz { padding: 19.23% 25.42% 26.10% 25.42%; }
+.pieza.sal-veta { aspect-ratio: 2704 / 1424; background: url(img/sal_veta.jpg) center / 100% 100% no-repeat; }
+.pieza.sal-veta > .pz { padding: 9.73% 11.54% 9.73% 11.54%; }
+.pieza.sastrugi-bloque { aspect-ratio: 2114 / 1554; background: url(img/sastrugi_bloque.jpg) center / 100% 100% no-repeat; }
+.pieza.sastrugi-bloque > .pz { padding: 13.59% 17.83% 28.58% 17.83%; }
+.pieza.sastrugi-cornisa { aspect-ratio: 2902 / 1382; background: url(img/sastrugi_cornisa.jpg) center / 100% 100% no-repeat; }
+.pieza.sastrugi-cornisa > .pz { padding: 16.75% 15.27% 10.58% 15.27%; }
+.pieza.sastrugi-costra { aspect-ratio: 2524 / 1684; background: url(img/sastrugi_costra.jpg) center / 100% 100% no-repeat; }
+.pieza.sastrugi-costra > .pz { padding: 14.82% 17.67% 16.05% 17.67%; }
+.pieza.sastrugi-meseta { aspect-ratio: 2912 / 1512; background: url(img/sastrugi_meseta.jpg) center / 100% 100% no-repeat; }
+.pieza.sastrugi-meseta > .pz { padding: 11.54% 19.23% 13.46% 19.23%; }
+.pieza.sastrugi-meseta-9 { border: solid transparent; border-image: url(img/sastrugi_meseta_9.jpg) 522 522 576 522 fill / clamp(46px, 12.0vw, 110px) clamp(46px, 12.0vw, 110px) clamp(51px, 13.2vw, 121px) clamp(46px, 12.0vw, 110px) / 0 round; padding: clamp(43px, 11.0vw, 101px) clamp(47px, 12.2vw, 112px) clamp(50px, 12.9vw, 119px) clamp(47px, 12.2vw, 112px); }
+.pieza.sastrugi-penacho { aspect-ratio: 1770 / 2930; background: url(img/sastrugi_penacho.jpg) center / 100% 100% no-repeat; }
+.pieza.sastrugi-penacho > .pz { padding: 60.62% 16.64% 35.31% 16.64%; }
+.pieza.sastrugi-ventisquero { aspect-ratio: 3040 / 560; background: url(img/sastrugi_ventisquero.jpg) center / 100% 100% no-repeat; }
+.pieza.sastrugi-ventisquero > .pz { padding: 4.42% 8.55% 5.10% 8.55%; }
+.pieza.turquesa-cabujon { aspect-ratio: 1560 / 1080; background: url(img/turquesa_cabujon.jpg) center / 100% 100% no-repeat; }
+.pieza.turquesa-cabujon > .pz { padding: 17.95% 23.44% 17.95% 23.44%; }
+.pieza.turquesa-cuentas { aspect-ratio: 3034 / 474; background: url(img/turquesa_cuentas.jpg) center / 100% 100% no-repeat; }
+.pieza.turquesa-cuentas > .pz { padding: 0.56% 2.54% 0.56% 2.54%; }
+.pieza.turquesa-esquirla { aspect-ratio: 1944 / 1424; background: url(img/turquesa_esquirla.jpg) center / 100% 100% no-repeat; }
+.pieza.turquesa-esquirla > .pz { padding: 20.33% 25.39% 20.33% 25.39%; }
+.pieza.turquesa-tabla { aspect-ratio: 2708 / 1468; background: url(img/turquesa_tabla.jpg) center / 100% 100% no-repeat; }
+.pieza.turquesa-tabla > .pz { padding: 12.04% 18.32% 12.04% 18.32%; }
+.pieza.turquesa-tabla-9 { border: solid transparent; border-image: url(img/turquesa_tabla_9.jpg) 504 504 504 504 fill / clamp(45px, 11.5vw, 106px) clamp(45px, 11.5vw, 106px) clamp(45px, 11.5vw, 106px) clamp(45px, 11.5vw, 106px) / 0 round; padding: clamp(41px, 10.6vw, 98px) clamp(45px, 11.8vw, 108px) clamp(44px, 11.3vw, 104px) clamp(45px, 11.8vw, 108px); }
+.pieza.turquesa-teselas { aspect-ratio: 3040 / 540; background: url(img/turquesa_teselas.jpg) center / 100% 100% no-repeat; }
+.pieza.turquesa-teselas > .pz { padding: 4.77% 6.58% 4.77% 6.58%; }

@@ -39,7 +39,7 @@ fuente se marca así.
   rumano, lo filmó (Wikipedia; Al Jazeera; ICT; Amnistía Internacional).
 
 ## El nombre
-- ཇོ་བོ་དབུ་ཡ, Wylie jo bo dbu yag. Se traduce como «Diosa Turquesa» (chomo, diosa; yu, turquesa), pero la etimología
+- ཇོ་བོ་དབུ་ཡག, Wylie jo bo dbu yag. Se traduce como «Diosa Turquesa» (chomo, diosa; yu, turquesa), pero la etimología
   no es segura: también se lee «Cabeza poderosa» o «Cabeza del dios» (Wikipedia; acethehimalaya; NASA Earth
   Observatory).
 
@@ -52,3 +52,25 @@ fuente se marca así.
 - Tradición oral (Oppitz): los cuatro protoclanes salieron del Kham (Salmo Gang) en los siglos XV-XVI, cruzaron el
   Nangpa La y se asentaron en el Solu-Khumbu; otros clanes llegaron después de los alrededores de Dingri. Hay
   desacuerdo sobre fechas y ruta exacta (Wikipedia «Sherpa people»; Oppitz 1968; J-STAGE, Anthropological Science).
+
+## Ascensiones y momentos célebres
+- 1952, expedición británica (Joint Himalayan Committee) dirigida por Eric Shipton, con Edmund Hillary, George
+  Lowe y otros, como preparación del Everest de 1953. Campo base el 29 de abril de 1952 en Lunak, bajo el Nangpa
+  La. Una barrera de hielo los detuvo: a 6 800 m según el artículo de la expedición, por encima de 6 650 m (Hillary
+  y Lowe) según el del Cho Oyu; las fuentes no lo concilian. Hillary: «almost a sense of shame that we'd allowed
+  ourselves to admit defeat so easily». Shipton fue sustituido por John Hunt para 1953 (Wikipedia «1952 British
+  Cho Oyu expedition»; Alpine Journal 1953, R. C. Evans; Mark Horrell).
+- 1954, otoño: los suizos de Raymond Lambert, con Claude Kogan, llegan tras explorar el Gaurishankar y el
+  Menlungtse; Lambert y Kogan suben a ~7 800 m y el viento los hace volver (libro «White Fury», 1956). Pasang
+  Dawa Lama, de 42 años, de Namche, enviado a Namche por víveres, vuelve desde Marlung por el Nangpa La en tres
+  días por miedo a que los suizos llegaran antes (Explorersweb; Expeditions Unlimited «Cho Oyu: the clandestine
+  conquest»). Cumbre austriaca el 19 de octubre a las 15 h.
+- 1958: segunda ascensión; Pasang Dawa Lama vuelve a la cima (Wikipedia «Pasang Dawa Lama»).
+- 1959: expedición internacional femenina dirigida por Claude Kogan; a primeros de octubre, un alud cerca del
+  Campo IV mata a Kogan, a la belga Claudine van der Straten-Ponthoz y a dos sherpas (uno de ellos, según las
+  fuentes, Ang Norbu); Dorothea Gravina toma el mando (AAJ; Himalayan Database CHOY59301; Sports Illustrated
+  1959).
+- 1985: primera invernal, 12 de febrero: Maciej Berbeka y Maciej Pawlikowski (expedición polaco-canadiense de
+  Andrzej Zawada), por una vía nueva en el pilar sureste, sin oxígeno; Andrzej Heinrich y Jerzy Kukuczka, tres días
+  después (AAJ; jerzykukuczka.com). Messner lo había intentado en invierno en diciembre de 1982.
+- 1993: primera invernal femenina de un ochomil, en el Cho Oyu (Explorersweb). [nombre por verificar]

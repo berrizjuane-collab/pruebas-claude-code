@@ -1,0 +1,36 @@
+/* Tipografía dentro de las piezas de la identidad «Meseta» (Cho Oyu).
+   Va en unidades de contenedor (cqi): cada `.pieza` es un contenedor (plantillas.css), así que el texto escala con
+   la pieza y cabe en su zona segura a cualquier tamaño.  Necesita tokens.css, fuentes/fuentes.css y
+   plantillas/plantillas.css.
+     .pz          envoltorio del contenido: en las piezas fijas lleva el padding de la zona segura
+     .pz-k        rótulo en Red Hat Mono, versalitas espaciadas
+     .pz-t        título en Unbounded 800
+     .pz-x        texto en Literata
+     .pz-cifra    una cifra grande (con &nbsp; entre millares)
+     .cron        cronología en <dl>;  table.campos: datos en columnas
+     .texto       bloque largo sobre una pieza de 9 cortes (párrafos) */
+.pieza { color: var(--color-sombra-del-hielo); }
+.pz { display: grid; gap: .45em; align-content: center; }
+.pz-centro { justify-items: center; text-align: center; }
+.pz-k { margin: 0; font-family: var(--fuente-cotas); font-size: clamp(10px, 3.4cqi, 14px); letter-spacing: .12em; text-transform: uppercase; opacity: .82; }
+.pz-t { margin: 0; font-family: var(--fuente-titulo); font-weight: 800; font-size: clamp(18px, 7.4cqi, 44px); line-height: 1.02; }
+.pz-x { margin: 0; font-family: var(--fuente-texto); font-size: clamp(13px, 4.1cqi, 19px); line-height: 1.5; }
+.pz-cifra { margin: 0; font-family: var(--fuente-titulo); font-weight: 800; font-size: clamp(30px, 17cqi, 104px); line-height: .9; font-variant-numeric: tabular-nums; }
+.pz-cifra-s { font-size: clamp(26px, 12cqi, 70px); }
+.sal-ladrillo .pz-cifra { font-size: clamp(26px, 10.5cqi, 64px); }
+.pieza.texto { font-family: var(--fuente-texto); font-size: clamp(15.5px, 1.1vw + 9px, 18.5px); line-height: 1.66; }
+.pieza.texto > .pz { display: block; }
+.pieza.texto p { margin: 0; }
+.pieza.texto p + p { margin-top: .85em; }
+.pieza.texto .pz-k { margin-bottom: .6em; }
+.cita { font-style: italic; padding-left: .9em; border-left: 3px solid var(--color-caliza); }
+p.memoria { padding-left: .9em; border-left: 3px solid rgba(11,38,33,.55); }
+.pieza.memoria .pz-k::before { content: ""; display: inline-block; width: .62em; height: .9em; margin-right: .6em; vertical-align: -.1em; background: currentColor; clip-path: polygon(50% 0, 100% 30%, 70% 100%, 50% 62%, 30% 100%, 0 30%); }
+.cron { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .32em .9em; font-size: clamp(11px, 3.4cqi, 15px); line-height: 1.35; }
+.cron dt { font-family: var(--fuente-cotas); font-weight: 500; white-space: nowrap; }
+.cron dd { margin: 0; font-family: var(--fuente-texto); }
+table.campos { border-collapse: collapse; font-family: var(--fuente-cotas); font-size: clamp(11px, 3.6cqi, 16px); font-variant-numeric: tabular-nums; width: 100%; }
+table.campos th { text-align: left; font-family: var(--fuente-titulo); font-weight: 600; padding: .25em .6em .25em 0; }
+table.campos td { padding: .25em .6em; border-top: 1px solid rgba(11,38,33,.18); text-align: right; }
+table.campos tr:first-child td { border-top: 0; }
+.bo { font-family: "Noto Serif Tibetan", Kailasa, "Microsoft Himalaya", serif; font-size: 1.1em; }

@@ -1,0 +1,313 @@
+<title>Cho Oyu</title>
+<link rel="artifact-thumbnail" href="og.jpg">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="El Cho Oyu, de la llanura de Tingri a la meseta cimera: el Nangpa La y las caravanas de sal, la primera ascensión de 1954 con Tichy, Jöchler y Pasang Dawa Lama, y la Diosa Turquesa. Láminas a pincel seco sobre el relieve real.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Literata:ital,wght@0,400;0,600;1,400&family=Red+Hat+Mono:wght@400;500&family=Noto+Serif+Tibetan&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="plantillas/plantillas.css">
+<link rel="stylesheet" href="css/cho-oyu.css">
+<script>document.documentElement.classList.add('js')</script>
+<a class="saltar" href="#tingri">Saltar al relato</a>
+
+<!-- fondo: las láminas en WebGL (y, sin WebGL, dos imágenes que se funden) -->
+<canvas id="fondo" aria-hidden="true"></canvas>
+<div id="respaldo" aria-hidden="true"><img class="rl" alt=""><img class="rl" alt=""></div>
+<div id="velo" aria-hidden="true"></div>
+<div id="marcas" aria-hidden="true"></div>
+<svg id="trazo" aria-hidden="true"><path class="halo"/><path class="ocu"/><path class="vis"/><circle class="cab-halo" r="9"/><circle class="cab" r="4"/></svg>
+
+<header class="barra">
+  <a class="marca" href="../" aria-label="Los 14 ochomiles: volver a la antesala"><span class="m-ser">14</span><span class="m-txt">ochomiles</span></a>
+  <p class="barra-cap" id="barra-cap" aria-live="polite">Cho Oyu</p>
+  <div class="cota" id="cota" aria-label="Cota de la lámina"><span class="c-num" id="cota-num">4 390</span><span class="c-u">m</span></div>
+</header>
+
+<!-- la firma: el horizonte real visto desde la cima; el punto cruza la meseta mientras bajas -->
+<nav class="horizonte" id="horizonte" aria-label="Avance: el horizonte real visto desde la cima del Cho Oyu">
+  <svg viewBox="0 0 1200 210" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="hz-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A4F6E" stop-opacity=".0"/><stop offset="1" stop-color="#0A4F6E" stop-opacity=".55"/></linearGradient></defs>
+    <path class="hz-tierra" id="hz-tierra"/>
+    <line class="hz-h0" x1="0" y1="120" x2="1200" y2="120"/>
+    <path class="hz-linea" id="hz-linea"/>
+    <path class="hz-andado" id="hz-andado"/>
+  </svg>
+  <div class="hz-marcas" id="hz-marcas"></div>
+  <div class="hz-punto" id="hz-punto"><i></i></div>
+  <div class="hz-everest" id="hz-everest" aria-hidden="true">Everest · 8 849 m · +1,2°</div>
+</nav>
+
+<main id="relato">
+
+  <!-- ============================================================ PORTADA -->
+  <section class="cap portada" id="portada" data-lamina="tingri" data-alt="4390" data-capitulo="Cho Oyu" data-kb="1.16 .74 .3 1.04 .70 .32" data-trans="viento" data-dim=".35">
+    <div class="portada-in">
+      <p class="kicker">Los 14 ochomiles · <b>10</b> / 14 · Mahalangur Himal · Nepal y Tíbet</p>
+      <h1 class="titulo-cho"><span>Cho</span> <span>Oyu</span></h1>
+      <p class="cota-gran"><span class="cg-num">8 188</span> <span class="cg-u">m</span></p>
+      <p class="lema">La Diosa Turquesa</p>
+      <p class="entrada">De la llanura de Tingri a la meseta cimera: el paso de la sal, la pequeña expedición de 1954 y el borde donde, por fin, aparece el Everest. Baja para subir.</p>
+      <div class="pieza turquesa-teselas portada-tira" aria-hidden="true"></div>
+      <p class="pista" aria-hidden="true"><span>el punto de abajo es tú, en la meseta cimera</span><i></i></p>
+    </div>
+  </section>
+
+  <!-- ============================================================ I · TINGRI -->
+  <section class="cap" id="tingri" data-lamina="tingri" data-alt="4390" data-capitulo="I · Tingri" data-kb="1.04 .70 .32 1.12 .72 .30" data-trans="viento" data-dim=".2">
+    <div class="cab-cap">
+      <p class="num-cap">I</p>
+      <h2>Tingri</h2>
+      <p class="sub-cap">4 348 m · la llanura · 28.581 N 86.610 E</p>
+    </div>
+    <div class="bloques">
+      <article class="pieza turquesa-tabla b-der aparece" data-anim="venas">
+        <div class="pz">
+          <p class="pz-k">Dingri · la llanura del norte</p>
+          <h3 class="pz-t">A 54 km, la Diosa</h3>
+          <p class="pz-x">Desde el cerro del viejo dzong, el Cho Oyu llena el horizonte del sur. A su izquierda, el Gyachung Kang; más a la izquierda, fuera de la lámina, a 73 km, el Everest.</p>
+        </div>
+      </article>
+      <article class="pieza sal-salar-9 b-izq texto aparece" data-anim="cuarteo">
+        <p>Tingri es una llanura alta, a 4 348 m, donde el viento levanta polvo y los rebaños pacen entre ruinas. Durante siglos fue la última plaza tibetana antes del Nangpa La: de aquí salían las caravanas de yaks hacia el sur, con sal y lana, y aquí llegaban los sherpas del Khumbu a cambiarlas.</p>
+        <p>En Dingri, según la tradición, el maestro indio Padampa Sangye dirigió poco antes de morir, hacia 1117, cien estrofas de consejo a la gente del lugar. Las estrofas se dirigen a ella: <i>gente de Tingri</i>. Dilgo Khyentse Rinpoche las comentó en 1987.</p>
+      </article>
+      <article class="pieza turquesa-esquirla b-der aparece" data-anim="venas">
+        <div class="pz">
+          <p class="pz-k">el nombre</p>
+          <p class="pz-x"><span class="bo" lang="bo">ཇོ་བོ་དབུ་ཡག</span> · <i>jo bo dbu yag</i>. Se traduce casi siempre como «la Diosa Turquesa», pero la etimología no es segura: también se lee «Cabeza poderosa».</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================ II · NANGPA LA -->
+  <section class="cap" id="nangpa" data-lamina="nangpa_la" data-alt="5930" data-capitulo="II · Nangpa La" data-kb="1.10 .62 .45 1.02 .66 .40" data-trans="grieta" data-dim=".18">
+    <div class="cab-cap">
+      <p class="num-cap">II</p>
+      <h2>Nangpa La</h2>
+      <p class="sub-cap">5 716 m · el paso de la sal · 28.108 N 86.588 E</p>
+    </div>
+    <div class="bloques">
+      <article class="pieza sal-ladrillo b-der aparece" data-anim="cuarteo">
+        <div class="pz pz-centro">
+          <p class="pz-cifra">5&nbsp;716</p>
+          <p class="pz-k">metros · el collado de hielo</p>
+        </div>
+      </article>
+      <article class="pieza sastrugi-meseta-9 b-izq texto aparece" data-anim="barrido">
+        <p>El Nangpa La es un collado de hielo entre el Tíbet y el valle de Thame. Para los sherpas era el camino comercial a Tingri y el de peregrinación a Rongbuk. Por él cruzaban a lomos de yak la sal y la lana de la meseta y el grano de los valles del sur.</p>
+        <p>Por aquí, según su tradición oral, bajaron del Kham, en el oriente del Tíbet, los cuatro clanes que fundaron el pueblo sherpa, entre los siglos XV y XVI.</p>
+      </article>
+      <article class="pieza sal-veta b-der aparece" data-anim="cuarteo">
+        <div class="pz pz-tabla">
+          <p class="pz-k">el paso, en fechas</p>
+          <dl class="cron">
+            <dt>s. XV-XVI</dt><dd>los clanes sherpas cruzan desde el Kham</dd>
+            <dt>1952</dt><dd>los británicos de Shipton e Hillary acampan en Lunak, bajo el paso</dd>
+            <dt>1954</dt><dd>Tichy, Jöchler y Pasang Dawa Lama llegan por aquí al Cho Oyu</dd>
+            <dt>2006</dt><dd>30 de septiembre: muere Kelsang Namtso</dd>
+            <dt>~2009</dt><dd>se corta el comercio por el paso</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="pieza turquesa-tabla-9 b-izq texto memoria aparece" data-anim="venas">
+        <p class="pz-k">30 de septiembre de 2006</p>
+        <p>Hacia las 10:30, la policía armada china abrió fuego contra un grupo de unos 75 refugiados tibetanos que cruzaban el paso. Murió Kelsang Namtso, monja, de 17 años. Lo vieron decenas de alpinistas desde el Campo Base Avanzado del Cho Oyu; un cámara rumano, Sergiu Matei, lo filmó.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================ III · CAMPO BASE AVANZADO -->
+  <section class="cap" id="cba" data-lamina="campo_base" data-alt="5660" data-capitulo="III · Campo Base" data-kb="1.02 .52 .40 1.12 .52 .32" data-trans="grieta" data-dim=".18" data-ruta="1">
+    <div class="cab-cap">
+      <p class="num-cap">III</p>
+      <h2>Campo Base Avanzado</h2>
+      <p class="sub-cap">5 660 m · la morrena · la cara noroeste entera</p>
+    </div>
+    <div class="bloques">
+      <article class="pieza sastrugi-meseta-9 b-izq texto aparece" data-anim="barrido">
+        <p>Desde la morrena, 2 500 m más abajo y a 6,6 km de la cima, se ve toda la ruta de 1954: la pedrera hasta el hombro de la arista, la barrera de hielo, las palas de la cara noroeste, la banda amarilla y la meseta cimera. En el altar de la puja arde el enebro antes de subir.</p>
+        <p>La ruta que dibuja la lámina es un camino de coste mínimo sobre el relieve Copernicus: busca las pendientes suaves y evita las paredes. Sale casi idéntica a la de las crónicas.</p>
+      </article>
+      <article class="pieza sal-terron b-der aparece" data-anim="cuarteo">
+        <div class="pz pz-centro">
+          <p class="pz-cifra pz-cifra-s">177&nbsp;m</p>
+          <p class="pz-k">del campo medido a la lectura GPS publicada</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================ IV · CAMPO 1 -->
+  <section class="cap" id="c1" data-lamina="campo_1" data-alt="6400" data-capitulo="IV · Campo 1" data-kb="1.04 .5 .3 1.14 .5 .22" data-trans="viento" data-dim=".16">
+    <div class="cab-cap">
+      <p class="num-cap">IV</p>
+      <h2>Campo 1</h2>
+      <p class="sub-cap">6 400 m · última luz · hacia la barrera de hielo</p>
+    </div>
+    <div class="bloques">
+      <article class="pieza sastrugi-cornisa b-izq aparece" data-anim="barrido">
+        <div class="pz">
+          <p class="pz-k">1952 · una barrera de hielo</p>
+          <h3 class="pz-t">Se dieron la vuelta</h3>
+        </div>
+      </article>
+      <article class="pieza sastrugi-meseta-9 b-izq texto aparece" data-anim="barrido">
+        <p>En la primavera de 1952, un año antes del Everest, la expedición británica de Eric Shipton probó el Cho Oyu. Edmund Hillary y George Lowe subieron hasta una barrera de hielo por encima de los 6 650 m. Dificultades técnicas, riesgo de aludes y una línea de abastecimiento demasiado larga: se dieron la vuelta.</p>
+        <p class="cita">«Casi una sensación de vergüenza por habernos dejado vencer tan fácilmente», diría Hillary.</p>
+        <p>Shipton no dirigió el Everest de 1953: lo sustituyó John Hunt.</p>
+      </article>
+      <article class="pieza turquesa-cabujon b-der aparece" data-anim="venas">
+        <div class="pz pz-centro"><p class="pz-cifra">6&nbsp;400</p><p class="pz-k">metros · el hombro</p></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================ V · CAMPO 2 -->
+  <section class="cap" id="c2" data-lamina="campo_2" data-alt="7120" data-capitulo="V · Campo 2" data-kb="1.02 .6 .5 1.1 .6 .54" data-trans="viento" data-dim=".2" data-hora="alba">
+    <div class="cab-cap">
+      <p class="num-cap">V</p>
+      <h2>Campo 2</h2>
+      <p class="sub-cap">7 120 m · alba · al oeste, la sombra del Cho Oyu</p>
+    </div>
+    <div class="bloques">
+      <article class="pieza b-izq aparece luz-rasante" data-anim="barrido">
+        <canvas class="lienzo-nieve" width="700" height="350" aria-hidden="true"></canvas>
+        <div class="pz">
+          <p class="pz-k">alba · la luz rasante</p>
+          <p class="pz-x">Al bajar, el sol sale por el este y las sombras de las crestas giran sobre la placa de nieve.</p>
+        </div>
+      </article>
+      <article class="pieza sastrugi-meseta-9 b-izq texto aparece" data-anim="barrido">
+        <p>Amanece en el rellano del Campo 2. El sol, todavía a la espalda, proyecta la sombra del Cho Oyu sobre el Tíbet: una cuña azul que se pierde 85 km hacia el oeste. Más allá, el alba enciende el Shishapangma, a 89 km.</p>
+        <p>En el otoño de 1954, a unos 7 000 m, una tormenta rasgó las tiendas de los austriacos y a Herbert Tichy se le congelaron las manos. Pasang Dawa Lama y Angnima Sherpa se las calentaron entre los muslos y, con Jöchler, le ayudaron a bajar.</p>
+      </article>
+      <article class="pieza sastrugi-costra b-der aparece" data-anim="barrido">
+        <div class="pz">
+          <p class="pz-k">1954 · los suizos</p>
+          <p class="pz-x">Raymond Lambert y Claude Kogan, de una expedición suiza, llegaron a unos 7 800 m. El viento los hizo volver.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================ VI · CAMPO 3 -->
+  <section class="cap" id="c3" data-lamina="campo_3" data-alt="7450" data-capitulo="VI · Campo 3" data-kb="1.02 .5 .4 1.1 .5 .46" data-trans="viento" data-dim=".1">
+    <div class="cab-cap">
+      <p class="num-cap">VI</p>
+      <h2>Campo 3</h2>
+      <p class="sub-cap">7 450 m · medianoche · bajo la banda amarilla</p>
+    </div>
+    <div class="bloques">
+      <article class="pieza sastrugi-penacho b-der aparece" data-anim="barrido">
+        <div class="pz">
+          <p class="pz-k">la carrera de 1954</p>
+          <h3 class="pz-t">Tres días</h3>
+          <p class="pz-x">Pasang Dawa Lama, de 42 años, nacido cerca de Namche, bajó a por víveres. Al saber que los suizos estaban cerca, volvió desde Marlung por el Nangpa La en tres días, para no quedarse fuera de la cumbre.</p>
+        </div>
+      </article>
+      <article class="pieza sastrugi-meseta-9 b-izq texto aparece" data-anim="barrido">
+        <p>Medianoche en el Campo 3. Encima queda la banda amarilla, un estrato de caliza y mármol que todas las cordadas cruzan entre 7 600 y 7 850 m. En el relieve es un resalte de 39°, el más empinado de la ruta.</p>
+        <p class="memoria">En octubre de 1959, un alud cerca de su Campo IV mató a Claude Kogan, que había vuelto al Cho Oyu al frente de la primera expedición internacional femenina al Himalaya, a la belga Claudine van der Straten-Ponthoz y a dos sherpas.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================ VII · CUMBRE -->
+  <section class="cap cumbre" id="cumbre" data-lamina="cumbre" data-alt="8188" data-capitulo="VII · Cumbre" data-kb="1.12 .6 .45 1.0 .6 .42" data-trans="horizonte" data-dim=".1">
+    <div class="cab-cap">
+      <p class="num-cap">VII</p>
+      <h2>Cumbre</h2>
+      <p class="sub-cap">8 188 m · la meseta cimera · 28.0942 N 86.6608 E</p>
+    </div>
+    <div class="bloques">
+      <article class="pieza turquesa-tabla b-izq aparece" data-anim="venas">
+        <div class="pz">
+          <p class="pz-k">19 · X · 1954 · 15 h</p>
+          <h3 class="pz-t">Gracia de los dioses</h3>
+          <p class="pz-x">Herbert Tichy, Sepp Jöchler y Pasang Dawa Lama, sin oxígeno, por la arista noroeste.</p>
+        </div>
+      </article>
+      <article class="pieza sastrugi-meseta-9 b-izq texto aparece" data-anim="barrido">
+        <p>La meseta cimera es tan ancha que hay que cruzarla hasta el borde del este. Allí está la cima: el punto desde el que, de pronto, aparece el Everest, a 29 km, con el Lhotse al lado y el Makalu asomando detrás.</p>
+        <p>Tichy, geólogo, escritor y viajero vienés, lo contó en <i>Cho Oyu – Gnade der Götter</i> (Viena, Ullstein, 1955): Cho Oyu, gracia de los dioses. Pasang Dawa Lama volvió a la cima en 1958.</p>
+        <p>En el invierno de 1985 los polacos Maciej Berbeka y Maciej Pawlikowski abrieron una vía nueva por el pilar sureste y llegaron el 12 de febrero, sin oxígeno: la primera invernal. Tres días después subieron Andrzej Heinrich y Jerzy Kukuczka.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================ VIII · LA RUTA -->
+  <section class="cap" id="ruta" data-lamina="ruta" data-alt="9800" data-capitulo="VIII · La ruta" data-kb="1.0 .55 .5 1.08 .55 .45" data-trans="grieta" data-dim=".16" data-ruta="1">
+    <div class="cab-cap">
+      <p class="num-cap">VIII</p>
+      <h2>La ruta, desde el aire</h2>
+      <p class="sub-cap">la vertiente tibetana desde 9 800 m · detrás, el Everest, el Lhotse y el Makalu</p>
+    </div>
+    <div class="bloques">
+      <article class="pieza sal-veta b-der aparece" data-anim="cuarteo">
+        <div class="pz pz-tabla">
+          <p class="pz-k">los campos, medidos sobre el relieve</p>
+          <table class="campos">
+            <tr><th>CBA</th><td>5 657 m</td><td>8°</td><td>0 km</td></tr>
+            <tr><th>C1</th><td>6 396 m</td><td>6°</td><td>3,9 km</td></tr>
+            <tr><th>C2</th><td>7 120 m</td><td>11°</td><td>5,9 km</td></tr>
+            <tr><th>C3</th><td>7 445 m</td><td>19°</td><td>6,7 km</td></tr>
+            <tr><th>cima</th><td>8 188 m</td><td></td><td>8,1 km</td></tr>
+          </table>
+        </div>
+      </article>
+      <figure class="perfil" id="perfil" aria-label="Perfil de la ruta, del Campo Base Avanzado a la cima">
+        <svg viewBox="0 0 620 190" preserveAspectRatio="none"><path class="pf-area"/><path class="pf-linea"/><g class="pf-campos"></g><circle class="pf-punto" r="5"/></svg>
+        <figcaption><span id="perfil-dato">8,1 km de ruta · 2 530 m de desnivel</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================================================ LÁMINAS Y COLOFÓN -->
+  <section class="cap laminas" id="laminas" data-lamina="cumbre" data-alt="8188" data-capitulo="Las láminas" data-kb="1.0 .6 .45 1.0 .6 .45" data-trans="viento" data-dim=".78">
+    <div class="cab-cap">
+      <h2>Las láminas</h2>
+      <p class="sub-cap">pincel seco sobre el relieve real · pulsa una para verla entera</p>
+    </div>
+    <ol class="galeria" id="galeria">
+      <li><button type="button" data-l="tingri"><img src="laminas/tingri-g.webp" alt="Tingri" loading="lazy" width="1280" height="720"><span>I · Tingri</span></button></li>
+      <li><button type="button" data-l="nangpa_la"><img src="laminas/nangpa_la-g.webp" alt="Nangpa La" loading="lazy" width="1280" height="720"><span>II · Nangpa La</span></button></li>
+      <li><button type="button" data-l="campo_base"><img src="laminas/campo_base-g.webp" alt="Campo Base Avanzado" loading="lazy" width="1280" height="720"><span>III · Campo Base</span></button></li>
+      <li><button type="button" data-l="campo_1"><img src="laminas/campo_1-g.webp" alt="Campo 1" loading="lazy" width="1280" height="720"><span>IV · Campo 1</span></button></li>
+      <li><button type="button" data-l="campo_2"><img src="laminas/campo_2-g.webp" alt="Campo 2" loading="lazy" width="1280" height="720"><span>V · Campo 2</span></button></li>
+      <li><button type="button" data-l="campo_3"><img src="laminas/campo_3-g.webp" alt="Campo 3" loading="lazy" width="1280" height="720"><span>VI · Campo 3</span></button></li>
+      <li><button type="button" data-l="cumbre"><img src="laminas/cumbre-g.webp" alt="Cumbre" loading="lazy" width="1280" height="720"><span>VII · Cumbre</span></button></li>
+      <li><button type="button" data-l="ruta"><img src="laminas/ruta-g.webp" alt="La ruta desde el aire" loading="lazy" width="1280" height="720"><span>VIII · La ruta</span></button></li>
+    </ol>
+  </section>
+
+  <section class="cap colofon" id="colofon" data-lamina="cumbre" data-alt="8188" data-capitulo="Colofón" data-kb="1.0 .6 .45 1.0 .6 .45" data-trans="viento" data-dim=".85">
+    <div class="colofon-in">
+      <div class="pieza turquesa-cuentas" aria-hidden="true"></div>
+      <h2>Colofón</h2>
+      <p>Las ocho láminas están pintadas a pincel seco por código sobre el relieve real: el modelo digital de elevación Copernicus GLO-30 (12,5 m en el macizo) y GLO-90, con curvatura terrestre y refracción. Los campos no tienen coordenadas publicadas; se sitúan sobre el relieve a sus cotas habituales, con un margen de 200 a 300 m. La ruta es un camino de coste mínimo; el horizonte de abajo, el que se ve desde la cima.</p>
+      <p>La identidad es «Meseta»: Unbounded, Literata y Red Hat Mono (SIL Open Font License 1.1). Las plantillas (nieve venteada, turquesa y costra de sal) también están pintadas por código.</p>
+      <h3>Fuentes</h3>
+      <ul class="fuentes">
+        <li>Wikipedia: Cho Oyu; Nangpa La; Nangpa La shooting incident; Tingri (town); Pasang Dawa Lama; Herbert Tichy; Claude Kogan; 1952 British Cho Oyu expedition; Sherpa people.</li>
+        <li>Explorersweb, «The First Ascent of Cho Oyu, 71 Years Ago» y «A Brief History of Climbing on Cho Oyu».</li>
+        <li>Expeditions Unlimited, «Cho Oyu: the clandestine conquest». Alpine Journal 1953 (R. C. Evans) y 1955 (H. Tichy).</li>
+        <li>Österreichische Akademie der Wissenschaften, catálogo: H. Tichy, <i>Cho Oyu – Gnade der Götter</i>, Wien, Ullstein, 1955.</li>
+        <li>American Alpine Journal: Cho Oyu 1959 y la invernal de 1985; Himalayan Database (CHOY52101, CHOY59301); jerzykukuczka.com.</li>
+        <li>Al Jazeera (10-X-2006); Amnistía Internacional, ASA 17/054/2006; International Campaign for Tibet. Daily Signal (2015): el cierre del paso.</li>
+        <li>Shambhala y Tricycle: Padampa Sangye y los cien versos para la gente de Tingri. M. Oppitz (1968): historia sherpa.</li>
+      </ul>
+      <p class="credito">Relieve: Copernicus DEM GLO-30 y GLO-90, © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA.</p>
+      <p class="credito"><a href="../">← Los 14 ochomiles</a></p>
+    </div>
+  </section>
+</main>
+
+<dialog class="visor" id="visor" aria-label="Lámina a pantalla completa">
+  <img id="visor-img" alt="">
+  <p id="visor-txt"></p>
+  <button type="button" class="visor-cerrar" id="visor-cerrar" aria-label="Cerrar">×</button>
+</dialog>
+
+<script src="js/cho-oyu.js" defer></script>

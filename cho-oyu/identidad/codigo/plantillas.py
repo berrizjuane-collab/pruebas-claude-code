@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""Bocetos de las familias de plantillas del Cho Oyu (etapa 3): los fondos para los bloques de texto de la web.
+"""Las plantillas de la identidad «Meseta» del Cho Oyu (versión final, etapa 4): los fondos de los bloques de
+texto de la web, de las tres familias elegidas.
 
-    python3 plantillas.py [familia ...]      # todas, o las que se pidan, a ../propuestas/recursos/plantillas/
+    python3 plantillas.py [--escala 2] [familia ...]     # a ../plantillas/*.webp y ../plantillas/plantillas.json
 
-Cada familia sale de un material ligado a la montaña y a la identidad «Meseta»:
-  sastrugi   la nieve que el viento talla en la meseta cimera
-  turquesa   la piedra de la Diosa Turquesa, con su matriz en tela de araña
-  sal        la costra de sal de los lagos de la meseta tibetana, la mercancía del Nangpa La
-  tapial     la tierra apisonada del dzong de Tingri, con cal y la banda roja de tamarisco
-  plata      la plata repujada del gau de los comerciantes y el melong, el espejo de metal
-Todo es procedural y determinista (materiales.py): relieve, normales, luz rasante y especular.
+  sastrugi   la nieve que el viento talla en la meseta cimera: losas de nieve venteada, con su canto estratificado
+  turquesa   la piedra de la Diosa Turquesa, pulida, con matriz de limonita en tela de araña
+  sal        la costra de sal de los lagos de la meseta, la mercancía del Nangpa La
+
+Cada pieza sale de un campo de alturas (relieve a varias escalas), con luz rasante y sombras arrojadas
+(sastrugi), especular y reflejo de entorno (turquesa) o destellos de cristal (sal); su borde está trabajado
+(canto, bisel, fractura) y lleva sombra proyectada.  Se pinta a 2x (escala 2) y se guarda en WebP con alfa.  Para
+cada pieza se mide su **zona segura** (el rectángulo donde el texto se lee sin tocar el relieve) y, en las de
+9 cortes, el corte para `border-image`.  Determinista: la misma semilla da los mismos píxeles.
 """
+import argparse
+import json
 import os
 import sys
 import numpy as np
@@ -19,596 +24,601 @@ from scipy import ndimage as ndi
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from materiales import (hexa, suave, mezcla, ruido, torcer, voronoi, normales, luz, difusa, especular,  # noqa: E402
-                        oclusion, borde_irregular, guardar)
+                        oclusion, borde_roto, canto, con_sombra, desplazar, guardar, periodizar)
 
-OUT = os.path.join(HERE, '..', 'propuestas', 'recursos', 'plantillas')
-ALTURAS = {}      # campos de alturas que la página usa para reiluminar en vivo
-
-
-# ------------------------------------------------------------------------------------------------ sastrugi
-def _campo_sastrugi(shape, rng, escala=1.0, calma=None):
-    """Crestas de nieve venteada: ruido estirado en la dirección del viento (x) y torcido, afilado en crestas,
-    con la cara de barlovento (izquierda) abrupta y una rampa larga a sotavento, y festones encima."""
-    H, W = shape
-    n = ruido(shape, 80 * escala, rng, 4, 0.5, aniso=(1.0, 7.0))
-    n = torcer(n, (ruido(shape, 220 * escala, rng, 3) - 0.5) * 120 * escala,
-               (ruido(shape, 260 * escala, rng, 2) - 0.5) * 50 * escala)
-    c = (1 - np.abs(2 * n - 1)) ** 3.0                                         # crestas afiladas
-    k = np.exp(-np.arange(0, int(48 * escala)) / (14.0 * escala)).astype(np.float32)
-    k = np.concatenate([np.zeros(len(k) - 1, np.float32), k]); k /= k.sum()
-    h = ndi.convolve1d(c, k, axis=1, mode='reflect')                           # rampa a sotavento
-    h += 0.25 * ruido(shape, 30 * escala, rng, 3, aniso=(1.0, 2.5)) * (0.4 + h)   # festones
-    if calma is not None:
-        h = h * (1 - 0.9 * calma)
-    h += 0.01 * ruido(shape, 2.5, rng, 1)                                      # grano
-    return h.astype(np.float32)
+OUT = os.path.join(HERE, '..', 'plantillas')
+E = 1.0          # escala global (se fija en main)
+META = {}        # por pieza: zona segura, uso, 9 cortes
+ALTURAS = {}     # campos de alturas que la web reilumina en vivo
 
 
-NIEVE_LUZ, NIEVE_MEDIA, NIEVE_SOMBRA = hexa('#F6FBF8'), hexa('#D3E7E1'), hexa('#7FA9A7')
+def px(v):
+    return int(round(v * E))
 
 
-def _pintar_nieve(h, el=17.0, relieve=60.0, frio=0.0):
-    """Luz rasante desde la izquierda (oeste, a sotavento de nada: barlovento), con sombras arrojadas: se
-    recorre cada fila hacia la derecha y un punto está en sombra si una cresta anterior lo tapa."""
-    H, W = h.shape
-    n = normales(h, relieve)
-    L = luz(n, 270.0, el)
-    s = difusa(n, L) / np.sin(np.radians(el))
-    alt = h * relieve + np.arange(W, dtype=np.float32)[None, :] * np.tan(np.radians(el))
-    tapa = np.maximum.accumulate(alt, axis=1)
-    sombra = suave(0.0, 1.5, tapa - alt)
-    sombra = ndi.gaussian_filter(sombra, 0.8)
-    ao = oclusion(h * relieve, 5) * 0.5
-    col = mezcla(NIEVE_MEDIA, NIEVE_LUZ, suave(0.35, 1.0, s))
-    col = mezcla(col, hexa('#FFF9F0'), suave(1.3, 2.2, s) * (1 - sombra) * 0.7)   # caras al sol bajo, cálidas
-    som = np.clip(sombra * (0.55 + 0.45 * suave(0.0, 0.6, ao)) + (1 - suave(0.0, 0.35, s)) * 0.45 * (1 - sombra), 0, 1)
-    col = mezcla(col, NIEVE_SOMBRA, som)
-    col = col + 35 * especular(n, L, 90)[..., None] * (1 - sombra[..., None])
-    if frio:
-        col = mezcla(col, hexa('#0A4F6E'), frio)
-    return col
-
-
-def _calma(shape, cx=0.5, cy=0.52, rx=0.36, ry=0.30):
-    """La zona del texto: el viento ha dejado una placa lisa, sin crestas."""
+def calma(shape, cx=0.5, cy=0.5, rx=0.36, ry=0.32):
     H, W = shape
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     d = np.sqrt(((xx / W - cx) / rx) ** 2 + ((yy / H - cy) / ry) ** 2)
     return suave(1.15, 0.55, d)
 
 
+def segura(nombre, caja, uso, nueve=None):
+    """caja = (x0, y0, x1, y1) en fracciones de la pieza sin sombra."""
+    META[nombre] = dict(zona=[round(v, 4) for v in caja], uso=uso, nueve=nueve)
+
+
+# =========================================================================================== SASTRUGI
+NIEVE_LUZ, NIEVE_MEDIA, NIEVE_SOMBRA, NIEVE_HONDA = hexa('#F7FBF9'), hexa('#D6E9E3'), hexa('#86B0AE'), hexa('#5F8F8F')
+
+
+def campo_sastrugi(shape, rng, s=1.0, tranquilo=None):
+    """Relieve de la nieve venteada: dos sistemas de crestas (el viento dominante del oeste y un rebufo algo
+    girado), afiladas, con escalón a barlovento y rampa larga a sotavento; festones, hoyuelos de ablación y
+    grano."""
+    H, W = shape
+    n = ruido(shape, 80 * s * E, rng, 4, 0.5, aniso=(1.0, 7.0))
+    n = torcer(n, (ruido(shape, 220 * s * E, rng, 3) - 0.5) * 120 * s * E, (ruido(shape, 260 * s * E, rng, 2) - 0.5) * 50 * s * E)
+    c1 = (1 - np.abs(2 * n - 1)) ** 3.0
+    m = ruido(shape, 50 * s * E, rng, 3, 0.5, aniso=(1.0, 4.0))
+    m = torcer(m, (ruido(shape, 160 * s * E, rng, 2) - 0.5) * 80 * s * E, (ruido(shape, 90 * s * E, rng, 2) - 0.5) * 60 * s * E)
+    c2 = (1 - np.abs(2 * m - 1)) ** 4.0 * 0.45
+    k = np.exp(-np.arange(0, int(48 * s * E)) / (14.0 * s * E)).astype(np.float32)
+    k = np.concatenate([np.zeros(len(k) - 1, np.float32), k]); k /= k.sum()
+    h = ndi.convolve1d(c1 + c2, k, axis=1, mode='reflect')
+    h += 0.22 * ruido(shape, 30 * s * E, rng, 3, aniso=(1.0, 2.5)) * (0.4 + h)
+    hoyos = suave(0.78, 0.92, ruido(shape, 14 * s * E, rng, 2))
+    h -= 0.05 * hoyos
+    if tranquilo is not None:
+        h = h * (1 - 0.9 * tranquilo)
+    h += 0.008 * ruido(shape, 2.0 * E, rng, 1) + 0.006 * ruido(shape, 5 * E, rng, 1)
+    return h.astype(np.float32)
+
+
+def pintar_nieve(h, el=17.0, az=270.0, relieve=60.0, calido=0.7):
+    """Luz rasante con sombras arrojadas (cada punto, en sombra si una cresta lo tapa en la dirección del sol),
+    sombra azul con dispersión bajo la superficie, caras al sol algo cálidas y destellos de escarcha."""
+    H, W = h.shape
+    rel = relieve * E
+    n = normales(h, rel)
+    L = luz(n, az, el)
+    s = difusa(n, L) / np.sin(np.radians(el))
+    alt = h * rel + np.arange(W, dtype=np.float32)[None, :] * np.tan(np.radians(el)) * (1 if az > 180 else -1)
+    tapa = np.maximum.accumulate(alt, axis=1) if az > 180 else np.maximum.accumulate(alt[:, ::-1], axis=1)[:, ::-1]
+    sombra = ndi.gaussian_filter(suave(0.0, 1.5, tapa - alt), 0.8 * E)
+    ao = oclusion(h * rel, 5 * E) * 0.5
+    col = mezcla(NIEVE_MEDIA, NIEVE_LUZ, suave(0.35, 1.0, s))
+    col = mezcla(col, hexa('#FFF9F0'), suave(1.3, 2.2, s) * (1 - sombra) * calido)
+    som = np.clip(sombra * (0.55 + 0.45 * suave(0.0, 0.6, ao)) + (1 - suave(0.0, 0.35, s)) * 0.45 * (1 - sombra), 0, 1)
+    col = mezcla(col, NIEVE_SOMBRA, som)
+    col = mezcla(col, hexa('#8CC4C2'), som * suave(0.2, 0.6, ao) * 0.35)        # luz que atraviesa la nieve
+    col = col + 30 * especular(n, L, 90)[..., None] * (1 - sombra[..., None])
+    escarcha = (np.random.default_rng(9).random(h.shape) > 0.9985).astype(np.float32) * (1 - sombra) * suave(0.9, 1.4, s)
+    col = col + 255 * 0.55 * np.clip(ndi.gaussian_filter(escarcha, 0.6 * E) * 4, 0, 1)[..., None]
+    return col
+
+
+def estratos_nieve(cara, t, rng, H, W):
+    """El canto de la losa: capas de nieve de cada nevada, costras de hielo azuladas, una línea de polvo y las
+    marcas verticales del corte."""
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    ond = (ruido((H, W), 160 * E, rng, 2) - 0.5) * 0.25
+    q = t + ond
+    capas = np.sin(q * 2 * np.pi * 3.2) * 0.5 + 0.5
+    col = mezcla(hexa('#AFCFCB'), hexa('#E3F0EC'), capas[..., None] * 0.7)
+    costra = suave(0.05, 0.0, np.abs(np.mod(q * 4.0, 1.0) - 0.5) - 0.42)
+    col = mezcla(col, hexa('#7FAFB3'), costra * 0.8)
+    polvo = suave(0.03, 0.0, np.abs(q - 0.62))
+    col = mezcla(col, hexa('#A79F8E'), polvo * 0.5)
+    corte = ruido((H, W), 3 * E, rng, 1, aniso=(8.0, 1.0))
+    col = col * (0.9 + 0.16 * corte)[..., None]
+    col = col * (1 - 0.35 * t)[..., None]                                         # más oscuro hacia abajo
+    return col
+
+
+def losa_nieve(shape, rng, prof=26, tranquilo_c=(0.5, 0.5, 0.38, 0.34), s=1.0, migas=40, rug=0.018, el=17.0):
+    H, W = shape
+    P = px(prof)
+    alfa_top = np.zeros(shape, np.float32)                                       # deja sitio abajo para el canto
+    alfa_top[:H - P] = borde_roto((H - P, W), rng, 0.04, rug, px(60), migas=0, suavidad=0.9 * E, esquina=0.02)
+    h = campo_sastrugi(shape, rng, s, calma(shape, *tranquilo_c))
+    col = pintar_nieve(h, el=el)
+    # labio: el borde de la losa redondeado y más brillante, con sombra justo debajo
+    d = ndi.distance_transform_edt(alfa_top > 0.5).astype(np.float32)
+    labio = suave(px(10), 0, d) * (alfa_top > 0.5)
+    col = mezcla(col, hexa('#FFFFFF'), labio * 0.35)
+    alfa, cara, t = canto(alfa_top, px(prof))
+    est = estratos_nieve(cara, t, rng, H, W)
+    col = mezcla(col, est, cara)
+    col = mezcla(col, hexa('#3F6B69'), (cara * suave(0.85, 1.0, t)) * 0.6)      # el pie, en sombra
+    return col, alfa, h
+
+
 def sastrugi(rng):
     out = {}
-    # meseta: la placa ancha para texto largo
-    shape = (700, 1400)
-    h = _campo_sastrugi(shape, rng, 1.0, _calma(shape, 0.5, 0.5, 0.38, 0.34))
+    sh = (px(700), px(1400))
+    col, alfa, h = losa_nieve(sh, rng)
     ALTURAS['sastrugi_meseta'] = h
-    out['meseta'] = (_pintar_nieve(h), borde_irregular(shape, rng, 0.035, 0.012, 60))
-    # cornisa: el labio de nieve que el viento deja colgando sobre la cara norte; abre los capítulos
-    shape = (620, 1400)
-    H, W = shape
-    h = _campo_sastrugi(shape, rng, 1.0, _calma(shape, 0.5, 0.6, 0.40, 0.30))
+    out['meseta'] = (col, alfa)
+    segura('sastrugi_meseta', (0.18, 0.2, 0.82, 0.76), 'texto largo de los capítulos de montaña')
+
+    # cornisa: el labio de nieve colgado; abre los capítulos
+    sh = (px(640), px(1400))
+    H, W = sh
+    col, alfa_l, h = losa_nieve(sh, rng, prof=30, tranquilo_c=(0.5, 0.6, 0.40, 0.28))
     xx = np.arange(W, dtype=np.float32)
-    perfil = 0.11 * H + 0.05 * H * np.sin(xx / W * 5.3 + 1.2) + 0.03 * H * (ruido((1, W), 90, rng, 4)[0] - 0.5) * 2
+    perfil = 0.13 * H + 0.05 * H * np.sin(xx / W * 5.3 + 1.2) + 0.035 * H * (ruido((1, W), px(90), rng, 4)[0] - 0.5) * 2
     yy = np.arange(H, dtype=np.float32)[:, None]
-    alfa = suave(-1.5, 1.5, yy - perfil[None, :]) * borde_irregular(shape, rng, 0.02, 0.01, 60)
-    labio = np.exp(-((yy - perfil[None, :] - 10) / 9.0) ** 2)                # el borde redondeado y brillante
-    h = h + 0.9 * labio
-    col = _pintar_nieve(h)
-    bajo = np.exp(-((yy - perfil[None, :] - 34) / 16.0) ** 2) * 0.35         # sombra bajo el labio
-    col = col * (1 - bajo[..., None])
-    out['cornisa'] = (col, alfa)
-    # costra de viento: placas rotas de nieve endurecida; para los datos duros (la tormenta, las congelaciones)
-    shape = (760, 1200)
-    f1, f2, idx, _ = voronoi(shape, 9, rng, torsion=((ruido(shape, 120, rng, 3) - .5) * 70,
-                                                    (ruido(shape, 120, rng, 3) - .5) * 70))
-    grieta = suave(0, 7, f2 - f1)
-    off = rng.random(idx.max() + 1).astype(np.float32)
-    h = _campo_sastrugi(shape, rng, 0.8, _calma(shape, 0.5, 0.5, 0.42, 0.36) * 0.6)
-    grieta = suave(0, 3.5, f2 - f1)
-    h = h + off[idx] * 0.05 * grieta - (1 - grieta) * 0.05
-    col = _pintar_nieve(h)
-    col = mezcla(hexa('#2E5F5A'), col, suave(0.0, 0.6, grieta))
-    out['costra'] = (col, borde_irregular(shape, rng, 0.04, 0.02, 50))
-    # penacho: vertical, con la nieve barrida en estelas; para móvil y columnas
-    shape = (1400, 820)
-    H, W = shape
-    h = _campo_sastrugi(shape, rng, 0.9, _calma(shape, 0.5, 0.56, 0.42, 0.30))
-    col = _pintar_nieve(h)
-    estela = ruido(shape, 18, rng, 3, aniso=(1.0, 14.0))
+    corte = suave(-1.5 * E, 1.5 * E, yy - perfil[None, :])
+    labio = np.exp(-((yy - perfil[None, :] - px(12)) / px(10)) ** 2)
+    col = mezcla(col, hexa('#FFFFFF'), labio * 0.5)
+    col = col * (1 - 0.3 * np.exp(-((yy - perfil[None, :] - px(40)) / px(18)) ** 2))[..., None]
+    # carámbanos que cuelgan del labio
+    for x0 in rng.uniform(0.05, 0.95, 26) * W:
+        L_ = rng.uniform(8, 34) * E
+        y0 = np.interp(x0, xx, perfil) + px(6)
+        cuerpo = suave(px(3.5), 0, np.abs(xx[None, :] - x0) + (yy - y0) / L_ * px(3)) * (yy > y0) * (yy < y0 + L_)
+        col = mezcla(col, hexa('#CFE8EA'), cuerpo * 0.85)
+    out['cornisa'] = (col, alfa_l * corte)
+    segura('sastrugi_cornisa', (0.14, 0.34, 0.86, 0.80), 'apertura de capítulo: número, nombre y cota')
+
+    # costra de viento: placas rotas, con la nieve honda en las juntas
+    sh = (px(780), px(1200))
+    H, W = sh
+    col, alfa, h = losa_nieve(sh, rng, s=0.8, tranquilo_c=(0.5, 0.5, 0.42, 0.36))
+    tor = ((ruido(sh, px(120), rng, 3) - .5) * px(70), (ruido(sh, px(120), rng, 3) - .5) * px(70))
+    f1, f2, idx, _ = voronoi(sh, 9, rng, torsion=tor)
+    junta = suave(px(3.2), px(1.0), f2 - f1)
+    labio_j = suave(px(7), px(3), f2 - f1) * (1 - junta)
+    col = mezcla(col, col * 1.04 + 6, labio_j)
+    col = mezcla(col, hexa('#3E6E6C'), junta * 0.9)
+    out['costra'] = (col, alfa)
+    segura('sastrugi_costra', (0.16, 0.2, 0.84, 0.78), 'datos duros: la tormenta, las congelaciones, los avisos')
+
+    # penacho: vertical; arriba, la nieve barrida en estelas que se deshacen
+    sh = (px(1400), px(820))
+    H, W = sh
+    col, alfa, h = losa_nieve(sh, rng, s=0.9, tranquilo_c=(0.5, 0.58, 0.42, 0.30))
+    estela = ruido(sh, px(18), rng, 3, aniso=(1.0, 14.0))
     yy = np.arange(H, dtype=np.float32)[:, None] / H
-    polvo = suave(0.62, 0.95, estela) * suave(0.30, 0.0, yy)
-    col = mezcla(col, hexa('#F6FBF8'), polvo * 0.8)
-    alfa = borde_irregular(shape, rng, 0.04, 0.016, 50) * suave(0.0, 0.10, yy + (estela - 0.5) * 0.08)
+    polvo = suave(0.6, 0.95, estela) * suave(0.30, 0.0, yy)
+    col = mezcla(col, hexa('#F6FBF8'), polvo * 0.85)
+    alfa = alfa * suave(0.0, 0.11, yy + (estela - 0.5) * 0.09)
     out['penacho'] = (col, alfa)
+    segura('sastrugi_penacho', (0.14, 0.36, 0.86, 0.80), 'columna y móvil')
+
+    # bloque: un bloque cortado de nieve, con mucho canto a la vista: para una cifra o un dato
+    sh = (px(720), px(1000))
+    col, alfa, h = losa_nieve(sh, rng, prof=120, s=0.7, tranquilo_c=(0.5, 0.42, 0.40, 0.30), migas=25, rug=0.012)
+    out['bloque'] = (col, alfa)
+    segura('sastrugi_bloque', (0.16, 0.16, 0.84, 0.62), 'una cifra o un dato, con su rótulo')
+
+    # ventisquero: tira larga y baja de nieve acumulada; pies de lámina y separadores
+    sh = (px(260), px(1500))
+    H, W = sh
+    col, alfa, h = losa_nieve(sh, rng, prof=18, s=0.6, tranquilo_c=(0.5, 0.5, 0.42, 0.30), migas=30, rug=0.03)
+    xx = np.arange(W, dtype=np.float32) / W
+    yy = np.arange(H, dtype=np.float32)[:, None] / H
+    cuna = suave(0.0, 0.08, xx)[None, :] * suave(1.0, 0.86, xx)[None, :]
+    out['ventisquero'] = (col, alfa * np.maximum(cuna, suave(0.25, 0.75, yy) * 0))
+    segura('sastrugi_ventisquero', (0.08, 0.22, 0.92, 0.74), 'pie de lámina, separador')
+
+    # nueve cortes: losa cuadrada con canto; el centro, liso, se estira
+    # (la calma cubre todo el tramo que se repite: una calma elíptica, repetida, haría bandas)
+    sh = (px(900), px(900))
+    col, alfa, h = losa_nieve(sh, rng, prof=26, tranquilo_c=(0.5, 0.5, 0.62, 0.62), migas=30)
+    out['meseta_9'] = (col, alfa)
+    segura('sastrugi_meseta_9', (0.2, 0.2, 0.8, 0.8), 'bloque de cualquier tamaño (border-image)',
+           nueve=[0.25, 0.25, 0.28, 0.25])
     return out
 
 
-# ------------------------------------------------------------------------------------------------ turquesa
-TQ = [hexa('#3FA79C'), hexa('#5CC6BA'), hexa('#7EDBCB'), hexa('#B5EBDD')]      # de la veta honda al tiza
+# =========================================================================================== TURQUESA
+TQ = [hexa('#2F8F87'), hexa('#4FB8AC'), hexa('#6FD3C3'), hexa('#93E2D2'), hexa('#C3EEE2')]
 
 
-def _piedra_turquesa(shape, rng, celdas=90, calma=None, escala=1.0):
-    """Color de la turquesa (manchas de tono y zonas de tiza) y su matriz en tela de araña: los bordes de un
-    Voronoi deformado, de grosor irregular, con el núcleo pardo oscuro de limonita y un halo ocre."""
+def piedra_turquesa(shape, rng, celdas=80, tranquilo=None, s=1.0):
+    """La turquesa: nubes de tono (de verde azulado hondo a celeste), manchas de tiza, una zona verdosa de hierro
+    y, encima, su matriz: una red gruesa de limonita (bordes de un Voronoi deformado, de grosor irregular, con
+    halo ocre) y, a parches, la tela de araña fina; motas de pirita y picaduras."""
     H, W = shape
-    t = ruido(shape, 160 * escala, rng, 4)
-    col = mezcla(TQ[0], TQ[1], suave(0.15, 0.55, t))
-    col = mezcla(col, TQ[2], suave(0.5, 0.85, t))
-    tiza = suave(0.72, 0.9, ruido(shape, 60 * escala, rng, 3))
-    col = mezcla(col, TQ[3], tiza * 0.6)
-    # puntos de la matriz: menos densos donde va el texto
-    pts = rng.random((celdas * 3, 2)) * [W, H]
-    if calma is not None:
-        keep = rng.random(len(pts)) > calma[np.clip(pts[:, 1].astype(int), 0, H - 1), np.clip(pts[:, 0].astype(int), 0, W - 1)] * 0.85
-        pts = pts[keep][:celdas] if keep.sum() > celdas else pts[keep]
-    else:
-        pts = pts[:celdas]
-    tor = ((ruido(shape, 70 * escala, rng, 3) - 0.5) * 50 * escala, (ruido(shape, 70 * escala, rng, 3) - 0.5) * 50 * escala)
-    f1, f2, _, _ = voronoi(shape, len(pts), rng, puntos=pts, torsion=tor)
-    ancho = 0.6 + 3.2 * ruido(shape, 50 * escala, rng, 3) ** 2
-    vena = suave(ancho, 0.0, f2 - f1)
-    halo = suave(ancho * 3.2, ancho, f2 - f1) * (1 - vena)
-    huecos = suave(0.55, 0.75, ruido(shape, 30 * escala, rng, 2))                # venas que se interrumpen
-    vena = vena * (0.35 + 0.65 * huecos)
-    col = mezcla(col, hexa('#8C6B3E'), halo * 0.55)
-    col = mezcla(col, hexa('#2B2017'), vena)
-    pirita = (rng.random(shape) > 0.9993).astype(np.float32)
-    pirita = ndi.gaussian_filter(pirita, 1.0) * 6 * vena
-    col = mezcla(col, hexa('#E3C46A'), np.clip(pirita, 0, 1))
-    return col, vena
+    t = ruido(shape, px(170) * s, rng, 5)
+    col = mezcla(TQ[0], TQ[1], suave(0.10, 0.45, t))
+    col = mezcla(col, TQ[2], suave(0.42, 0.70, t))
+    col = mezcla(col, TQ[3], suave(0.68, 0.92, t))
+    verde = suave(0.62, 0.85, ruido(shape, px(260) * s, rng, 3))
+    col = mezcla(col, col * np.array([0.84, 1.02, 0.86], np.float32), verde * 0.55)
+    tiza = suave(0.70, 0.9, ruido(shape, px(55) * s, rng, 3))
+    col = mezcla(col, TQ[4], tiza * 0.65)
+
+    def red(n, ancho_min, ancho_max, escala_t):
+        pts = rng.random((n * 3, 2)) * [W, H]
+        if tranquilo is not None:
+            keep = rng.random(len(pts)) > tranquilo[np.clip(pts[:, 1].astype(int), 0, H - 1), np.clip(pts[:, 0].astype(int), 0, W - 1)] * 0.85
+            pts = pts[keep]
+        pts = pts[:n]
+        tor = ((ruido(shape, px(70) * escala_t, rng, 3) - 0.5) * px(50) * escala_t,
+               (ruido(shape, px(70) * escala_t, rng, 3) - 0.5) * px(50) * escala_t)
+        f1, f2, _, _ = voronoi(shape, len(pts), rng, puntos=pts, torsion=tor)
+        ancho = (ancho_min + (ancho_max - ancho_min) * ruido(shape, px(50), rng, 3) ** 2) * E
+        return f2 - f1, ancho
+    e, ancho = red(celdas, 0.6, 3.6, s)
+    vena = suave(ancho, 0.0, e)
+    halo = suave(ancho * 3.4, ancho, e) * (1 - vena)
+    vena = vena * (0.4 + 0.6 * suave(0.5, 0.72, ruido(shape, px(30), rng, 2)))
+    e2, ancho2 = red(int(celdas * 4.5), 0.35, 1.2, 0.5 * s)
+    parche = suave(0.55, 0.75, ruido(shape, px(180), rng, 3))
+    if tranquilo is not None:
+        parche = parche * (1 - tranquilo)
+    fina = suave(ancho2, 0.0, e2) * parche
+    col = mezcla(col, hexa('#9A7646'), halo * 0.55)
+    col = mezcla(col, hexa('#2B2017'), np.maximum(vena, fina * 0.85))
+    pirita = ndi.gaussian_filter((rng.random(shape) > 0.9993).astype(np.float32), 1.0 * E) * 7 * np.maximum(vena, fina)
+    col = mezcla(col, hexa('#E6C873'), np.clip(pirita, 0, 1))
+    picado = ndi.gaussian_filter((rng.random(shape) > 0.9996).astype(np.float32), 0.8 * E) * 5
+    col = mezcla(col, hexa('#1E3A36'), np.clip(picado, 0, 0.8))
+    return col, np.maximum(vena, fina)
 
 
-def _pulir(col, h, vena, az=315.0, el=48.0, brillo=1.0, relieve=50.0):
-    h = h - vena * 0.006                                                         # la matriz, más blanda, queda hundida
-    n = normales(h, relieve)
-    L = luz(n, az, el)
+def pulir(col, h, vena, relieve=50.0, brillo=1.0, ventana=True):
+    """Pulido a espejo: la matriz, más blanda, queda un pelo hundida; luz difusa, especular fuerte y el reflejo
+    de una ventana (una banda clara en diagonal) en la parte alta de la piedra."""
+    h = h - vena * 0.006
+    n = normales(h, relieve * E)
+    L = luz(n, 315, 48)
     d = difusa(n, L)
-    out = col * (0.62 + 0.45 * d[..., None])
+    out = col * (0.60 + 0.46 * d[..., None])
     out = out + 255 * 0.55 * brillo * especular(n, L, 70)[..., None]
-    # reflejo de entorno: una ventana clara en la parte alta de la piedra pulida
-    refl = suave(0.25, 0.9, -n[..., 1]) * suave(0.6, 0.95, n[..., 2]) * 0.0
-    return out + refl[..., None] * 40
+    if ventana:
+        H, W = h.shape
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        u = (xx / W) * 0.8 + (yy / H) * 0.6
+        banda = np.exp(-((u - 0.42) / 0.05) ** 2) * suave(0.15, 0.6, n[..., 2]) * 0.10
+        out = out + 255 * banda[..., None]
+    return out
 
 
-def _bisel(alfa, ancho):
+def bisel(alfa, ancho):
     d = ndi.distance_transform_edt(alfa > 0.5).astype(np.float32)
     return suave(0, ancho, d)
 
 
+def facetas(alfa, ancho):
+    """Chaflán tallado: un plano inclinado de `ancho` px alrededor de la pieza, con el canto brillante."""
+    d = ndi.distance_transform_edt(alfa > 0.5).astype(np.float32)
+    return np.clip(d / ancho, 0, 1), suave(1.8 * E, 0.4 * E, d)
+
+
+def rectangulo_redondo(shape, r, margen):
+    H, W = shape
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    dx = np.maximum(np.maximum(r + margen - xx, xx - (W - 1 - margen - r)), 0)
+    dy = np.maximum(np.maximum(r + margen - yy, yy - (H - 1 - margen - r)), 0)
+    return suave(1.2 * E, -1.2 * E, np.hypot(dx, dy) - r)
+
+
 def turquesa(rng):
     out = {}
-    # tabla: la placa pulida para el nombre, las citas y los nombres de lugar
-    shape = (680, 1300)
-    H, W = shape
+    # tabla: la placa con chaflán; el nombre, las citas, los topónimos
+    sh = (px(680), px(1300))
+    alfa = rectangulo_redondo(sh, px(40), px(22))
+    tr = calma(sh, 0.5, 0.5, 0.36, 0.34)
+    col, vena = piedra_turquesa(sh, rng, 70, tr)
+    f, filo = facetas(alfa, px(26))
+    h = f * 0.55 + bisel(alfa, px(60)) * 0.25
+    col = pulir(col, h, vena)
+    col = mezcla(col, hexa('#E9FBF5'), filo * 0.55)
+    out['tabla'] = (col, alfa)
+    segura('turquesa_tabla', (0.17, 0.2, 0.83, 0.8), 'el nombre, las citas, los topónimos')
+
+    # cabujón: la cúpula; una cifra (la cota del momento)
+    sh = (px(500), px(740))
+    H, W = sh
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    r = 46.0
-    dx = np.maximum(np.maximum(r + 26 - xx, xx - (W - 27 - r)), 0); dy = np.maximum(np.maximum(r + 26 - yy, yy - (H - 27 - r)), 0)
-    alfa = suave(1.5, -1.5, np.hypot(dx, dy) - r)
-    calma = _calma(shape, 0.5, 0.5, 0.36, 0.34)
-    col, vena = _piedra_turquesa(shape, rng, 70, calma)
-    h = _bisel(alfa, 34) * 1.0
-    out['tabla'] = (_pulir(col, h, vena), alfa)
-    # cabujón: la piedra en cúpula para una sola cifra
-    shape = (480, 720)
-    H, W = shape
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    e = ((xx - W / 2) / (W / 2 - 14)) ** 2 + ((yy - H / 2) / (H / 2 - 14)) ** 2
+    e = ((xx - W / 2) / (W / 2 - px(14))) ** 2 + ((yy - H / 2) / (H / 2 - px(14))) ** 2
     alfa = suave(1.0, 0.985, e)
-    col, vena = _piedra_turquesa(shape, rng, 26, _calma(shape, 0.5, 0.5, 0.33, 0.30), 0.7)
+    col, vena = piedra_turquesa(sh, rng, 24, calma(sh, 0.5, 0.5, 0.33, 0.30), 0.7)
     h = np.sqrt(np.clip(1 - e, 0, 1)) * 0.9
-    out['cabujon'] = (_pulir(col, h, vena, relieve=160, brillo=1.4), alfa)
-    # teselas: tira de mosaico, para separar capítulos y como pie de lámina
-    shape = (220, 1400)
-    H, W = shape
-    col, vena = _piedra_turquesa(shape, rng, 160)
-    lado, junta = 66, 6
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    jit = ruido(shape, 30, rng, 2) * 2.5
-    gx = np.mod(xx + jit, lado); gy = np.mod(yy - 10 + jit, lado)
-    tes = suave(0.5, 2.0, np.minimum(np.minimum(gx, lado - gx), np.minimum(gy, lado - gy)) - junta / 2)
-    fila = ((yy - 10) // lado).astype(int); colu = ((xx) // lado).astype(int)
-    tono = np.random.default_rng(7).random((10, 40)).astype(np.float32)
-    col = col * (0.88 + 0.22 * tono[np.clip(fila, 0, 9), np.clip(colu, 0, 39)])[..., None]
-    col = mezcla(hexa('#1B2A24'), col, tes)                                       # la junta, oscura
-    h = tes * 0.4
-    alfa = ((yy > 8) & (yy < 10 + 3 * lado)).astype(np.float32)
-    out['teselas'] = (_pulir(col, h, vena, relieve=20), alfa)
-    # esquirla: fragmento roto con fractura concoidea mate; para notas al margen
-    shape = (640, 900)
-    H, W = shape
-    ang = np.sort(rng.uniform(0, 2 * np.pi, 9))
-    rad = rng.uniform(0.78, 1.0, 9)
+    col = pulir(col, h, vena, relieve=160, brillo=1.4)
+    out['cabujon'] = (col, alfa)
+    segura('turquesa_cabujon', (0.22, 0.24, 0.78, 0.76), 'una cifra: la cota del momento')
+
+    # teselas: incrustación de piezas irregulares en resina oscura; separador entre capítulos
+    sh = (px(250), px(1500))
+    H, W = sh
+    col, vena = piedra_turquesa(sh, rng, 170)
+    f1, f2, idx, pts = voronoi(sh, 60, rng, torsion=((ruido(sh, px(40), rng, 2) - .5) * px(10), (ruido(sh, px(40), rng, 2) - .5) * px(10)))
+    junta = suave(px(2.6), px(4.6), f2 - f1)
+    tono = np.random.default_rng(5).random(idx.max() + 1).astype(np.float32)
+    col = col * (0.86 + 0.24 * tono[idx])[..., None]
+    domo = np.clip(f2 - f1, 0, px(30)) / px(30)
+    h = junta * (0.5 + 0.5 * domo) * 0.6
+    col = pulir(col, h, vena, relieve=26, ventana=False)
+    col = mezcla(hexa('#16201C'), col, junta)
+    alfa = borde_roto(sh, rng, 0.06, 0.01, px(80), suavidad=0.8 * E)
+    out['teselas'] = (col, alfa)
+    segura('turquesa_teselas', (0.06, 0.25, 0.94, 0.75), 'separador entre capítulos, pie de lámina')
+
+    # esquirla: fragmento con fractura concoidea mate; notas al margen
+    sh = (px(660), px(920))
+    H, W = sh
     from PIL import Image, ImageDraw
+    ang = np.sort(rng.uniform(0, 2 * np.pi, 10)); rad = rng.uniform(0.80, 1.0, 10)
     m = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(m).polygon([(W / 2 + np.cos(a) * r * W * 0.47, H / 2 + np.sin(a) * r * H * 0.46) for a, r in zip(ang, rad)], fill=255)
-    m = np.asarray(m, np.float32) / 255
-    ruidoso = ruido(shape, 25, rng, 3)
-    alfa = suave(0.45, 0.55, ndi.gaussian_filter(m, 6) + (ruidoso - 0.5) * 0.25)
-    col, vena = _piedra_turquesa(shape, rng, 45, _calma(shape, 0.5, 0.5, 0.34, 0.32), 0.8)
-    borde = 1 - _bisel(alfa, 28)
-    concoide = np.sin(ndi.distance_transform_edt(alfa > 0.5) / 4.5) * borde
-    h = (1 - borde) * 0.6 + concoide * 0.08
-    col = mezcla(col, col * 0.82 + 20, borde * 0.7)                              # la fractura es mate
-    out['esquirla'] = (_pulir(col, h, vena, relieve=40, brillo=1.0) * 1.0, alfa)
+    ImageDraw.Draw(m).polygon([(W / 2 + np.cos(a) * r * W * 0.46, H / 2 + np.sin(a) * r * H * 0.45) for a, r in zip(ang, rad)], fill=255)
+    m = ndi.gaussian_filter(np.asarray(m, np.float32) / 255, 4 * E)
+    alfa = suave(0.45, 0.55, m + (ruido(sh, px(22), rng, 3) - 0.5) * 0.22)
+    col, vena = piedra_turquesa(sh, rng, 44, calma(sh, 0.5, 0.5, 0.34, 0.32), 0.8)
+    borde = 1 - bisel(alfa, px(34))
+    d = ndi.distance_transform_edt(alfa > 0.5).astype(np.float32)
+    concoide = np.sin(d / (4.5 * E) + ruido(sh, px(30), rng, 2) * 6) * borde
+    h = (1 - borde) * 0.6 + concoide * 0.07
+    col = mezcla(col, col * 0.80 + 24, borde * 0.75)
+    col = pulir(col, h, vena, relieve=40)
+    out['esquirla'] = (col, alfa)
+    segura('turquesa_esquirla', (0.24, 0.26, 0.76, 0.74), 'notas al margen')
+
+    # cuentas: sarta de cuentas de turquesa en cordón rojo, con separadores de hueso; listas y créditos
+    sh = (px(220), px(1500))
+    H, W = sh
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    col = np.zeros((H, W, 3), np.float32)
+    alfa = np.zeros(sh, np.float32)
+    hh = np.zeros(sh, np.float32)
+    cy = H / 2 + np.sin(xx / W * np.pi) * px(10)
+    cordon = suave(px(5), px(3), np.abs(yy - cy))
+    col = mezcla(col, mezcla(hexa('#7E1F1C'), hexa('#B23A2E'), 0.5 + 0.5 * np.sin((xx + yy) / (3 * E))), cordon)
+    alfa = np.maximum(alfa, cordon)
+    piedra, vena = piedra_turquesa(sh, rng, 120)
+    x = px(40)
+    while x < W - px(40):
+        r = rng.uniform(46, 66) * E / 2
+        ry = r * rng.uniform(0.92, 1.08)
+        c0 = np.interp(x, np.arange(W), cy[0])
+        e = ((xx - x) / r) ** 2 + ((yy - c0) / ry) ** 2
+        cuenta = suave(1.0, 0.95, e)
+        hh = np.maximum(hh, np.sqrt(np.clip(1 - e, 0, 1)) * cuenta)
+        alfa = np.maximum(alfa, cuenta)
+        col = mezcla(col, piedra * rng.uniform(0.9, 1.08), cuenta)
+        x += 2 * r + px(6)
+        if rng.random() < 0.35:                                                   # separador de hueso
+            ec = ((xx - x - px(6)) / px(7)) ** 2 + ((yy - c0) / px(16)) ** 2
+            sep = suave(1.0, 0.9, ec)
+            col = mezcla(col, hexa('#E8DCC2'), sep); alfa = np.maximum(alfa, sep)
+            hh = np.maximum(hh, np.sqrt(np.clip(1 - ec, 0, 1)) * sep * 0.6)
+            x += px(20)
+    col = pulir(col, hh * 0.9, vena * (hh > 0.05), relieve=60, ventana=False)
+    out['cuentas'] = (col, alfa)
+    segura('turquesa_cuentas', (0.02, 0.0, 0.98, 1.0), 'listas, créditos, adorno de cierre')
+
+    # nueve cortes: placa cuadrada con chaflán; bloques de cualquier tamaño
+    sh = (px(900), px(900))
+    alfa = rectangulo_redondo(sh, px(40), px(22))
+    col, vena = piedra_turquesa(sh, rng, 60, calma(sh, 0.5, 0.5, 0.62, 0.62))   # calma en todo el tramo repetido
+    f, filo = facetas(alfa, px(26))
+    col = pulir(col, f * 0.55 + bisel(alfa, px(60)) * 0.25, vena)
+    col = mezcla(col, hexa('#E9FBF5'), filo * 0.55)
+    out['tabla_9'] = (col, alfa)
+    segura('turquesa_tabla_9', (0.2, 0.2, 0.8, 0.8), 'cita o nota de cualquier tamaño (border-image)', nueve=[0.24, 0.24, 0.24, 0.24])
     return out
 
 
-# ------------------------------------------------------------------------------------------------ sal
-SAL_LUZ, SAL_MEDIA, SAL_SOMBRA = hexa('#F7F6F1'), hexa('#E4E0D7'), hexa('#A9A79F')
+# =========================================================================================== SAL
+SAL_LUZ, SAL_MEDIA, SAL_SOMBRA = hexa('#F8F7F2'), hexa('#E5E1D8'), hexa('#A7A49B')
 
 
-def _cristales(shape, rng, densidad=0.0016):
-    """Destellos de los cristales de sal: puntos que reflejan la luz, con una cruz muy tenue."""
+def cristales(shape, rng, densidad=0.0016):
     pts = (rng.random(shape) < densidad).astype(np.float32) * rng.random(shape).astype(np.float32)
-    brillo = ndi.gaussian_filter(pts, 0.7) * 5
-    cruz = ndi.convolve(pts, np.eye(1, 9, 4).repeat(9, 0).T * 0 + _cruz(9), mode='constant') * 0.6
+    brillo = ndi.gaussian_filter(pts, 0.7 * E) * 5
+    n = int(9 * E) | 1
+    k = np.zeros((n, n), np.float32)
+    k[n // 2, :] = np.concatenate([np.linspace(0, 1, n // 2 + 1), np.linspace(1, 0, n // 2 + 1)[1:]])
+    k[:, n // 2] = k[n // 2, :]
+    cruz = ndi.convolve(pts * (pts > 0.85), k, mode='constant') * 0.5
     return np.clip(brillo + cruz, 0, 1)
 
 
-def _cruz(n):
-    k = np.zeros((n, n), np.float32)
-    k[n // 2, :] = np.linspace(0, 1, n // 2 + 1).tolist() + np.linspace(1, 0, n // 2 + 1)[1:].tolist()
-    k[:, n // 2] = k[n // 2, :]
-    return k
-
-
-def _salar(shape, rng, celdas, calma=None):
-    """Polígonos de la costra de sal: el agua al evaporarse la agrieta en celdas y la sal crece en los bordes,
-    que quedan levantados en rebordes blancos; dentro, la costra es casi plana, con grano de cristal."""
+def costra_sal(shape, rng, celdas, tranquilo=None):
+    """Polígonos de costra: los rebordes crecen levantados en «tejadillos» de cristal; dentro, la costra es casi
+    plana con grano de cristal; algunas celdas, rosadas o pardas (barro y algas de la salmuera)."""
     H, W = shape
-    tor = ((ruido(shape, 90, rng, 3) - 0.5) * 34, (ruido(shape, 90, rng, 3) - 0.5) * 34)
+    tor = ((ruido(shape, px(90), rng, 3) - 0.5) * px(34), (ruido(shape, px(90), rng, 3) - 0.5) * px(34))
     f1, f2, idx, pts = voronoi(shape, celdas, rng, torsion=tor)
     e = f2 - f1
-    reborde = suave(16, 1.5, e)
-    surco = suave(2.2, 0.0, e)
-    h = reborde * 1.0 - surco * 0.8 + 0.12 * suave(0, 60, f1)
-    h += 0.08 * ruido(shape, 6, rng, 2)
-    if calma is not None:
-        h = h * (1 - 0.55 * calma)
+    reborde = suave(px(18), px(2), e)
+    cresta = suave(px(5), px(1.2), e)
+    surco = suave(px(1.6), 0.0, e)
+    h = reborde * 0.9 + cresta * 0.5 - surco * 1.1 + 0.10 * suave(0, px(70), f1)
+    h += 0.10 * ruido(shape, px(6), rng, 2) + 0.05 * ruido(shape, px(2), rng, 1)
+    if tranquilo is not None:
+        h = h * (1 - 0.6 * tranquilo)
     tono = np.random.default_rng(3).random(idx.max() + 1).astype(np.float32)[idx]
-    return h.astype(np.float32), surco, tono
+    return h.astype(np.float32), surco, tono, reborde
 
 
-def _pintar_sal(h, surco, tono, rng, relieve=14.0, az=300.0, el=40.0):
-    n = normales(h, relieve)
+def pintar_sal(h, surco, tono, rng, relieve=14.0, az=300.0, el=40.0, reborde=None):
+    n = normales(h, relieve * E)
     L = luz(n, az, el)
     d = difusa(n, L) / np.sin(np.radians(el))
     col = mezcla(SAL_SOMBRA, SAL_MEDIA, suave(0.2, 0.8, d))
     col = mezcla(col, SAL_LUZ, suave(0.8, 1.2, d))
-    col = col * (0.97 + 0.05 * tono[..., None])
-    col = mezcla(col, hexa('#EADCD6'), suave(0.7, 1.0, tono) * 0.35)             # celdas rosadas: barro y algas
-    col = mezcla(col, hexa('#5E5A52'), surco * 0.85)                              # el fondo de la grieta
-    col = col + 255 * 0.8 * _cristales(h.shape, rng)[..., None]
+    col = col * (0.965 + 0.06 * tono[..., None])
+    col = mezcla(col, hexa('#ECDAD3'), suave(0.72, 1.0, tono) * 0.4)
+    col = mezcla(col, hexa('#DCD2BE'), suave(0.3, 0.0, tono) * 0.3)
+    polvo = suave(0.6, 0.85, ruido(h.shape, px(120), rng, 3))
+    col = mezcla(col, hexa('#CBBFAA'), polvo * 0.25)
+    col = mezcla(col, hexa('#57534A'), surco * 0.9)
+    if reborde is not None:
+        col = mezcla(col, hexa('#FFFFFF'), suave(0.5, 1.0, reborde) * 0.25)
+    col = col + 255 * 0.85 * cristales(h.shape, rng)[..., None]
     return col
+
+
+def corte_sal(H, W, t, rng):
+    """El espesor de la costra rota: la capa blanca de cristal arriba y el barro gris pardo debajo, con
+    cristales sueltos."""
+    capa = suave(0.42, 0.55, t + (ruido((H, W), px(60), rng, 2) - 0.5) * 0.2)
+    col = mezcla(hexa('#EDEAE2'), hexa('#7D766A'), capa)
+    col = col * (0.88 + 0.2 * ruido((H, W), px(3), rng, 2))[..., None]
+    col = col + 255 * 0.6 * cristales((H, W), rng, 0.003)[..., None] * (1 - capa)[..., None]
+    return col * (1 - 0.3 * t)[..., None]
+
+
+def losa_sal(shape, rng, celdas, prof=30, tranquilo=(0.5, 0.5, 0.38, 0.34), rug=0.022):
+    H, W = shape
+    P = px(prof)
+    alfa_top = np.zeros(shape, np.float32)
+    alfa_top[:H - P] = borde_roto((H - P, W), rng, 0.04, rug, px(45), suavidad=0.8 * E)
+    h, surco, tono, reb = costra_sal(shape, rng, celdas, calma(shape, *tranquilo))
+    col = pintar_sal(h, surco, tono, rng, reborde=reb)
+    alfa, cara, t = canto(alfa_top, P)
+    col = mezcla(col, corte_sal(H, W, t, rng), cara)
+    return col, alfa
+
+
+def cuerda(xx, yy, x0, ancho, rng):
+    """Cuerda de pelo de yak de dos cabos retorcidos, con pelos sueltos."""
+    dx = xx - x0
+    banda = suave(ancho, ancho * 0.82, np.abs(dx))
+    fase = (yy / (ancho * 0.9) + dx / ancho * 1.6) * np.pi
+    cabos = 0.5 + 0.5 * np.sin(fase)
+    sombra = 0.55 + 0.45 * np.cos(np.clip(dx / ancho, -1, 1) * np.pi / 2)
+    col = mezcla(hexa('#24190F'), hexa('#6E5641'), (cabos * sombra)[..., None])
+    pelos = ndi.convolve((rng.random(xx.shape) > 0.9994).astype(np.float32), np.eye(int(9 * E) | 1, dtype=np.float32), mode='constant')
+    col = mezcla(col, hexa('#8A7258'), np.clip(pelos, 0, 1) * 0.7)
+    return col, banda
 
 
 def sal(rng):
     out = {}
-    # salar: la costra extendida, para cronologías y cifras del paso
-    shape = (700, 1400)
-    h, surco, tono = _salar(shape, rng, 70, _calma(shape, 0.5, 0.5, 0.38, 0.34))
-    out['salar'] = (_pintar_sal(h, surco, tono, rng), borde_irregular(shape, rng, 0.035, 0.02, 40))
-    # ladrillo: el bloque de sal cortado para la caravana, atado con cuerda de pelo de yak; para una cifra
-    shape = (620, 1000)
-    H, W = shape
+    sh = (px(720), px(1400))
+    col, alfa = losa_sal(sh, rng, 70)
+    out['salar'] = (col, alfa)
+    segura('sal_salar', (0.18, 0.2, 0.82, 0.74), 'cronologías y cifras del paso')
+
+    # ladrillo: el bloque de sal de la caravana, cortado a sierra, con aristas mordidas y dos vueltas de cuerda
+    sh = (px(640), px(1040))
+    H, W = sh
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    corte = ruido(shape, 8, rng, 2, aniso=(1.0, 30.0))                           # las estrías de la sierra
-    h = 0.15 * corte + 0.2 * ruido(shape, 120, rng, 3)
-    alfa = borde_irregular(shape, rng, 0.05, 0.022, 70, suavidad=1.0)
-    h = h + _bisel(alfa, 22) * 0.8
-    col = _pintar_sal(h, np.zeros(shape, np.float32), np.full(shape, 0.5, np.float32), rng, relieve=30)
-    for cx in (0.22, 0.78):                                                       # las dos vueltas de cuerda
-        x0 = cx * W + (ruido((1, H), 60, rng, 2)[0] - 0.5)[:, None] * 10
-        banda = suave(26, 20, np.abs(xx - x0))
-        trenza = 0.5 + 0.5 * np.sin((yy * 0.9 + (xx - x0) * 1.4) / 4.0)
-        cuerda = mezcla(hexa('#2A1E17'), hexa('#6B5440'), trenza)
-        col = mezcla(col, cuerda, banda)
-        col = col * (1 - 0.25 * suave(34, 26, np.abs(xx - x0)) * (1 - banda))[..., None]
+    alfa = borde_roto(sh, rng, 0.05, 0.012, px(80), suavidad=0.9 * E, esquina=0.035)
+    sierra = ruido(sh, px(8), rng, 2, aniso=(1.0, 30.0))
+    h = 0.14 * sierra + 0.18 * ruido(sh, px(120), rng, 3) + bisel(alfa, px(26)) * 0.8
+    mordida = suave(0.72, 0.85, ruido(sh, px(40), rng, 3)) * (1 - bisel(alfa, px(40)))
+    h -= mordida * 0.3
+    col = pintar_sal(h, np.zeros(sh, np.float32), np.full(sh, 0.5, np.float32), rng, relieve=30)
+    col = mezcla(col, hexa('#C9C1B1'), mordida * 0.5)
+    for cx in (0.22, 0.78):
+        x0 = cx * W + (ruido((1, H), px(60), rng, 2)[0] - 0.5)[:, None] * px(10)
+        cc, banda = cuerda(xx, yy, x0, px(17), rng)
+        col = col * (1 - 0.3 * suave(px(30), px(18), np.abs(xx - x0)) * (1 - banda))[..., None]
+        col = mezcla(col, cc, banda)
+        alfa = np.maximum(alfa, banda * (yy > px(10)) * (yy < H - px(10)))
     out['ladrillo'] = (col, alfa)
-    # veta: corte de la costra en capas de sal y barro; para tablas y datos en columnas
-    shape = (640, 1300)
-    H, W = shape
+    segura('sal_ladrillo', (0.30, 0.22, 0.70, 0.78), 'una cifra grande (la cota del paso)')
+
+    # veta: el corte de la costra en láminas de evaporación; tablas y datos en columnas
+    sh = (px(660), px(1300))
+    H, W = sh
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    ond = (ruido(shape, 260, rng, 3) - 0.5) * 46
-    y2 = yy + ond
-    lam = np.floor(y2 / 14.0)                                                    # láminas de un año de evaporación
-    tonos = np.random.default_rng(11).random(200).astype(np.float32)
-    t = tonos[np.clip(lam.astype(int) + 20, 0, 199)]
-    barro = ((t > 0.86) * suave(0.3, 0.55, ruido(shape, 160, rng, 2, aniso=(1.0, 5.0)))).astype(np.float32)
-    col = mezcla(hexa('#E3DED4'), hexa('#F7F5EF'), t)
-    col = mezcla(col, hexa('#9A8E7E'), barro * 0.85)
-    lin = suave(1.2, 0.0, np.mod(y2, 14.0)) * 0.15                               # el filo de cada lámina
-    h = 0.12 * ruido(shape, 5, rng, 2) + lin
-    n = normales(h, 18)
-    d = difusa(n, luz(n, 300, 40)) / np.sin(np.radians(40))
-    col = col * (0.86 + 0.16 * np.clip(d, 0, 1.4))[..., None]
-    col = col + 255 * 0.7 * _cristales(shape, rng, 0.001)[..., None]
-    out['veta'] = (col, borde_irregular(shape, rng, 0.04, 0.02, 60))
-    # terrón: un trozo de costra, para una sola cifra al margen
-    shape = (460, 640)
-    h, surco, tono = _salar(shape, rng, 9)
-    alfa = borde_irregular(shape, rng, 0.08, 0.06, 60, suavidad=1.0)
-    h = h + _bisel(alfa, 30) * 0.6
-    out['terron'] = (_pintar_sal(h, surco, tono, rng, relieve=22), alfa)
+    y2 = yy + (ruido(sh, px(260), rng, 3) - 0.5) * px(46)
+    lam = np.floor(y2 / px(14))
+    tonos = np.random.default_rng(11).random(400).astype(np.float32)
+    t = tonos[np.clip(lam.astype(int) + 40, 0, 399)]
+    barro = ((t > 0.86) * suave(0.3, 0.55, ruido(sh, px(160), rng, 2, aniso=(1.0, 5.0)))).astype(np.float32)
+    col = mezcla(hexa('#E2DDD2'), hexa('#F8F6F0'), t)
+    col = mezcla(col, hexa('#978B7B'), barro * 0.85)
+    lin = suave(1.2 * E, 0.0, np.mod(y2, px(14))) * 0.15
+    hh = 0.12 * ruido(sh, px(5), rng, 2) + lin
+    n = normales(hh, 18 * E)
+    dd = difusa(n, luz(n, 300, 40)) / np.sin(np.radians(40))
+    col = col * (0.86 + 0.16 * np.clip(dd, 0, 1.4))[..., None]
+    col = col + 255 * 0.7 * cristales(sh, rng, 0.001)[..., None]
+    alfa = borde_roto(sh, rng, 0.04, 0.02, px(60), suavidad=0.8 * E)
+    out['veta'] = (col, alfa)
+    segura('sal_veta', (0.10, 0.16, 0.90, 0.84), 'tablas y datos en columnas')
+
+    # terrón: un trozo de costra con su espesor; una cifra al margen
+    sh = (px(480), px(660))
+    col, alfa = losa_sal(sh, rng, 9, prof=36, tranquilo=(0.5, 0.45, 0.32, 0.28), rug=0.05)
+    out['terron'] = (col, alfa)
+    segura('sal_terron', (0.24, 0.24, 0.76, 0.66), 'una cifra al margen')
+
+    # cristal: halita en tolva (los cubos huecos escalonados que crecen en la salmuera); un número
+    sh = (px(560), px(560))
+    H, W = sh
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    c = (W / 2, H / 2)
+    ang = np.radians(8)
+    u = (xx - c[0]) * np.cos(ang) + (yy - c[1]) * np.sin(ang)
+    v = -(xx - c[0]) * np.sin(ang) + (yy - c[1]) * np.cos(ang)
+    r = np.maximum(np.abs(u), np.abs(v))
+    R = px(236)
+    alfa = suave(R + 1.5 * E, R - 1.5 * E, r) * (1 - 0.0 * r)
+    escalon = np.floor(r / px(26))
+    h = -(R - r) / R * 0.6 + escalon * 0.04                                      # tolva: baja hacia el centro
+    col = pintar_sal(h.astype(np.float32), np.zeros(sh, np.float32), np.full(sh, 0.5, np.float32), rng, relieve=40, el=35)
+    borde_e = suave(1.6 * E, 0, np.abs(np.mod(r, px(26)) - px(13)) - px(11.5))
+    col = mezcla(col, hexa('#FFFFFF'), borde_e * 0.5)
+    col = mezcla(col, col * 0.86, suave(R * 0.3, 0, r) * 0.5)
+    out['cristal'] = (col, alfa)
+    segura('sal_cristal', (0.26, 0.26, 0.74, 0.74), 'un número dentro del cristal')
+
+    # nueve cortes
+    sh = (px(900), px(900))
+    col, alfa = losa_sal(sh, rng, 40, tranquilo=(0.5, 0.5, 0.62, 0.62))   # calma en todo el tramo repetido
+    out['salar_9'] = (col, alfa)
+    segura('sal_salar_9', (0.2, 0.2, 0.8, 0.8), 'datos de cualquier tamaño (border-image)', nueve=[0.25, 0.25, 0.28, 0.25])
     return out
 
 
-# ------------------------------------------------------------------------------------------------ tapial
-TIERRA = [hexa('#B39370'), hexa('#A58466'), hexa('#BE9E78'), hexa('#9C7C5E'), hexa('#AE8C69')]
-CAL = hexa('#EFEDE5')
+FAMILIAS = {'sastrugi': sastrugi, 'turquesa': turquesa, 'sal': sal}
 
 
-def _tapial(shape, rng, tongada=54, ruina=True):
-    """Muro de tierra apisonada: tongadas (cada vertido entre los tableros del encofrado) de tono distinto, con
-    la línea de compactación abajo, grava y paja, los mechinales de las agujas del encofrado y la erosión de la
-    lluvia; arriba, el borde roto de la ruina."""
-    H, W = shape
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    ond = (ruido(shape, 300, rng, 2) - 0.5) * 10
-    y2 = yy + ond
-    capa = np.floor(y2 / tongada).astype(int)
-    dentro = np.mod(y2, tongada) / tongada
-    tonos = np.random.default_rng(5).integers(0, len(TIERRA), 64)
-    base = np.stack(TIERRA)[tonos[np.clip(capa + 8, 0, 63)]]
-    col = base * (0.94 + 0.10 * dentro[..., None])                               # la tongada se aprieta abajo
-    comp = suave(0.10, 0.0, dentro) + suave(0.93, 1.0, dentro) * 0.5
-    col = col * (1 - 0.22 * comp[..., None])
-    grano = ruido(shape, 2.5, rng, 2)
-    col = col * (0.9 + 0.2 * grano[..., None])
-    grava = (rng.random(shape) > 0.9975).astype(np.float32)
-    grava = ndi.grey_dilation(grava, size=(3, 4)) * rng.random(shape).astype(np.float32)
-    col = mezcla(col, hexa('#6E5A48'), np.clip(grava * 1.4, 0, 1) * 0.8)
-    paja = ndi.convolve((rng.random(shape) > 0.9992).astype(np.float32), np.eye(7, dtype=np.float32), mode='constant')
-    col = mezcla(col, hexa('#D9C08E'), np.clip(paja, 0, 1) * 0.8)
-    # mechinales: los huecos de las agujas del encofrado, en fila en algunas juntas
-    for c in range(0, H // tongada + 1, 2):
-        y0 = c * tongada - 4
-        for x0 in range(int(rng.uniform(60, 160)), W, int(rng.uniform(210, 260))):
-            hueco = suave(9, 6, np.abs(xx - x0)) * suave(7, 4, np.abs(yy - y0))
-            col = mezcla(col, hexa('#2E2419'), hueco)
-    # erosión vertical de la lluvia
-    lluvia = ruido(shape, 14, rng, 3, aniso=(9.0, 1.0))
-    col = col * (1 - 0.12 * suave(0.6, 0.9, lluvia)[..., None])
-    alfa = np.ones(shape, np.float32)
-    if ruina:
-        perfil = 0.10 * H + (ruido((1, W), 120, rng, 4)[0] - 0.5) * 0.16 * H
-        alfa = suave(-1.5, 1.5, yy - perfil[None, :])
-    return col, alfa, y2
-
-
-def _encalar(col, rng, desgaste=0.35, chorreo=True):
-    """Lechada de cal a brocha: cubre casi todo, se gasta y deja ver la tierra, y chorrea desde arriba."""
-    H, W = col.shape[:2]
-    yy = np.mgrid[0:H, 0:W][0].astype(np.float32)
-    capa = ruido((H, W), 90, rng, 4)
-    brocha = ruido((H, W), 12, rng, 2, aniso=(1.0, 6.0))
-    cubre = suave(desgaste - 0.1, desgaste + 0.1, capa * 0.8 + brocha * 0.3)
-    if chorreo:
-        gotas = ruido((H, W), 10, rng, 2, aniso=(14.0, 1.0))
-        cubre = np.maximum(cubre, suave(0.55, 0.7, gotas) * suave(0.55, 0.05, yy / H))
-    blanco = CAL * (0.93 + 0.07 * brocha[..., None])
-    return mezcla(col, blanco, np.clip(cubre, 0, 1) * 0.96)
-
-
-def tapial(rng):
-    out = {}
-    shape = (720, 1400)
-    col, alfa, _ = _tapial(shape, rng)
-    out['muro'] = (col, alfa * borde_irregular(shape, rng, 0.0, 0.008, 60))
-    shape = (700, 1300)
-    col, _, y2 = _tapial(shape, rng, ruina=False)
-    col = _encalar(col, rng, 0.30)
-    t = np.mod(y2, 54) / 54
-    bulto = 0.4 * suave(0.0, 0.25, t) * suave(1.0, 0.7, t) + 0.5 * ruido(shape, 60, rng, 3) + 0.2 * ruido(shape, 10, rng, 2, aniso=(1.0, 5.0))
-    n = normales(bulto.astype(np.float32), 9)
-    d = difusa(n, luz(n, 300, 35)) / np.sin(np.radians(35))
-    col = col * (0.86 + 0.16 * np.clip(d, 0, 1.3))[..., None]
-    out['cal'] = (col, borde_irregular(shape, rng, 0.02, 0.01, 80))
-    # penbé: la banda de ramas de tamarisco teñidas de rojo bajo el alero de templos y fortalezas
-    shape = (240, 1400)
-    H, W = shape
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    col = np.zeros((H, W, 3), np.float32) + hexa('#5A1E1A')
-    puntas = rng.random((5200, 2)) * [W, H * 0.62] + [0, H * 0.19]
-    f1, _, _, _ = voronoi(shape, len(puntas), rng, puntos=puntas)
-    rama = suave(4.2, 2.0, f1)
-    tono = ruido(shape, 6, rng, 2)
-    col = mezcla(col, mezcla(hexa('#7A2A22'), hexa('#9B3B2C'), tono), rama)
-    col = col * (0.85 + 0.25 * ruido(shape, 40, rng, 2))[..., None]
-    for y0, y1 in ((0, 0.17), (0.83, 1.0)):                                       # filetes de cal arriba y abajo
-        franja = (yy >= y0 * H) & (yy <= y1 * H)
-        col[franja] = (CAL * (0.92 + 0.08 * ruido(shape, 8, rng, 1)[..., None]))[franja]
-    for x0 in np.linspace(W * 0.12, W * 0.88, 4):                               # emblemas dorados redondos
-        dd = np.hypot(xx - x0, yy - H / 2)
-        disco = suave(40, 37, dd)
-        col = mezcla(col, mezcla(hexa('#8C6A2E'), hexa('#E2BE6A'), suave(36, 10, dd) * (0.5 + 0.5 * np.cos(dd / 4.0))), disco)
-    out['penbe'] = (col, np.ones(shape, np.float32))
-    # ventana: el marco negro trapezoidal sobre el muro encalado, con su cenefa de tela
-    shape = (900, 900)
-    H, W = shape
-    col, _, _ = _tapial(shape, rng, ruina=False)
-    col = _encalar(col, rng, 0.25, chorreo=False)
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    t = (yy - 0.20 * H) / (0.72 * H)
-    medio = 0.30 + 0.07 * np.clip(t, 0, 1)
-    marco = (t >= 0) & (t <= 1) & (np.abs(xx - W / 2) < medio * W)
-    marco = ndi.gaussian_filter(marco.astype(np.float32), 1.2)
-    col = mezcla(col, hexa('#191513') * (0.9 + 0.2 * ruido(shape, 30, rng, 2))[..., None], marco)
-    hueco = (np.abs(xx - W / 2) < 0.205 * W) & (yy > 0.30 * H) & (yy < 0.86 * H)
-    col = mezcla(col, hexa('#0B2621'), ndi.gaussian_filter(hueco.astype(np.float32), 1.0))   # dentro, la noche
-    cen = (yy > 0.15 * H) & (yy < 0.235 * H) & (np.abs(xx - W / 2) < 0.34 * W)
-    plie = np.mod(xx, 26) / 26
-    tela = mezcla(hexa('#8E2A28'), hexa('#B23B33'), suave(0.2, 0.5, plie) * suave(0.95, 0.6, plie))
-    tela = mezcla(tela, hexa('#22406E'), ((yy > 0.205 * H) & (yy < 0.222 * H)).astype(np.float32))
-    col = mezcla(col, tela, cen.astype(np.float32))
-    out['ventana'] = (col, borde_irregular(shape, rng, 0.02, 0.01, 80))
-    return out
-
-
-# ------------------------------------------------------------------------------------------------ plata
-def _metal(n, claro, medio, oscuro, brillo=1.0):
-    """Reflejo de estudio: el vector reflejado barre un entorno de bandas (una ventana clara arriba, una franja
-    oscura, un suelo medio), de modo que cualquier curvatura de la chapa pinta reflejos vivos; más el
-    especular de la luz principal."""
-    rx = 2 * n[..., 2] * n[..., 0]
-    ry = 2 * n[..., 2] * n[..., 1]
-    t = ry * 0.85 + rx * 0.35
-    env = mezcla(medio, claro, np.exp(-((t + 0.10) / 0.10) ** 2))
-    env = mezcla(env, oscuro, np.exp(-((t - 0.10) / 0.08) ** 2) * 0.85)
-    env = mezcla(env, claro, np.exp(-((t + 0.42) / 0.05) ** 2) * 0.6)
-    env = mezcla(env, oscuro, suave(0.25, 0.6, t) * 0.7)
-    L = luz(n, 315, 45)
-    return env + 255 * 0.55 * brillo * especular(n, L, 80)[..., None]
-
-
-PLATA = (hexa('#F4F7F6'), hexa('#7C8986'), hexa('#1F2624'))
-COBRE = (hexa('#F8C9A0'), hexa('#9A5233'), hexa('#331810'))
-
-
-def _martillado(shape, rng, celda=34):
-    """Las huellas del martillo de aplanar: cazoletas suaves, y la chapa un poco abombada (su reflejo cambia
-    de un lado a otro, como en la plata de verdad)."""
-    H, W = shape
-    f1, f2, _, _ = voronoi(shape, int(H * W / celda ** 2), rng)
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    combo = 6.0 * (((xx / W) - 0.35) ** 2) + 2.0 * (((yy / H) - 0.4) ** 2)
-    cazo = ndi.gaussian_filter(np.clip(1 - (f1 / (celda * 0.7)) ** 2, 0, 1), 2.5)
-    return -cazo * 0.35 + combo * 1.6
-
-
-def _repujado(shape, figuras):
-    """Relieve del repujado: figuras dibujadas en PIL (cuentas, volutas, pétalos) y difuminadas."""
-    from PIL import Image, ImageDraw
-    H, W = shape
-    m = Image.new('L', (W, H), 0)
-    d = ImageDraw.Draw(m)
-    figuras(d, W, H)
-    a = np.asarray(m, np.float32) / 255
-    return ndi.gaussian_filter(a, 2.2) * 0.9 + ndi.gaussian_filter(a, 6) * 0.4
-
-
-def _cuentas(d, W, H, m, r, paso):
-    for x in np.arange(m, W - m + 1, paso):
-        for y in (m, H - m):
-            d.ellipse([x - r, y - r, x + r, y + r], fill=255)
-    for y in np.arange(m + paso, H - m, paso):
-        for x in (m, W - m):
-            d.ellipse([x - r, y - r, x + r, y + r], fill=255)
-
-
-def _voluta(d, cx, cy, R, sentido=1, fill=255, w=6):
-    for k in range(5):
-        r = R * (1 - k * 0.18)
-        a0 = 0 if sentido > 0 else 180
-        d.arc([cx - r, cy - r, cx + r, cy + r], a0 + k * 40, a0 + k * 40 + 220, fill=fill, width=w)
-
-
-def _piedra(col, alfa_h, cx, cy, r, color, rng):
-    H, W = col.shape[:2]
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    dd = np.hypot(xx - cx, yy - cy)
-    domo = np.sqrt(np.clip(1 - (dd / r) ** 2, 0, 1))
-    n = normales(domo, r * 0.9)
-    L = luz(n, 315, 45)
-    c = color * (0.65 + 0.45 * difusa(n, L)[..., None]) + 255 * 0.7 * especular(n, L, 50)[..., None]
-    engaste = suave(r + 6, r + 3, dd) - suave(r + 1, r - 1, dd)
-    out = mezcla(col, c, suave(r, r - 1.5, dd))
-    return mezcla(out, hexa('#D8DEDB'), np.clip(engaste, 0, 1) * 0.8), np.maximum(alfa_h, suave(r + 6, r + 3, dd))
-
-
-def plata(rng):
-    out = {}
-    # lámina: placa repujada con orla de cuentas y volutas en las esquinas; el centro, aplanado a martillo
-    shape = (680, 1300)
-    H, W = shape
-
-    def fig(d, W, H):
-        _cuentas(d, W, H, 34, 9, 30)
-        d.rectangle([62, 62, W - 62, H - 62], outline=255, width=5)
-        for (cx, cy, s_) in ((120, 120, 1), (W - 120, 120, -1), (120, H - 120, 1), (W - 120, H - 120, -1)):
-            _voluta(d, cx, cy, 46, s_)
-    h = _repujado(shape, fig) + 0.03 * _martillado(shape, rng) * (1 - 0.85 * _calma(shape, 0.5, 0.5, 0.40, 0.38))
-    n = normales(h, 26)
-    col = _metal(n, *PLATA)
-    alfa = borde_irregular(shape, rng, 0.006, 0.0, 200, suavidad=1.0)
-    for (cx, cy, c) in ((W / 2, 34, hexa('#5FC9BE')), (W / 2, H - 34, hexa('#5FC9BE')), (34, H / 2, hexa('#E2554E')), (W - 34, H / 2, hexa('#E2554E'))):
-        col, _ = _piedra(col, alfa, cx, cy, 16, c, rng)
-    out['lamina'] = (col, alfa)
-    # gau: el relicario de los viajeros; su ventana en arco guarda la cita, la cumbre o el nombre
-    shape = (1000, 820)
-    H, W = shape
-
-    def fig2(d, W, H):
-        _cuentas(d, W, H, 30, 8, 28)
-        d.rounded_rectangle([56, 56, W - 56, H - 56], radius=40, outline=255, width=6)
-        for k in range(9):                                                        # pétalos de loto en la base
-            x = 120 + k * (W - 240) / 8
-            d.ellipse([x - 26, H - 150, x + 26, H - 82], outline=255, width=5)
-        _voluta(d, W / 2 - 120, 130, 40, 1); _voluta(d, W / 2 + 120, 130, 40, -1)
-    h = _repujado(shape, fig2) + 0.05 * _martillado(shape, rng)
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    arco_c = (W / 2, 0.40 * H); R = 0.30 * W
-    ventana = ((np.abs(xx - W / 2) < R) & (yy > arco_c[1]) & (yy < 0.80 * H)) | (np.hypot(xx - arco_c[0], yy - arco_c[1]) < R)
-    ventana = ndi.gaussian_filter(ventana.astype(np.float32), 1.0)
-    reborde = np.clip(ndi.gaussian_filter(ventana, 5) - ventana, 0, 1) * 6
-    h = h * (1 - ventana) + reborde * 0.5
-    n = normales(h, 26)
-    col = _metal(n, *PLATA)
-    col = mezcla(col, hexa('#0B2621'), ventana)                                  # dentro, la noche de la meseta
-    alfa = np.ones(shape, np.float32)
-    for (cx, cy, c, r) in ((W / 2, 112, hexa('#5FC9BE'), 30), (110, H / 2, hexa('#E2554E'), 18), (W - 110, H / 2, hexa('#E2554E'), 18)):
-        col, _ = _piedra(col, alfa, cx, cy, r, c, rng)
-    out['gau'] = (col, alfa * borde_irregular(shape, rng, 0.006, 0.0, 200))
-    # melong: el espejo de metal pulido; devuelve el horizonte
-    shape = (760, 760)
-    H, W = shape
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    dd = np.hypot(xx - W / 2, yy - H / 2)
-    Rm = W / 2 - 12
-    plato = 0.25 * np.sqrt(np.clip(1 - (dd / Rm) ** 2, 0, 1))
-    canto = np.exp(-((dd - (Rm - 22)) / 9.0) ** 2) * 0.8
-    h = plato + canto
-    n = normales(h, 90)
-    h = h + 0.15 * ((xx / W - 0.3) ** 2 + (yy / H - 0.3) ** 2)
-    n = normales(h, 90)
-    col = _metal(n, hexa('#F4F0E2'), hexa('#9C8E6C'), hexa('#2E2719'))         # bronce blanco, más cálido
-    alfa = suave(Rm + 1, Rm - 1, dd)
-    out['melong'] = (col, alfa)
-    # chapa: plaquita de cobre remachada para una cifra
-    shape = (360, 620)
-    H, W = shape
-    h = 0.03 * _martillado(shape, rng, 24) * (1 - 0.8 * _calma(shape, 0.5, 0.5, 0.42, 0.40))
-    alfa = borde_irregular(shape, rng, 0.03, 0.004, 200, suavidad=1.0)
-    h = h + _bisel(alfa, 16) * 0.6
-    n = normales(h, 30)
-    col = _metal(n, *COBRE)
-    for (cx, cy) in ((34, 34), (W - 34, 34), (34, H - 34), (W - 34, H - 34)):
-        dd = np.hypot(*np.mgrid[0:H, 0:W][::-1].astype(np.float32) - np.array([cx, cy])[:, None, None])
-        col = mezcla(col, mezcla(hexa('#5A2A1A'), hexa('#F2C08E'), suave(9, 2, dd)), suave(11, 9, dd))
-    out['chapa'] = (col, alfa)
-    return out
-
-
-FAMILIAS = {'sastrugi': sastrugi, 'turquesa': turquesa, 'sal': sal, 'tapial': tapial, 'plata': plata}
-
-
-def main(nombres):
-    os.makedirs(OUT, exist_ok=True)
+def main():
+    global E
+    ap = argparse.ArgumentParser()
+    ap.add_argument('familias', nargs='*')
+    ap.add_argument('--escala', type=float, default=2.0)
+    ap.add_argument('--salida', default=OUT)
+    a = ap.parse_args()
+    E = a.escala
+    os.makedirs(a.salida, exist_ok=True)
+    meta_ruta = os.path.join(a.salida, 'plantillas.json')
+    todo = json.load(open(meta_ruta)) if os.path.exists(meta_ruta) else {}
     for i, nom in enumerate(FAMILIAS):
-        if nombres and nom not in nombres:
+        if a.familias and nom not in a.familias:
             continue
-        rng = np.random.default_rng(1954 + i)
+        rng = np.random.default_rng(20261130 + i)
         for var, (rgb, alfa) in FAMILIAS[nom](rng).items():
-            ruta = os.path.join(OUT, f'{nom}_{var}.webp')
-            guardar(rgb, alfa, ruta)
-            print(nom, var, rgb.shape[1], 'x', rgb.shape[0], os.path.getsize(ruta) // 1024, 'KB', flush=True)
+            clave = f'{nom}_{var}'
+            H, W = alfa.shape
+            col, al, M = con_sombra(rgb, alfa)
+            m = META.get(clave, {})
+            if m.get('nueve'):          # el tramo que se repite, sin costuras (ver materiales.periodizar)
+                n = m['nueve']
+                corte = [int(n[0] * H + M), int(n[1] * W + M), int(n[2] * H + M), int(n[3] * W + M)]
+                col, al = periodizar(col, al, *corte, k=px(20))
+            ruta = os.path.join(a.salida, f'{clave}.webp')
+            guardar(col, al, ruta, calidad=84)
+            H2, W2 = al.shape
+            z = m.get('zona', [0.2, 0.2, 0.8, 0.8])
+            # la zona segura y los cortes, referidos a la imagen con su margen de sombra
+            zona = [(z[0] * W + M) / W2, (z[1] * H + M) / H2, (z[2] * W + M) / W2, (z[3] * H + M) / H2]
+            todo[clave] = dict(archivo=f'{clave}.webp', ancho=W2, alto=H2, uso=m.get('uso', ''),
+                               zona=[round(v, 4) for v in zona],
+                               zona_px=[int(zona[0] * W2), int(zona[1] * H2), int(zona[2] * W2), int(zona[3] * H2)],
+                               escala=E)
+            if m.get('nueve'):
+                n = m['nueve']
+                todo[clave]['nueve'] = [int(n[0] * H + M), int(n[1] * W + M), int(n[2] * H + M), int(n[3] * W + M)]
+            print(f'{clave:28s} {W2}x{H2}  {os.path.getsize(ruta) // 1024} KB', flush=True)
+    json.dump(dict(sorted(todo.items())), open(meta_ruta, 'w'), indent=1, ensure_ascii=False)
     from PIL import Image
-    for k, h in ALTURAS.items():                     # relieve a 8 bits y mitad de tamaño, para el lienzo de la página
-        h2 = ndi.zoom(h, 0.5, order=1)
+    for k, h in ALTURAS.items():
+        h2 = ndi.zoom(h, 700 / h.shape[1], order=1)
         h2 = (h2 - h2.min()) / (h2.max() - h2.min() + 1e-6)
-        Image.fromarray((h2 * 255).astype(np.uint8), 'L').save(os.path.join(OUT, f'{k}_altura.png'), optimize=True)
+        Image.fromarray((h2 * 255).astype(np.uint8), 'L').save(os.path.join(a.salida, f'{k}_altura.png'), optimize=True)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    main()

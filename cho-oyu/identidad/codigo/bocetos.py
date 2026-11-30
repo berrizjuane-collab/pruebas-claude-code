@@ -3,7 +3,7 @@
 variantes, demos de movimiento y el sistema recomendado.  Incrusta el horizonte desde la cima y la red de
 grietas de la costra de sal.
 
-    python3 plantillas.py && python3 grietas.py > ../propuestas/recursos/grietas.json && python3 bocetos.py
+    python3 propuestas_plantillas.py && python3 grietas.py > ../propuestas/recursos/grietas.json && python3 bocetos.py
 """
 import json
 import os

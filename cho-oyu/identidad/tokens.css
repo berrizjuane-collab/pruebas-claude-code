@@ -1,16 +1,45 @@
-/* Cho Oyu · identidad «Meseta» (elegida en la etapa 2).  La montaña: la meseta cimera, el hielo y el horizonte
-   donde aparece el Everest.  Colores verificados contra la serie (codigo/distancias.py): acentos a ΔE ≥ 10,
-   neutros a ΔE ≥ 6; contrastes WCAG en codigo/paletas.json. */
+/* Identidad «Meseta» del Cho Oyu. Generado por codigo/tokens.py: no editar a mano. */
 :root {
-  /* paleta */
-  --co-sombra-del-hielo: #0B2621;   /* fondo */
-  --co-grieta: #12382F;             /* bloques y superficies */
-  --co-nieve-de-la-meseta: #DCEFE5; /* texto */
-  --co-diosa-turquesa: #6FDCC6;     /* acento: la cota del momento, enlaces */
-  --co-caliza: #D7DEA6;             /* cotas, filetes: la banda amarilla */
-  --co-cobalto-de-altura: #0A4F6E;  /* el cielo de ocho mil: franjas y degradados */
-  /* tipografía */
-  --co-f-titulos: "Unbounded", "Arial Black", sans-serif;
-  --co-f-texto: "Literata", Georgia, serif;
-  --co-f-cotas: "Red Hat Mono", ui-monospace, monospace;
+  --color-sombra-del-hielo: #0B2621;  /* fondo: la noche verde azulada del hielo; texto sobre nieve, sal y turquesa */
+  --color-grieta: #12382F;  /* bloques y superficies sobre el fondo */
+  --color-abismo: #071A16;  /* barra, pies de lámina, el fondo más hondo */
+  --color-nieve: #DCEFE5;  /* texto sobre el fondo; la nieve de la meseta */
+  --color-nieve-tenue: #9CB9AE;  /* texto secundario sobre el fondo */
+  --color-diosa-turquesa: #6FDCC6;  /* acento: la cota del momento, enlaces, el punto del horizonte */
+  --color-caliza: #D7DEA6;  /* cotas, filetes y la franja de la banda amarilla */
+  --color-cobalto: #0A4F6E;  /* el cielo de ocho mil: franjas y degradados */
+  --fuente-titulo: 'Unbounded', 'Arial Black', sans-serif;
+  --fuente-texto: 'Literata', Georgia, 'Times New Roman', serif;
+  --fuente-cotas: 'Red Hat Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --tam-xs: clamp(0.74rem, 0.70rem + 0.15vw, 0.82rem);
+  --tam-s: clamp(0.88rem, 0.84rem + 0.2vw, 0.97rem);
+  --tam-m: clamp(1.02rem, 0.96rem + 0.3vw, 1.15rem);
+  --tam-l: clamp(1.30rem, 1.10rem + 0.9vw, 1.70rem);
+  --tam-xl: clamp(1.80rem, 1.30rem + 2.4vw, 3.00rem);
+  --tam-xxl: clamp(2.60rem, 1.40rem + 5.8vw, 6.40rem);
+  --tam-cifra: clamp(2.40rem, 1.40rem + 4.6vw, 5.20rem);
+  --interlineado-texto: 1.68;
+  --interlineado-titulo: 1.0;
+  --interlineado-cotas: 1.45;
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 24px;
+  --esp-6: 32px;
+  --esp-7: 48px;
+  --esp-8: 64px;
+  --esp-9: 96px;
+  --radio-chip: 999px;
+  --radio-rotulo: 3px;
+  --radio-bloque: 6px;
+  --sombra-bloque: 0 26px 40px -16px rgba(2,12,10,.7);
+  --sombra-texto-sobre-lamina: 0 1px 2px rgba(2,12,10,.75), 0 0 20px rgba(2,12,10,.5);
+  --mov-suave: cubic-bezier(.22,.7,.2,1);
+  --mov-viento: cubic-bezier(.6,.02,.25,1);
+  --mov-grieta: cubic-bezier(.3,1.25,.5,1);
+  --mov-corto: 240ms;
+  --mov-medio: 700ms;
+  --mov-largo: 1600ms;
+  color-scheme: dark;
 }

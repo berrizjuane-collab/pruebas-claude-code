@@ -22,17 +22,16 @@ W, H = 1280, 720                 # resolución del trazado de profundidad (misma
 WM, HM = 5120, 2880              # master (para el recorte vertical)
 WV = HM // 2                     # ancho del recorte vertical en el master
 
-CORTOS = {'Shishapangma': 'shisha', 'Shishapangma Central': 'central', 'Molamenqing': 'molamenqing',
-          'Porong Ri': 'porong', 'Langtang Ri': 'langtang_ri', 'Dorje Lakpa': 'dorje_lakpa', 'Loenpo Gang': 'loenpo',
-          'Langtang Lirung': 'langtang_lirung', 'Ganesh I': 'ganesh', 'Labuche Kang': 'labuche', 'Gaurishankar': 'gaurishankar',
-          'Cho Oyu': 'cho_oyu', 'Gyachung Kang': 'gyachung', 'Everest': 'everest', 'Lhotse': 'lhotse', 'Makalu': 'makalu',
-          'Manaslu': 'manaslu'}
-CAMPOS_Z = {'CBA': 5620, 'C1': 6360, 'C2': 7000, 'C3': 7420, 'Central': 8008, 'Cima': 8027}
-RASGOS = [('yebokangjal', 'Glaciar Yebokangjal', (-1100.0, 7000.0)),
-          ('seracs', 'Campo de seracs', (-2050.0, 4500.0)),
-          ('cara_no', 'Cara noroeste', (-900.0, 2300.0)),
-          ('arista_norte', 'Arista norte', (-60.0, 1000.0)),
-          ('arista_cimera', 'Arista cimera', (-170.0, 160.0))]
+CORTOS = {'Cho Oyu': 'cho_oyu', 'Gyachung Kang': 'gyachung', 'Everest': 'everest', 'Lhotse': 'lhotse',
+          'Makalu': 'makalu', 'Shishapangma': 'shisha', 'Labuche Kang': 'labuche', 'Gaurishankar': 'gaurishankar'}
+CAMPOS_Z = {'CBA': 5660, 'C1': 6400, 'C2': 7120, 'C3': 7450, 'Cima': 8188}
+# rasgos de la ruta medidos sobre el DEM (herramientas/campos.py): el collado, la pedrera, la barrera de hielo,
+# la banda amarilla y la meseta cimera
+RASGOS = [('nangpa', 'Nangpa La', (-7114.0, 1210.0)),
+          ('pedrera', 'La pedrera', (-3463.0, 2167.0)),
+          ('barrera', 'Barrera de hielo', (-2754.0, 1148.0)),
+          ('banda', 'Banda amarilla', (-438.0, 345.0)),
+          ('meseta', 'Meseta cimera', (-220.0, -26.0))]
 
 
 def cimas():
