@@ -1,0 +1,434 @@
+<title>Cho Oyu · identidades</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Etapa 2 de la web del Cho Oyu: tres identidades (Meseta, Sal y lana, Gracia de los dioses) con fuentes, paletas y firmas visuales, sin repetir nada de la serie.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Red+Hat+Mono:wght@400;500&family=Inknut+Antiqua:wght@400;600;800&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=Azeret+Mono:wght@400;600&family=Jost:wght@400;500;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap">
+<style>
+/* Marco oscuro y neutro (una sola apariencia, a propósito): cada identidad es una banda a todo el ancho con su
+   propio mundo (sus fuentes, su paleta, su firma) montado sobre una lámina.  Al final, la verificación y la elección. */
+:root {
+  --m-fondo: #111215; --m-sup: #1b1c21; --m-texto: #ebe9e4; --m-tenue: #a3a2a9; --m-linea: #2d2e35;
+  --m-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+html { background: var(--m-fondo); }
+body { margin: 0; background: var(--m-fondo); color: var(--m-texto); font-family: var(--m-sans); font-size: 15px; line-height: 1.6; padding-block: 0 40px; }
+.in { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+img { display: block; max-width: 100%; height: auto; }
+
+/* cabecera del marco */
+.marco-cab { padding-block: 48px 32px; display: grid; gap: 16px; }
+.etq { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--m-tenue); }
+.marco-cab h1 { margin: 0; font-size: clamp(32px, 5.4vw, 58px); line-height: 1.05; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+.marco-cab p { margin: 0; max-width: 70ch; color: var(--m-texto); }
+.saltos { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
+.saltos a { color: var(--m-texto); text-decoration: none; border: 1px solid var(--m-linea); border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+.saltos a:hover { border-color: var(--m-tenue); }
+
+/* bandas de identidad: estructura común */
+.ident { padding-block: 56px 64px; background: var(--bg); color: var(--tx); }
+.ident-cab { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; margin-bottom: 24px; }
+.ident-cab .n { font-family: var(--f-d); font-size: 14px; letter-spacing: .1em; opacity: .8; }
+.ident-cab h2 { margin: 0; font-family: var(--f-t); font-weight: var(--peso-t, 700); font-size: clamp(30px, 4.6vw, 48px); line-height: 1.05; }
+.ident-cab .que { font-family: var(--f-x); font-style: italic; font-size: 18px; opacity: .9; }
+.rejilla { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; margin-top: 36px; align-items: start; }
+.rejilla > * { min-width: 0; }
+.col { display: grid; gap: 22px; }
+.ident h4 { margin: 0; font-family: var(--f-d); font-size: 11.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+.ident p { margin: 0; }
+.texto { font-family: var(--f-x); font-size: 17px; line-height: 1.62; max-width: 62ch; }
+.texto + .texto { margin-top: 12px; }
+.tipos { display: grid; gap: 14px; }
+.tipo { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; align-items: baseline; border-top: 1px solid var(--linea); padding-top: 12px; }
+.tipo .rol { font-family: var(--f-d); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+.tipo .nom { font-family: var(--f-d); font-size: 12px; opacity: .8; display: block; margin-top: 4px; }
+.muestras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.mu { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: stretch; }
+.chip { border-radius: 4px; min-height: 64px; display: flex; align-items: flex-end; padding: 6px; font-family: var(--f-d); font-size: 11px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.mu-t { display: grid; gap: 1px; font-size: 13px; line-height: 1.35; align-content: start; }
+.mu-t b { font-family: var(--f-x); font-size: 14.5px; }
+.mu-t span { opacity: .85; }
+.mu-t .mu-d { font-family: var(--f-d); font-size: 11px; opacity: .7; }
+.pares { font-family: var(--f-d); font-size: 11.5px; opacity: .78; line-height: 1.55; }
+.firma { border-top: 1px solid var(--linea); padding-top: 18px; margin-top: 40px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; }
+.firma .texto { font-size: 16px; }
+
+/* ===== I · MESETA ===== */
+.meseta { --bg: #0B2621; --sup: #12382F; --tx: #DCEFE5; --ac: #6FDCC6; --ca: #D7DEA6; --co: #0A4F6E; --linea: #1f4a40;
+  --f-t: "Unbounded", "Arial Black", sans-serif; --f-x: "Literata", Georgia, serif; --f-d: "Red Hat Mono", ui-monospace, monospace; --peso-t: 800; }
+.meseta .heroe { position: relative; margin: 0; border-radius: 4px; overflow: hidden; }
+.meseta .heroe img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.meseta .velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,38,33,0) 30%, rgba(11,38,33,.55) 62%, #0B2621 100%); }
+.meseta .heroe-t { position: absolute; left: 0; right: 0; bottom: 0; padding: clamp(16px, 3.5vw, 40px); display: grid; gap: 10px; }
+.meseta .dato { font-family: var(--f-d); font-size: clamp(10.5px, 1.2vw, 13px); letter-spacing: .12em; color: var(--ca); }
+.meseta .titulo { margin: 0; font-family: var(--f-t); font-weight: 800; font-size: clamp(44px, 10.5vw, 132px); line-height: .9; letter-spacing: .02em; color: var(--tx); }
+.meseta .lema { font-family: var(--f-x); font-style: italic; font-size: clamp(15px, 1.8vw, 21px); max-width: 44ch; }
+.meseta .banda { display: block; width: min(320px, 60%); height: 4px; background: var(--ca); }
+.horiz { margin-top: 14px; background: var(--sup); border-radius: 4px; padding: 16px 14px 10px; overflow-x: auto; }
+.horiz svg { display: block; width: 100%; min-width: 620px; height: auto; }
+.horiz .cielo { fill: url(#cielo-meseta); }
+.horiz .tierra { fill: #0B2621; }
+.horiz .linea { fill: none; stroke: #DCEFE5; stroke-width: 1.6; stroke-linejoin: round; }
+.horiz .h0 { stroke: #D7DEA6; stroke-width: 1; stroke-dasharray: 3 6; }
+.horiz text { font-family: "Red Hat Mono", ui-monospace, monospace; font-size: 12px; fill: #DCEFE5; }
+.horiz .t-ca { fill: #D7DEA6; }
+.horiz .t-ac { fill: #6FDCC6; font-weight: 500; }
+.horiz .marca { fill: #6FDCC6; }
+.horiz-pie { font-family: var(--f-d); font-size: 11.5px; opacity: .75; padding-top: 6px; }
+.meseta .capitulo { background: var(--sup); border-radius: 4px; padding: 22px 24px; display: grid; gap: 12px; }
+.meseta .capitulo h5 { margin: 0; font-family: var(--f-t); font-weight: 600; font-size: 22px; line-height: 1.15; }
+.meseta .capitulo .cota { font-family: var(--f-d); font-size: 13px; color: var(--ca); border-bottom: 2px solid var(--ca); justify-self: start; padding-bottom: 2px; }
+.meseta a { color: var(--ac); }
+.meseta .tipo .m-t { font-family: var(--f-t); font-weight: 800; font-size: 34px; line-height: 1; letter-spacing: .02em; }
+.meseta .tipo .m-x { font-family: var(--f-x); font-size: 19px; }
+.meseta .tipo .m-d { font-family: var(--f-d); font-size: 17px; color: var(--ca); }
+
+/* ===== II · SAL Y LANA ===== */
+.sal { --bg: #EFD0C6; --sup: #E6C3B8; --tx: #431A1C; --osc: #33191C; --co: #FF4755; --tq: #006776; --am: #FFCC04; --linea: #d4ada2;
+  --f-t: "Inknut Antiqua", Georgia, serif; --f-x: "Gentium Book Plus", Georgia, serif; --f-d: "Azeret Mono", ui-monospace, monospace; --peso-t: 800; }
+.sal .heroe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(18px, 3vw, 40px); align-items: center; }
+.sal .heroe > * { min-width: 0; }
+.sal .heroe-t { display: grid; gap: 14px; }
+.sal .dato { font-family: var(--f-d); font-size: 12px; letter-spacing: .06em; color: var(--tq); }
+.sal .titulo { margin: 0; font-family: var(--f-t); font-weight: 800; font-size: clamp(46px, 7.6vw, 96px); line-height: .98; color: var(--tx); }
+.sal .titulo em { font-style: normal; color: var(--co); }
+.sal .lema { font-family: var(--f-x); font-size: 19px; line-height: 1.5; }
+.sal .lema::first-letter { font-family: var(--f-t); font-weight: 800; color: var(--co); float: left; font-size: 3.4em; line-height: .8; padding: 6px 8px 0 0; }
+.sal .lamina-pp { margin: 0; background: #F7E5DE; padding: clamp(10px, 1.6vw, 18px); border-radius: 2px; box-shadow: 0 1px 0 #d4ada2, 0 14px 30px -18px rgba(67,26,28,.6); }
+.sal .lamina-pp img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.sal .lamina-pp figcaption { font-family: var(--f-d); font-size: 11px; padding-top: 8px; color: var(--tx); opacity: .8; }
+.tejido { margin-top: 28px; display: block; width: 100%; height: 56px; border-radius: 2px; }
+.cuentas { margin-top: 18px; background: var(--osc); color: #EFD0C6; border-radius: 3px; padding: 16px 20px; display: flex; gap: 14px 28px; flex-wrap: wrap; align-items: center; }
+.cuentas .c-t { font-family: var(--f-d); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--am); }
+.cuentas svg { height: 30px; width: auto; }
+.cuentas .c-x { font-family: var(--f-x); font-size: 15px; }
+.sal a { color: var(--tq); }
+.sal .capitulo { display: grid; gap: 12px; }
+.sal .capitulo h5 { margin: 0; font-family: var(--f-t); font-weight: 600; font-size: 24px; line-height: 1.2; }
+.sal .tipo .m-t { font-family: var(--f-t); font-weight: 800; font-size: 32px; line-height: 1.1; }
+.sal .tipo .m-x { font-family: var(--f-x); font-size: 19px; }
+.sal .tipo .m-d { font-family: var(--f-d); font-size: 16px; color: var(--tq); }
+
+/* ===== III · GRACIA DE LOS DIOSES ===== */
+.gracia { --bg: #EEF0D3; --sup: #C9CBB4; --tx: #2A1A2E; --ci: #2B6870; --la: #890147; --mg: #6F435B; --am: #F2CB0F; --linea: #c9cbb4;
+  --f-t: "Jost", "Futura", sans-serif; --f-x: "Libre Baskerville", Baskerville, Georgia, serif; --f-d: "Special Elite", "Courier New", monospace; --peso-t: 500; }
+.gracia .ident-cab h2 { text-transform: uppercase; letter-spacing: .08em; }
+.gracia .heroe { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 44px); align-items: center; }
+.gracia .heroe > * { min-width: 0; }
+.diapo { background: var(--sup); padding: 8% 7% 11%; border-radius: 7px; position: relative; box-shadow: 0 18px 34px -22px rgba(42,26,46,.7), inset 0 0 0 1px rgba(42,26,46,.08); transform: rotate(-1.2deg); }
+.diapo img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px / 18px; }
+.diapo .rot { position: absolute; left: 7%; right: 7%; bottom: 3.2%; display: flex; justify-content: space-between; gap: 8px; font-family: var(--f-d); font-size: clamp(9px, 1.15vw, 13px); color: var(--tx); }
+.sello { position: absolute; right: -14px; top: -6px; width: clamp(70px, 9vw, 96px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #a5125a, #890147 55%, #6a0136); color: #F3E6EA; display: grid; place-items: center; text-align: center; font-family: var(--f-t); font-weight: 700; font-size: clamp(10px, 1.2vw, 13px); line-height: 1.05; letter-spacing: .06em; box-shadow: 0 6px 12px -6px rgba(42,26,46,.8); transform: rotate(8deg); }
+.gracia .heroe-t { display: grid; gap: 14px; }
+.gracia .dato { font-family: var(--f-d); font-size: 13px; color: var(--ci); }
+.gracia .titulo { margin: 0; font-family: var(--f-t); font-weight: 500; font-size: clamp(34px, 5vw, 62px); line-height: 1.02; text-transform: uppercase; letter-spacing: .06em; color: var(--tx); }
+.gracia .lema { font-family: var(--f-x); font-style: italic; font-size: 17px; line-height: 1.6; }
+.pelicula { margin-top: 30px; background: var(--tx); color: var(--am); border-radius: 2px; padding: 14px 0; position: relative; overflow: hidden; }
+.pelicula::before, .pelicula::after { content: ""; position: absolute; left: 0; right: 0; height: 8px; background: repeating-linear-gradient(90deg, transparent 0 10px, #EEF0D3 10px 20px); opacity: .92; }
+.pelicula::before { top: 3px; } .pelicula::after { bottom: 3px; }
+.pelicula p { font-family: var(--f-d); font-size: 12px; letter-spacing: .2em; white-space: nowrap; padding-inline: 16px; }
+.diario { background: #F6F7E6; border: 1px solid var(--sup); border-radius: 2px; padding: 18px 20px; font-family: var(--f-d); font-size: 14.5px; line-height: 1.7; display: grid; gap: 10px; }
+.diario b { color: var(--la); font-weight: normal; }
+.gracia a { color: var(--ci); }
+.gracia .capitulo h5 { margin: 0 0 6px; font-family: var(--f-t); font-weight: 500; font-size: 22px; text-transform: uppercase; letter-spacing: .06em; }
+.gracia .tipo .m-t { font-family: var(--f-t); font-weight: 500; font-size: 30px; text-transform: uppercase; letter-spacing: .06em; line-height: 1.1; }
+.gracia .tipo .m-x { font-family: var(--f-x); font-size: 18px; }
+.gracia .tipo .m-d { font-family: var(--f-d); font-size: 17px; color: var(--la); }
+
+/* verificación y elección (marco) */
+.marco-sec { padding-block: 56px 8px; display: grid; gap: 18px; }
+.marco-sec h2 { margin: 0; font-size: 28px; line-height: 1.15; }
+.marco-sec p { margin: 0; max-width: 74ch; }
+.ver { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ver > div { background: var(--m-sup); border-radius: 6px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; }
+.ver b { font-size: 15px; }
+.ver .num { font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 700; }
+.ver span { color: var(--m-tenue); font-size: 13px; }
+.serie { color: var(--m-tenue); font-size: 13px; line-height: 1.6; }
+.reco { background: var(--m-sup); border-radius: 6px; padding: 22px 24px; display: grid; gap: 12px; }
+.reco ul { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; max-width: 80ch; }
+.elige { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.op { position: relative; display: grid; gap: 6px; border: 1px solid var(--m-linea); border-radius: 6px; padding: 14px 16px; cursor: pointer; }
+.op input { position: absolute; opacity: 0; pointer-events: none; }
+.op:has(input:checked) { border-color: var(--m-texto); background: var(--m-sup); }
+.op:has(input:focus-visible) { outline: 2px solid var(--m-texto); outline-offset: 2px; }
+.op b { font-size: 16px; }
+.op span { color: var(--m-tenue); font-size: 13px; }
+.op .bolas { display: flex; gap: 4px; }
+.op .bolas i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.mezclas { display: grid; gap: 8px; }
+.mezclas label { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.mezclas input { margin-top: 4px; accent-color: #DCEFE5; width: 16px; height: 16px; flex: none; }
+.barra { position: sticky; bottom: 0; background: rgba(17,18,21,.94); border-top: 1px solid var(--m-linea); margin-top: 32px; padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.barra .in { display: flex; gap: 12px 18px; align-items: center; flex-wrap: wrap; }
+.barra output { flex: 1 1 360px; min-width: 0; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+.barra button { font: 600 13px var(--m-sans); color: #111215; background: var(--m-texto); border: 0; border-radius: 4px; padding: 9px 16px; cursor: pointer; }
+.fuentes { color: var(--m-tenue); font-size: 12px; line-height: 1.6; padding-top: 28px; }
+.fuentes a { color: var(--m-tenue); }
+
+@media (max-width: 820px) {
+  .rejilla, .sal .heroe, .gracia .heroe { grid-template-columns: 1fr; }
+  .firma { grid-template-columns: 1fr; gap: 8px; }
+  .ver, .elige { grid-template-columns: 1fr; }
+  .tipo { grid-template-columns: 64px minmax(0, 1fr); }
+  .sello { right: 4px; top: -10px; }
+  .meseta .heroe img { aspect-ratio: 4 / 5; object-position: 58% 50%; }
+  .meseta .velo { background: linear-gradient(180deg, rgba(11,38,33,0) 20%, rgba(11,38,33,.6) 52%, #0B2621 100%); }
+}
+@media (prefers-reduced-motion: reduce) { .diapo, .sello { transform: none; } }
+</style>
+
+<header class="in marco-cab">
+  <div class="etq">Los 14 ochomiles · 10 / 14 · Cho Oyu · etapa 2 de 5 · identidad</div>
+  <h1>Tres identidades para la Diosa Turquesa</h1>
+  <p>Cada propuesta mira la montaña desde un ángulo. <b>Meseta</b> es la montaña misma: la meseta cimera, el hielo y el horizonte donde aparece el Everest. <b>Sal y lana</b> es su gente: los comerciantes de Tingri, las caravanas del Nangpa La, los sherpas de Thame. <b>Gracia de los dioses</b> es su historia: la pequeña expedición austriaca de 1954. Cada una va montada sobre una de las láminas elegidas, con sus tres fuentes de Google Fonts, su paleta con el papel de cada color y su firma visual. Ninguna fuente ni ningún color repite los de la serie: la verificación está al final.</p>
+  <nav class="saltos" aria-label="Ir a cada identidad"><a href="#meseta">I · Meseta</a><a href="#sal">II · Sal y lana</a><a href="#gracia">III · Gracia de los dioses</a><a href="#eleccion">Verificación y elección</a></nav>
+</header>
+
+<!-- ===================================================== I · MESETA -->
+<section class="ident meseta" id="meseta" aria-labelledby="t-meseta">
+  <div class="in">
+    <div class="ident-cab"><span class="n">I</span><h2 id="t-meseta">Meseta</h2><span class="que">la montaña: la meseta cimera, el hielo y el horizonte</span></div>
+    <figure class="heroe">
+      <img src="recursos/co_07_cumbre.jpg" alt="Lámina VII: la cumbre del Cho Oyu con el Everest y el Lhotse al fondo" width="1600" height="900">
+      <div class="velo"></div>
+      <div class="heroe-t">
+        <p class="dato">VII · CUMBRE · 8 188 m · 28.0977 N · 86.6609 E</p>
+        <h3 class="titulo">CHO OYU</h3>
+        <p class="lema">En la meseta cimera, la cima se reconoce porque desde ella aparece el Everest.</p>
+        <span class="banda" aria-hidden="true"></span>
+      </div>
+    </figure>
+
+    <div class="horiz" role="img" aria-label="Perfil real del horizonte visto desde la cima del Cho Oyu, del nordeste al sur, con el Everest, el Lhotse y el Makalu sobre la horizontal">
+      <svg viewBox="0 0 1200 210" aria-hidden="true">
+        <defs><linearGradient id="cielo-meseta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A4F6E"/><stop offset="1" stop-color="#12382F"/></linearGradient></defs>
+        <rect class="cielo" x="0" y="0" width="1200" height="210"/>
+        <path class="tierra" d="M0.0,157.8 L2.0,157.2 L4.0,156.7 L6.0,156.2 L8.0,156.9 L10.0,158.1 L12.0,157.6 L14.0,158.4 L16.0,158.8 L18.0,157.9 L20.0,157.4 L22.0,157.0 L24.0,157.7 L26.0,157.4 L28.0,157.3 L30.0,157.8 L32.0,156.7 L34.0,156.5 L36.0,155.6 L38.0,156.3 L40.0,156.9 L42.0,155.9 L44.0,155.8 L46.0,155.9 L48.0,154.8 L50.0,155.8 L52.0,155.9 L54.0,156.3 L56.0,156.4 L58.0,156.7 L60.0,155.9 L62.0,155.7 L64.0,153.5 L66.0,153.9 L68.0,152.8 L70.0,153.2 L72.0,153.3 L74.0,152.4 L76.0,152.5 L78.0,152.0 L80.0,151.8 L82.0,153.3 L84.0,153.2 L86.0,154.1 L88.0,153.6 L90.0,153.8 L92.0,153.7 L94.0,154.3 L96.0,153.8 L98.0,153.4 L100.0,154.1 L102.0,154.9 L104.0,155.1 L106.0,155.4 L108.0,155.7 L110.0,155.8 L112.0,155.7 L114.0,155.9 L116.0,156.0 L118.0,156.0 L120.0,156.2 L122.0,156.5 L124.0,157.1 L126.0,157.6 L128.0,157.8 L130.0,158.2 L132.0,158.8 L134.0,159.3 L136.0,160.6 L138.0,160.5 L140.0,160.7 L142.0,160.3 L144.0,160.2 L146.0,159.8 L148.0,158.4 L150.0,157.2 L152.0,156.4 L154.0,155.1 L156.0,154.3 L158.0,153.1 L160.0,153.0 L162.0,152.7 L164.0,153.3 L166.0,152.9 L168.0,153.4 L170.0,153.1 L172.0,153.0 L174.0,153.3 L176.0,153.3 L178.0,152.7 L180.0,152.6 L182.0,153.3 L184.0,153.6 L186.0,153.5 L188.0,153.0 L190.0,153.7 L192.0,153.9 L194.0,154.4 L196.0,153.7 L198.0,154.5 L200.0,154.3 L202.0,155.1 L204.0,155.6 L206.0,155.7 L208.0,156.1 L210.0,157.2 L212.0,158.1 L214.0,158.1 L216.0,157.2 L218.0,157.4 L220.0,157.9 L222.0,158.3 L224.0,159.0 L226.0,158.9 L228.0,158.7 L230.0,159.3 L232.0,160.0 L234.0,160.6 L236.0,161.3 L238.0,161.5 L240.0,162.2 L242.0,161.8 L244.0,160.4 L246.0,160.1 L248.0,160.2 L250.0,160.1 L252.0,159.8 L254.0,160.1 L256.0,159.8 L258.0,160.0 L260.0,160.0 L262.0,159.9 L264.0,159.2 L266.0,159.8 L268.0,159.5 L270.0,158.7 L272.0,159.0 L274.0,159.2 L276.0,158.9 L278.0,158.1 L280.0,158.0 L282.0,157.4 L284.0,157.0 L286.0,158.1 L288.0,159.1 L290.0,158.3 L292.0,158.3 L294.0,159.1 L296.0,158.2 L298.0,158.5 L300.0,158.6 L302.0,157.9 L304.0,157.8 L306.0,157.9 L308.0,157.4 L310.0,157.5 L312.0,157.1 L314.0,155.6 L316.0,154.6 L318.0,155.8 L320.0,156.4 L322.0,156.3 L324.0,156.1 L326.0,156.1 L328.0,156.5 L330.0,155.6 L332.0,155.2 L334.0,153.5 L336.0,154.5 L338.0,154.5 L340.0,150.9 L342.0,150.1 L344.0,151.7 L346.0,153.2 L348.0,154.1 L350.0,153.8 L352.0,153.9 L354.0,155.6 L356.0,155.7 L358.0,156.3 L360.0,157.3 L362.0,158.9 L364.0,161.9 L366.0,162.8 L368.0,161.7 L370.0,160.6 L372.0,159.8 L374.0,159.2 L376.0,160.0 L378.0,160.1 L380.0,160.4 L382.0,159.1 L384.0,159.2 L386.0,158.9 L388.0,158.2 L390.0,158.2 L392.0,159.1 L394.0,158.2 L396.0,157.9 L398.0,158.0 L400.0,157.2 L402.0,156.3 L404.0,155.1 L406.0,154.4 L408.0,152.2 L410.0,153.1 L412.0,155.0 L414.0,154.5 L416.0,153.2 L418.0,153.2 L420.0,153.6 L422.0,152.4 L424.0,150.6 L426.0,149.9 L428.0,148.2 L430.0,148.1 L432.0,149.3 L434.0,147.3 L436.0,147.0 L438.0,147.2 L440.0,147.8 L442.0,146.4 L444.0,146.7 L446.0,146.9 L448.0,147.0 L450.0,146.3 L452.0,147.6 L454.0,146.6 L456.0,148.2 L458.0,149.9 L460.0,149.6 L462.0,149.4 L464.0,148.0 L466.0,148.8 L468.0,148.1 L470.0,147.7 L472.0,145.6 L474.0,142.2 L476.0,140.3 L478.0,141.4 L480.0,142.5 L482.0,145.3 L484.0,146.9 L486.0,147.8 L488.0,148.4 L490.0,148.2 L492.0,147.7 L494.0,144.8 L496.0,147.0 L498.0,147.2 L500.0,147.7 L502.0,143.8 L504.0,144.6 L506.0,147.1 L508.0,144.3 L510.0,148.1 L512.0,150.1 L514.0,150.9 L516.0,149.6 L518.0,147.2 L520.0,143.5 L522.0,144.4 L524.0,146.8 L526.0,145.2 L528.0,139.6 L530.0,138.9 L532.0,135.8 L534.0,132.8 L536.0,133.9 L538.0,134.7 L540.0,139.3 L542.0,143.6 L544.0,146.1 L546.0,147.3 L548.0,142.9 L550.0,144.2 L552.0,143.2 L554.0,144.1 L556.0,142.7 L558.0,141.9 L560.0,141.4 L562.0,138.3 L564.0,136.2 L566.0,139.1 L568.0,133.9 L570.0,129.0 L572.0,121.8 L574.0,118.1 L576.0,116.7 L578.0,118.6 L580.0,117.6 L582.0,114.9 L584.0,113.3 L586.0,109.7 L588.0,109.0 L590.0,111.0 L592.0,113.0 L594.0,107.3 L596.0,101.1 L598.0,98.0 L600.0,94.6 L602.0,97.2 L604.0,100.7 L606.0,106.4 L608.0,108.5 L610.0,118.3 L612.0,120.8 L614.0,124.1 L616.0,133.2 L618.0,135.5 L620.0,134.0 L622.0,133.0 L624.0,128.9 L626.0,126.2 L628.0,123.3 L630.0,121.3 L632.0,120.4 L634.0,118.1 L636.0,117.9 L638.0,116.5 L640.0,121.3 L642.0,131.6 L644.0,136.3 L646.0,135.8 L648.0,133.2 L650.0,139.3 L652.0,148.3 L654.0,149.2 L656.0,152.6 L658.0,152.6 L660.0,151.5 L662.0,146.8 L664.0,141.3 L666.0,139.7 L668.0,147.2 L670.0,155.9 L672.0,162.3 L674.0,170.9 L676.0,175.3 L678.0,175.4 L680.0,175.2 L682.0,174.5 L684.0,174.3 L686.0,175.4 L688.0,175.8 L690.0,174.8 L692.0,175.3 L694.0,177.0 L696.0,175.4 L698.0,172.2 L700.0,171.3 L702.0,170.4 L704.0,171.0 L706.0,167.0 L708.0,161.2 L710.0,157.6 L712.0,160.9 L714.0,165.6 L716.0,166.6 L718.0,167.3 L720.0,163.4 L722.0,163.6 L724.0,166.9 L726.0,165.6 L728.0,169.1 L730.0,170.2 L732.0,171.5 L734.0,170.0 L736.0,166.5 L738.0,163.5 L740.0,163.3 L742.0,158.8 L744.0,156.1 L746.0,154.3 L748.0,152.7 L750.0,150.0 L752.0,150.8 L754.0,153.8 L756.0,151.4 L758.0,150.4 L760.0,149.6 L762.0,153.3 L764.0,153.8 L766.0,154.0 L768.0,156.8 L770.0,155.8 L772.0,161.1 L774.0,154.8 L776.0,153.7 L778.0,156.8 L780.0,155.2 L782.0,150.9 L784.0,151.1 L786.0,151.1 L788.0,150.5 L790.0,152.3 L792.0,152.4 L794.0,154.0 L796.0,154.3 L798.0,159.4 L800.0,166.8 L802.0,173.3 L804.0,173.1 L806.0,176.7 L808.0,177.3 L810.0,178.4 L812.0,179.5 L814.0,181.5 L816.0,178.0 L818.0,178.7 L820.0,176.3 L822.0,174.2 L824.0,176.7 L826.0,176.9 L828.0,179.5 L830.0,184.8 L832.0,184.7 L834.0,184.3 L836.0,183.9 L838.0,184.5 L840.0,184.6 L842.0,187.5 L844.0,180.1 L846.0,173.9 L848.0,171.6 L850.0,177.1 L852.0,174.3 L854.0,176.1 L856.0,175.4 L858.0,179.3 L860.0,184.0 L862.0,184.4 L864.0,179.9 L866.0,182.9 L868.0,184.0 L870.0,183.9 L872.0,184.1 L874.0,184.2 L876.0,184.4 L878.0,184.2 L880.0,184.5 L882.0,184.9 L884.0,185.4 L886.0,185.7 L888.0,186.4 L890.0,186.5 L892.0,186.4 L894.0,184.3 L896.0,180.4 L898.0,175.7 L900.0,175.0 L902.0,177.2 L904.0,178.0 L906.0,176.9 L908.0,178.1 L910.0,175.9 L912.0,174.1 L914.0,173.5 L916.0,172.6 L918.0,171.8 L920.0,176.0 L922.0,179.0 L924.0,182.3 L926.0,179.8 L928.0,176.6 L930.0,175.8 L932.0,175.8 L934.0,173.8 L936.0,179.5 L938.0,173.3 L940.0,172.9 L942.0,178.1 L944.0,183.0 L946.0,187.7 L948.0,189.1 L950.0,193.0 L952.0,194.4 L954.0,195.5 L956.0,184.7 L958.0,182.5 L960.0,179.3 L962.0,179.8 L964.0,179.3 L966.0,184.7 L968.0,182.1 L970.0,180.6 L972.0,178.9 L974.0,180.5 L976.0,181.4 L978.0,182.9 L980.0,182.6 L982.0,180.5 L984.0,181.0 L986.0,183.8 L988.0,191.1 L990.0,193.0 L992.0,192.5 L994.0,192.3 L996.0,192.2 L998.0,191.9 L1000.0,191.4 L1002.0,191.7 L1004.0,192.2 L1006.0,192.5 L1008.0,193.3 L1010.0,193.0 L1012.0,191.9 L1014.0,193.0 L1016.0,193.7 L1018.0,194.2 L1020.0,194.5 L1022.0,193.2 L1024.0,192.2 L1026.0,192.6 L1028.0,193.2 L1030.0,193.6 L1032.0,193.9 L1034.0,194.1 L1036.0,194.3 L1038.0,195.2 L1040.0,196.8 L1042.0,197.2 L1044.0,197.3 L1046.0,197.4 L1048.0,197.0 L1050.0,196.3 L1052.0,195.4 L1054.0,195.0 L1056.0,194.8 L1058.0,194.6 L1060.0,196.1 L1062.0,196.8 L1064.0,196.4 L1066.0,196.4 L1068.0,196.6 L1070.0,196.4 L1072.0,196.3 L1074.0,196.5 L1076.0,196.7 L1078.0,196.9 L1080.0,197.1 L1082.0,196.9 L1084.0,196.6 L1086.0,196.5 L1088.0,196.4 L1090.0,196.1 L1092.0,195.6 L1094.0,196.1 L1096.0,196.3 L1098.0,195.9 L1100.0,196.3 L1102.0,196.4 L1104.0,196.2 L1106.0,194.4 L1108.0,193.5 L1110.0,192.7 L1112.0,192.8 L1114.0,194.2 L1116.0,194.5 L1118.0,195.7 L1120.0,196.7 L1122.0,196.9 L1124.0,196.9 L1126.0,196.9 L1128.0,196.7 L1130.0,196.8 L1132.0,196.5 L1134.0,195.3 L1136.0,193.5 L1138.0,192.6 L1140.0,194.1 L1142.0,194.2 L1144.0,194.5 L1146.0,195.4 L1148.0,196.6 L1150.0,197.1 L1152.0,197.3 L1154.0,197.3 L1156.0,197.4 L1158.0,197.4 L1160.0,193.8 L1162.0,189.3 L1164.0,189.5 L1166.0,183.3 L1168.0,181.4 L1170.0,178.0 L1172.0,179.4 L1174.0,176.3 L1176.0,176.6 L1178.0,181.3 L1180.0,187.6 L1182.0,197.4 L1184.0,197.4 L1186.0,197.4 L1188.0,196.2 L1190.0,192.3 L1192.0,184.5 L1194.0,174.4 L1196.0,171.2 L1198.0,171.9 L1200.0,174.9 L1200,210 L0,210 Z"/>
+        <line class="h0" x1="0" y1="120" x2="1200" y2="120"/>
+        <path id="hz" class="linea" d="M0.0,157.8 L2.0,157.2 L4.0,156.7 L6.0,156.2 L8.0,156.9 L10.0,158.1 L12.0,157.6 L14.0,158.4 L16.0,158.8 L18.0,157.9 L20.0,157.4 L22.0,157.0 L24.0,157.7 L26.0,157.4 L28.0,157.3 L30.0,157.8 L32.0,156.7 L34.0,156.5 L36.0,155.6 L38.0,156.3 L40.0,156.9 L42.0,155.9 L44.0,155.8 L46.0,155.9 L48.0,154.8 L50.0,155.8 L52.0,155.9 L54.0,156.3 L56.0,156.4 L58.0,156.7 L60.0,155.9 L62.0,155.7 L64.0,153.5 L66.0,153.9 L68.0,152.8 L70.0,153.2 L72.0,153.3 L74.0,152.4 L76.0,152.5 L78.0,152.0 L80.0,151.8 L82.0,153.3 L84.0,153.2 L86.0,154.1 L88.0,153.6 L90.0,153.8 L92.0,153.7 L94.0,154.3 L96.0,153.8 L98.0,153.4 L100.0,154.1 L102.0,154.9 L104.0,155.1 L106.0,155.4 L108.0,155.7 L110.0,155.8 L112.0,155.7 L114.0,155.9 L116.0,156.0 L118.0,156.0 L120.0,156.2 L122.0,156.5 L124.0,157.1 L126.0,157.6 L128.0,157.8 L130.0,158.2 L132.0,158.8 L134.0,159.3 L136.0,160.6 L138.0,160.5 L140.0,160.7 L142.0,160.3 L144.0,160.2 L146.0,159.8 L148.0,158.4 L150.0,157.2 L152.0,156.4 L154.0,155.1 L156.0,154.3 L158.0,153.1 L160.0,153.0 L162.0,152.7 L164.0,153.3 L166.0,152.9 L168.0,153.4 L170.0,153.1 L172.0,153.0 L174.0,153.3 L176.0,153.3 L178.0,152.7 L180.0,152.6 L182.0,153.3 L184.0,153.6 L186.0,153.5 L188.0,153.0 L190.0,153.7 L192.0,153.9 L194.0,154.4 L196.0,153.7 L198.0,154.5 L200.0,154.3 L202.0,155.1 L204.0,155.6 L206.0,155.7 L208.0,156.1 L210.0,157.2 L212.0,158.1 L214.0,158.1 L216.0,157.2 L218.0,157.4 L220.0,157.9 L222.0,158.3 L224.0,159.0 L226.0,158.9 L228.0,158.7 L230.0,159.3 L232.0,160.0 L234.0,160.6 L236.0,161.3 L238.0,161.5 L240.0,162.2 L242.0,161.8 L244.0,160.4 L246.0,160.1 L248.0,160.2 L250.0,160.1 L252.0,159.8 L254.0,160.1 L256.0,159.8 L258.0,160.0 L260.0,160.0 L262.0,159.9 L264.0,159.2 L266.0,159.8 L268.0,159.5 L270.0,158.7 L272.0,159.0 L274.0,159.2 L276.0,158.9 L278.0,158.1 L280.0,158.0 L282.0,157.4 L284.0,157.0 L286.0,158.1 L288.0,159.1 L290.0,158.3 L292.0,158.3 L294.0,159.1 L296.0,158.2 L298.0,158.5 L300.0,158.6 L302.0,157.9 L304.0,157.8 L306.0,157.9 L308.0,157.4 L310.0,157.5 L312.0,157.1 L314.0,155.6 L316.0,154.6 L318.0,155.8 L320.0,156.4 L322.0,156.3 L324.0,156.1 L326.0,156.1 L328.0,156.5 L330.0,155.6 L332.0,155.2 L334.0,153.5 L336.0,154.5 L338.0,154.5 L340.0,150.9 L342.0,150.1 L344.0,151.7 L346.0,153.2 L348.0,154.1 L350.0,153.8 L352.0,153.9 L354.0,155.6 L356.0,155.7 L358.0,156.3 L360.0,157.3 L362.0,158.9 L364.0,161.9 L366.0,162.8 L368.0,161.7 L370.0,160.6 L372.0,159.8 L374.0,159.2 L376.0,160.0 L378.0,160.1 L380.0,160.4 L382.0,159.1 L384.0,159.2 L386.0,158.9 L388.0,158.2 L390.0,158.2 L392.0,159.1 L394.0,158.2 L396.0,157.9 L398.0,158.0 L400.0,157.2 L402.0,156.3 L404.0,155.1 L406.0,154.4 L408.0,152.2 L410.0,153.1 L412.0,155.0 L414.0,154.5 L416.0,153.2 L418.0,153.2 L420.0,153.6 L422.0,152.4 L424.0,150.6 L426.0,149.9 L428.0,148.2 L430.0,148.1 L432.0,149.3 L434.0,147.3 L436.0,147.0 L438.0,147.2 L440.0,147.8 L442.0,146.4 L444.0,146.7 L446.0,146.9 L448.0,147.0 L450.0,146.3 L452.0,147.6 L454.0,146.6 L456.0,148.2 L458.0,149.9 L460.0,149.6 L462.0,149.4 L464.0,148.0 L466.0,148.8 L468.0,148.1 L470.0,147.7 L472.0,145.6 L474.0,142.2 L476.0,140.3 L478.0,141.4 L480.0,142.5 L482.0,145.3 L484.0,146.9 L486.0,147.8 L488.0,148.4 L490.0,148.2 L492.0,147.7 L494.0,144.8 L496.0,147.0 L498.0,147.2 L500.0,147.7 L502.0,143.8 L504.0,144.6 L506.0,147.1 L508.0,144.3 L510.0,148.1 L512.0,150.1 L514.0,150.9 L516.0,149.6 L518.0,147.2 L520.0,143.5 L522.0,144.4 L524.0,146.8 L526.0,145.2 L528.0,139.6 L530.0,138.9 L532.0,135.8 L534.0,132.8 L536.0,133.9 L538.0,134.7 L540.0,139.3 L542.0,143.6 L544.0,146.1 L546.0,147.3 L548.0,142.9 L550.0,144.2 L552.0,143.2 L554.0,144.1 L556.0,142.7 L558.0,141.9 L560.0,141.4 L562.0,138.3 L564.0,136.2 L566.0,139.1 L568.0,133.9 L570.0,129.0 L572.0,121.8 L574.0,118.1 L576.0,116.7 L578.0,118.6 L580.0,117.6 L582.0,114.9 L584.0,113.3 L586.0,109.7 L588.0,109.0 L590.0,111.0 L592.0,113.0 L594.0,107.3 L596.0,101.1 L598.0,98.0 L600.0,94.6 L602.0,97.2 L604.0,100.7 L606.0,106.4 L608.0,108.5 L610.0,118.3 L612.0,120.8 L614.0,124.1 L616.0,133.2 L618.0,135.5 L620.0,134.0 L622.0,133.0 L624.0,128.9 L626.0,126.2 L628.0,123.3 L630.0,121.3 L632.0,120.4 L634.0,118.1 L636.0,117.9 L638.0,116.5 L640.0,121.3 L642.0,131.6 L644.0,136.3 L646.0,135.8 L648.0,133.2 L650.0,139.3 L652.0,148.3 L654.0,149.2 L656.0,152.6 L658.0,152.6 L660.0,151.5 L662.0,146.8 L664.0,141.3 L666.0,139.7 L668.0,147.2 L670.0,155.9 L672.0,162.3 L674.0,170.9 L676.0,175.3 L678.0,175.4 L680.0,175.2 L682.0,174.5 L684.0,174.3 L686.0,175.4 L688.0,175.8 L690.0,174.8 L692.0,175.3 L694.0,177.0 L696.0,175.4 L698.0,172.2 L700.0,171.3 L702.0,170.4 L704.0,171.0 L706.0,167.0 L708.0,161.2 L710.0,157.6 L712.0,160.9 L714.0,165.6 L716.0,166.6 L718.0,167.3 L720.0,163.4 L722.0,163.6 L724.0,166.9 L726.0,165.6 L728.0,169.1 L730.0,170.2 L732.0,171.5 L734.0,170.0 L736.0,166.5 L738.0,163.5 L740.0,163.3 L742.0,158.8 L744.0,156.1 L746.0,154.3 L748.0,152.7 L750.0,150.0 L752.0,150.8 L754.0,153.8 L756.0,151.4 L758.0,150.4 L760.0,149.6 L762.0,153.3 L764.0,153.8 L766.0,154.0 L768.0,156.8 L770.0,155.8 L772.0,161.1 L774.0,154.8 L776.0,153.7 L778.0,156.8 L780.0,155.2 L782.0,150.9 L784.0,151.1 L786.0,151.1 L788.0,150.5 L790.0,152.3 L792.0,152.4 L794.0,154.0 L796.0,154.3 L798.0,159.4 L800.0,166.8 L802.0,173.3 L804.0,173.1 L806.0,176.7 L808.0,177.3 L810.0,178.4 L812.0,179.5 L814.0,181.5 L816.0,178.0 L818.0,178.7 L820.0,176.3 L822.0,174.2 L824.0,176.7 L826.0,176.9 L828.0,179.5 L830.0,184.8 L832.0,184.7 L834.0,184.3 L836.0,183.9 L838.0,184.5 L840.0,184.6 L842.0,187.5 L844.0,180.1 L846.0,173.9 L848.0,171.6 L850.0,177.1 L852.0,174.3 L854.0,176.1 L856.0,175.4 L858.0,179.3 L860.0,184.0 L862.0,184.4 L864.0,179.9 L866.0,182.9 L868.0,184.0 L870.0,183.9 L872.0,184.1 L874.0,184.2 L876.0,184.4 L878.0,184.2 L880.0,184.5 L882.0,184.9 L884.0,185.4 L886.0,185.7 L888.0,186.4 L890.0,186.5 L892.0,186.4 L894.0,184.3 L896.0,180.4 L898.0,175.7 L900.0,175.0 L902.0,177.2 L904.0,178.0 L906.0,176.9 L908.0,178.1 L910.0,175.9 L912.0,174.1 L914.0,173.5 L916.0,172.6 L918.0,171.8 L920.0,176.0 L922.0,179.0 L924.0,182.3 L926.0,179.8 L928.0,176.6 L930.0,175.8 L932.0,175.8 L934.0,173.8 L936.0,179.5 L938.0,173.3 L940.0,172.9 L942.0,178.1 L944.0,183.0 L946.0,187.7 L948.0,189.1 L950.0,193.0 L952.0,194.4 L954.0,195.5 L956.0,184.7 L958.0,182.5 L960.0,179.3 L962.0,179.8 L964.0,179.3 L966.0,184.7 L968.0,182.1 L970.0,180.6 L972.0,178.9 L974.0,180.5 L976.0,181.4 L978.0,182.9 L980.0,182.6 L982.0,180.5 L984.0,181.0 L986.0,183.8 L988.0,191.1 L990.0,193.0 L992.0,192.5 L994.0,192.3 L996.0,192.2 L998.0,191.9 L1000.0,191.4 L1002.0,191.7 L1004.0,192.2 L1006.0,192.5 L1008.0,193.3 L1010.0,193.0 L1012.0,191.9 L1014.0,193.0 L1016.0,193.7 L1018.0,194.2 L1020.0,194.5 L1022.0,193.2 L1024.0,192.2 L1026.0,192.6 L1028.0,193.2 L1030.0,193.6 L1032.0,193.9 L1034.0,194.1 L1036.0,194.3 L1038.0,195.2 L1040.0,196.8 L1042.0,197.2 L1044.0,197.3 L1046.0,197.4 L1048.0,197.0 L1050.0,196.3 L1052.0,195.4 L1054.0,195.0 L1056.0,194.8 L1058.0,194.6 L1060.0,196.1 L1062.0,196.8 L1064.0,196.4 L1066.0,196.4 L1068.0,196.6 L1070.0,196.4 L1072.0,196.3 L1074.0,196.5 L1076.0,196.7 L1078.0,196.9 L1080.0,197.1 L1082.0,196.9 L1084.0,196.6 L1086.0,196.5 L1088.0,196.4 L1090.0,196.1 L1092.0,195.6 L1094.0,196.1 L1096.0,196.3 L1098.0,195.9 L1100.0,196.3 L1102.0,196.4 L1104.0,196.2 L1106.0,194.4 L1108.0,193.5 L1110.0,192.7 L1112.0,192.8 L1114.0,194.2 L1116.0,194.5 L1118.0,195.7 L1120.0,196.7 L1122.0,196.9 L1124.0,196.9 L1126.0,196.9 L1128.0,196.7 L1130.0,196.8 L1132.0,196.5 L1134.0,195.3 L1136.0,193.5 L1138.0,192.6 L1140.0,194.1 L1142.0,194.2 L1144.0,194.5 L1146.0,195.4 L1148.0,196.6 L1150.0,197.1 L1152.0,197.3 L1154.0,197.3 L1156.0,197.4 L1158.0,197.4 L1160.0,193.8 L1162.0,189.3 L1164.0,189.5 L1166.0,183.3 L1168.0,181.4 L1170.0,178.0 L1172.0,179.4 L1174.0,176.3 L1176.0,176.6 L1178.0,181.3 L1180.0,187.6 L1182.0,197.4 L1184.0,197.4 L1186.0,197.4 L1188.0,196.2 L1190.0,192.3 L1192.0,184.5 L1194.0,174.4 L1196.0,171.2 L1198.0,171.9 L1200.0,174.9"/>
+        <circle class="marca" r="5"><animateMotion dur="14s" repeatCount="indefinite" rotate="0"><mpath href="#hz"/></animateMotion></circle>
+        <line x1="600.1" y1="93.5" x2="600.1" y2="44" stroke="#6FDCC6" stroke-width="1"/>
+        <text class="t-ac" x="600.1" y="36" text-anchor="middle">Everest · 8 849 m · 28,7 km · +1,2°</text>
+        <line x1="636.3" y1="109.2" x2="760" y2="76" stroke="#DCEFE5" stroke-width=".8"/>
+        <text x="766" y="80">Lhotse · 8 516 m · 30,6 km</text>
+        <line x1="629.4" y1="116.3" x2="760" y2="98" stroke="#DCEFE5" stroke-width=".8"/>
+        <text x="766" y="102">Makalu · 8 485 m · 47,8 km, detrás</text>
+        <line x1="397.2" y1="157.2" x2="397.2" y2="92" stroke="#DCEFE5" stroke-width=".8"/>
+        <text x="397.2" y="86" text-anchor="middle">Gyachung Kang · 7 952 m · 8,2 km</text>
+        <text class="t-ca" x="8" y="114">horizontal a 8 188 m</text>
+        <text x="8" y="204">NE 40°</text><text x="592" y="204">ESE 115°</text><text x="1192" y="204" text-anchor="end">S 190°</text>
+      </svg>
+      <div class="horiz-pie">Horizonte real desde la cima, del nordeste al sur, calculado sobre el relieve Copernicus con curvatura y refracción. Relieve exagerado 2,75 veces. El punto turquesa recorre la meseta.</div>
+    </div>
+
+    <div class="rejilla">
+      <div class="col">
+        <p class="texto">El Cho Oyu no acaba en una aguja sino en una meseta, tan ancha que hay que cruzarla hasta el borde del este para estar en la cima: allí asoma el Everest. La identidad es horizontal como esa meseta. La letra de títulos es ancha, las cotas van en mono como en una libreta de campo y una franja ocre recuerda la banda amarilla, la caliza que cruzan todas las cordadas antes de la cima.</p>
+        <p class="texto">El fondo es la sombra del hielo: un verde azulado muy oscuro que ninguna web de la serie ha usado y que hace brillar las láminas de nieve. El acento es la Diosa Turquesa, el nombre que se da a la montaña.</p>
+        <div class="capitulo">
+          <h4>Así se vería un capítulo</h4>
+          <h5>Campo 2, la cara noroeste</h5>
+          <span class="cota">C2 · 7 120 m · 11° · 28.1036 N 86.6439 E</span>
+          <p class="texto">Amanece en el rellano del Campo 2. El sol, a la espalda, proyecta la sombra del Cho Oyu sobre el Tíbet; a 89 km el alba enciende el <a href="#meseta">Shishapangma</a>, la novena montaña de la serie.</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="tipos">
+          <h4>Tipografía</h4>
+          <div class="tipo"><span class="rol">Títulos</span><div><span class="m-t">MESETA 8 188</span><span class="nom">Unbounded · 800 · ancha como la meseta</span></div></div>
+          <div class="tipo"><span class="rol">Texto</span><div><span class="m-x">La cima se reconoce porque desde ella aparece el Everest.</span><span class="nom">Literata · hecha para leer largo en pantalla</span></div></div>
+          <div class="tipo"><span class="rol">Cotas</span><div><span class="m-d">7 120 m · 11° · N 28.1036</span><span class="nom">Red Hat Mono · cifras de libreta de campo</span></div></div>
+        </div>
+        <h4>Paleta</h4>
+        <ul class="muestras"><li class="mu"><span class="chip" style="background:#0B2621;color:#f4f4f4">#0B2621</span><span class="mu-t"><b>Sombra del hielo</b><span>fondo</span><span class="mu-d">ΔE 13,0 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#12382F;color:#f4f4f4">#12382F</span><span class="mu-t"><b>Grieta</b><span>bloques y superficies</span><span class="mu-d">ΔE 13,1 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#DCEFE5;color:#1a1a1a">#DCEFE5</span><span class="mu-t"><b>Nieve de la meseta</b><span>texto</span><span class="mu-d">ΔE 9,0 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#6FDCC6;color:#1a1a1a">#6FDCC6</span><span class="mu-t"><b>Diosa Turquesa</b><span>acento: la cota del momento, enlaces</span><span class="mu-d">ΔE 15,8 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#D7DEA6;color:#1a1a1a">#D7DEA6</span><span class="mu-t"><b>Caliza de la banda</b><span>cotas, filetes: la banda amarilla</span><span class="mu-d">ΔE 10,9 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#0A4F6E;color:#f4f4f4">#0A4F6E</span><span class="mu-t"><b>Cobalto de altura</b><span>el cielo de ocho mil: franjas y degradados</span><span class="mu-d">ΔE 10,4 con la serie</span></span></li></ul>
+        <p class="pares">Contraste WCAG: Nieve de la meseta sobre sombra del hielo 13,3:1 · Diosa Turquesa sobre sombra del hielo 9,7:1 · Caliza de la banda sobre grieta 9,1:1 · Nieve de la meseta sobre cobalto de altura 7,4:1</p>
+      </div>
+    </div>
+    <div class="firma"><h4>Firma visual</h4><p class="texto">El horizonte real desde la cima corre bajo cada título; en la web es la barra de avance: un punto turquesa cruza la meseta mientras bajas por la página y, en el último capítulo, llega al borde donde aparece el Everest. Las cotas llevan debajo la franja de caliza.</p></div>
+  </div>
+</section>
+
+<!-- ===================================================== II · SAL Y LANA -->
+<section class="ident sal" id="sal" aria-labelledby="t-sal">
+  <div class="in">
+    <div class="ident-cab"><span class="n">II</span><h2 id="t-sal">Sal y lana</h2><span class="que">su gente: Tingri, las caravanas del Nangpa La, los sherpas de Thame</span></div>
+    <div class="heroe">
+      <div class="heroe-t">
+        <p class="dato">TINGRI 4 348 m → NANGPA LA 5 716 m → THAME</p>
+        <h3 class="titulo">Sal <em>y</em> lana</h3>
+        <p class="lema">Durante siglos, las caravanas de yaks cruzaron el Nangpa La entre el Tíbet y el Khumbu con sal, lana y cebada. Por ese mismo paso llegaron, según su tradición oral, los clanes sherpas desde el Kham. Y en Tingri, hacia 1117, Padampa Sangye dirigió a sus gentes cien estrofas de consejo.</p>
+      </div>
+      <figure class="lamina-pp">
+        <img src="recursos/co_01_tingri.jpg" alt="Lámina I: la llanura de Tingri con el Cho Oyu, las ruinas del dzong, un chorten y una caravana de yaks" width="1600" height="900">
+        <figcaption>I · Tingri, el cerro del viejo dzong · la caravana sale hacia el Nangpa La</figcaption>
+      </figure>
+    </div>
+
+    <svg class="tejido" viewBox="0 0 960 56" preserveAspectRatio="none" role="img" aria-label="Franja tejida: rombos escalonados de ámbar, coral y turquesa sobre fieltro">
+      <defs>
+        <pattern id="rombo" width="48" height="56" patternUnits="userSpaceOnUse">
+          <rect width="48" height="56" fill="#33191C"/>
+          <rect y="0" width="48" height="5" fill="#FF4755"/><rect y="51" width="48" height="5" fill="#FF4755"/>
+          <rect y="7" width="48" height="2" fill="#EFD0C6"/><rect y="47" width="48" height="2" fill="#EFD0C6"/>
+          <path d="M24 13 h4 v4 h4 v4 h4 v4 h4 v6 h-4 v4 h-4 v4 h-4 v4 h-8 v-4 h-4 v-4 h-4 v-4 h-4 v-6 h4 v-4 h4 v-4 h4 v-4 z" fill="#FFCC04"/>
+          <path d="M24 21 h4 v4 h4 v6 h-4 v4 h-8 v-4 h-4 v-6 h4 v-4 z" fill="#FF4755"/>
+          <rect x="22" y="26" width="4" height="4" fill="#006776"/>
+          <rect x="0" y="26" width="3" height="4" fill="#006776"/><rect x="45" y="26" width="3" height="4" fill="#006776"/>
+        </pattern>
+      </defs>
+      <rect width="960" height="56" fill="url(#rombo)"/>
+    </svg>
+    <div class="cuentas">
+      <span class="c-t">Cuenta de la caravana</span>
+      <svg viewBox="0 0 230 30" aria-hidden="true">
+        <g stroke="#FFCC04" stroke-width="2.4" stroke-linecap="round">
+          <line x1="6" y1="4" x2="6" y2="26"/><line x1="14" y1="4" x2="14" y2="26"/><line x1="22" y1="4" x2="22" y2="26"/><line x1="30" y1="4" x2="30" y2="26"/><line x1="0" y1="22" x2="36" y2="8"/>
+          <line x1="52" y1="4" x2="52" y2="26"/><line x1="60" y1="4" x2="60" y2="26"/><line x1="68" y1="4" x2="68" y2="26"/>
+        </g>
+        <g fill="#FF4755"><circle cx="100" cy="15" r="6"/><circle cx="118" cy="15" r="6"/><circle cx="136" cy="15" r="6"/></g>
+        <g fill="#006776" stroke="#EFD0C6" stroke-width="1"><rect x="160" y="9" width="12" height="12"/><rect x="180" y="9" width="12" height="12"/></g>
+      </svg>
+      <span class="c-x">8 fardos · 3 yaks · 2 comerciantes: cada capítulo lleva su cuenta, como el registro de un tratante.</span>
+    </div>
+
+    <div class="rejilla">
+      <div class="col">
+        <p class="texto">Una identidad de materiales: la sal y la lana de las caravanas, la rubia con que se tiñen las chubas, el fieltro y el triángulo de las joyas de las mujeres nómadas: coral, ámbar y turquesa. Por primera vez en la serie el fondo es claro, un rosa terroso como la llanura de Tingri a última hora, y las láminas oscuras se leen como estampas sobre papel.</p>
+        <p class="texto">Inknut Antiqua tiene remates gruesos, de tinta que se acumula, como la impresión con tacos de madera de los textos tibetanos. Gentium, la letra de texto, nació para que los pueblos que escriben con alfabeto latino, griego o cirílico, también los de lenguas minoritarias, tuvieran una letra de calidad. Su nombre, en latín, significa «de las gentes».</p>
+        <div class="capitulo">
+          <h4>Así se vería un capítulo</h4>
+          <h5>El paso de los comerciantes</h5>
+          <p class="texto">El Nangpa La, a 5 716 m, es un collado de hielo. Para los sherpas era el camino comercial a Tingri y el de peregrinación a Rongbuk. El comercio por el paso se cortó hacia 2009. Tres años antes, el 30 de septiembre de 2006, decenas de alpinistas del campo base vieron desde allí cómo la policía fronteriza disparaba contra un grupo de refugiados: murió <a href="#sal">Kelsang Namtso</a>, monja, de 17 años.</p>
+        </div>
+      </div>
+      <div class="col">
+        <div class="tipos">
+          <h4>Tipografía</h4>
+          <div class="tipo"><span class="rol">Títulos</span><div><span class="m-t">Sal y lana</span><span class="nom">Inknut Antiqua · 800 · remates de tinta de taco</span></div></div>
+          <div class="tipo"><span class="rol">Texto</span><div><span class="m-x">Gente de Tingri: las caravanas cruzaban con la nieve dura.</span><span class="nom">Gentium Book Plus · «de las gentes»</span></div></div>
+          <div class="tipo"><span class="rol">Cuentas</span><div><span class="m-d">8 fardos · 5 716 m</span><span class="nom">Azeret Mono · el registro del tratante</span></div></div>
+        </div>
+        <h4>Paleta</h4>
+        <ul class="muestras"><li class="mu"><span class="chip" style="background:#EFD0C6;color:#1a1a1a">#EFD0C6</span><span class="mu-t"><b>Tierra rosada</b><span>fondo</span><span class="mu-d">ΔE 9,6 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#E6C3B8;color:#1a1a1a">#E6C3B8</span><span class="mu-t"><b>Polvo del camino</b><span>bandas y superficies</span><span class="mu-d">ΔE 10,6 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#431A1C;color:#f4f4f4">#431A1C</span><span class="mu-t"><b>Rubia</b><span>texto</span><span class="mu-d">ΔE 12,2 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#33191C;color:#f4f4f4">#33191C</span><span class="mu-t"><b>Fieltro de yak</b><span>secciones oscuras, pie</span><span class="mu-d">ΔE 9,7 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#FF4755;color:#f4f4f4">#FF4755</span><span class="mu-t"><b>Coral</b><span>acento: borlas, capitulares, el paso actual</span><span class="mu-d">ΔE 13,1 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#006776;color:#f4f4f4">#006776</span><span class="mu-t"><b>Turquesa de collar</b><span>enlaces, la ruta del Nangpa La</span><span class="mu-d">ΔE 15,9 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#FFCC04;color:#1a1a1a">#FFCC04</span><span class="mu-t"><b>Ámbar</b><span>tejido, cifras de la caravana sobre fieltro</span><span class="mu-d">ΔE 11,7 con la serie</span></span></li></ul>
+        <p class="pares">Contraste WCAG: Rubia sobre tierra rosada 10,3:1 · Turquesa de collar sobre tierra rosada 4,5:1 · Tierra rosada sobre fieltro de yak 11,2:1 · Ámbar sobre fieltro de yak 10,7:1 · Coral sobre fieltro de yak 4,8:1</p>
+      </div>
+    </div>
+    <div class="firma"><h4>Firma visual</h4><p class="texto">La franja tejida, rombos escalonados de las alfombras de silla tibetanas, separa los capítulos, y su dibujo cambia de uno a otro. Cada capítulo lleva su cuenta de caravana: fardos, yaks y personas. Las capitulares son de coral, como las borlas que los hombres del Kham se trenzan en el pelo.</p></div>
+  </div>
+</section>
+
+<!-- ===================================================== III · GRACIA DE LOS DIOSES -->
+<section class="ident gracia" id="gracia" aria-labelledby="t-gracia">
+  <div class="in">
+    <div class="ident-cab"><span class="n">III</span><h2 id="t-gracia">Gracia de los dioses</h2><span class="que">su historia: la expedición de 1954</span></div>
+    <div class="heroe">
+      <figure class="diapo" style="margin:0">
+        <img src="recursos/co_03_campo_base.jpg" alt="Lámina III, montada como una diapositiva: el Campo Base Avanzado y la cara noroeste del Cho Oyu" width="1600" height="900">
+        <div class="rot"><span>III · CAMPO BASE · 5 660 m</span><span>CHO OYU · NW</span></div>
+        <div class="sello" aria-hidden="true">19<br>X<br>1954</div>
+      </figure>
+      <div class="heroe-t">
+        <p class="dato">Cho Oyu – Gnade der Götter · H. Tichy · Wien, Ullstein, 1955</p>
+        <h3 class="titulo">Gracia de los dioses</h3>
+        <p class="lema">Tres hombres, sin oxígeno, por la arista noroeste: Herbert Tichy, Sepp Jöchler y Pasang Dawa Lama llegaron a la cima el 19 de octubre de 1954 a las tres de la tarde. Tichy lo contó al año siguiente en un libro cuyo título da nombre a esta identidad.</p>
+      </div>
+    </div>
+    <div class="pelicula" aria-hidden="true"><p>CHO OYU · 19 X 1954 · 15 h · TICHY · JÖCHLER · PASANG DAWA LAMA · SIN OXÍGENO · CHO OYU · 19 X 1954 · 15 h ·</p></div>
+
+    <div class="rejilla">
+      <div class="col">
+        <p class="texto">Una identidad de archivo: la mesa de luz donde se miraban las diapositivas a la vuelta, los marcos de cartón, la cinta de la máquina de escribir del diario y el lacre de las cartas. Las láminas se montan como diapositivas, ligeramente torcidas sobre la mesa, con su rótulo a máquina.</p>
+        <p class="texto">Jost recoge las geométricas que dominaban los libros centroeuropeos de los años cincuenta. Libre Baskerville es la letra de libro de entonces, y Special Elite, la de una máquina de escribir de campaña.</p>
+        <div class="capitulo">
+          <h4>Así se vería un capítulo</h4>
+          <h5>La tormenta</h5>
+          <div class="diario">
+            <span>a ~7 000 m · Una tormenta azota las tiendas. Tichy se congela las manos.</span>
+            <span>Pasang Dawa Lama y Angnima Sherpa se las calientan entre los muslos.</span>
+            <span><b>19.X.1954 · 15 h</b> · Cumbre. Tichy, Jöchler, Pasang Dawa Lama. Sin oxígeno.</span>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="tipos">
+          <h4>Tipografía</h4>
+          <div class="tipo"><span class="rol">Títulos</span><div><span class="m-t">Gnade der Götter</span><span class="nom">Jost · 500 · geométrica de los cincuenta</span></div></div>
+          <div class="tipo"><span class="rol">Texto</span><div><span class="m-x"><i>Tres hombres, sin oxígeno, por la arista noroeste.</i></span><span class="nom">Libre Baskerville · letra de libro</span></div></div>
+          <div class="tipo"><span class="rol">Diario</span><div><span class="m-d">19.X.1954 · 15 h</span><span class="nom">Special Elite · máquina de escribir</span></div></div>
+        </div>
+        <h4>Paleta</h4>
+        <ul class="muestras"><li class="mu"><span class="chip" style="background:#EEF0D3;color:#1a1a1a">#EEF0D3</span><span class="mu-t"><b>Mesa de luz</b><span>fondo: la mesa de luz</span><span class="mu-d">ΔE 6,5 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#C9CBB4;color:#1a1a1a">#C9CBB4</span><span class="mu-t"><b>Marco de cartón</b><span>marcos de diapositiva, superficies</span><span class="mu-d">ΔE 6,0 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#2A1A2E;color:#f4f4f4">#2A1A2E</span><span class="mu-t"><b>Tinta de cinta</b><span>texto: la cinta de la máquina de escribir</span><span class="mu-d">ΔE 8,7 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#2B6870;color:#f4f4f4">#2B6870</span><span class="mu-t"><b>Cielo de diapositiva</b><span>enlaces, cotas</span><span class="mu-d">ΔE 13,1 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#890147;color:#f4f4f4">#890147</span><span class="mu-t"><b>Lacre</b><span>acento: la fecha, el 19 de octubre</span><span class="mu-d">ΔE 15,7 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#6F435B;color:#f4f4f4">#6F435B</span><span class="mu-t"><b>Magenta virado</b><span>diapositivas viradas, pies</span><span class="mu-d">ΔE 17,1 con la serie</span></span></li><li class="mu"><span class="chip" style="background:#F2CB0F;color:#1a1a1a">#F2CB0F</span><span class="mu-t"><b>Borde de película</b><span>señal: marcas de la película, el sello</span><span class="mu-d">ΔE 11,3 con la serie</span></span></li></ul>
+        <p class="pares">Contraste WCAG: Tinta de cinta sobre mesa de luz 14,0:1 · Cielo de diapositiva sobre mesa de luz 5,4:1 · Lacre sobre mesa de luz 8,4:1 · Magenta virado sobre mesa de luz 6,9:1</p>
+      </div>
+    </div>
+    <div class="firma"><h4>Firma visual</h4><p class="texto">Las láminas como diapositivas en su marco, con rótulo a máquina y una tira de película que corre entre capítulos con las fechas. El sello de lacre marca el 19 de octubre. El diario a máquina va al margen de cada campo.</p></div>
+  </div>
+</section>
+
+<!-- ===================================================== verificación y elección -->
+<section class="in marco-sec" id="eleccion" aria-labelledby="t-ver">
+  <h2 id="t-ver">Sin repetir nada de la serie</h2>
+  <p>Fuentes: ninguna de las nueve aparece en las webs anteriores ni en las propuestas no elegidas del Dhaulagiri y del Shishapangma. Colores: cada color se ha medido con CIEDE2000 contra los 191 colores de la serie, también los de esas propuestas no elegidas. Los acentos quedan a ΔE ≥ 10, una diferencia que se ve sin poner los colores juntos. Los neutros de fondo y de texto, a ΔE ≥ 6.</p>
+  <div class="ver">
+    <div><b>I · Meseta</b><span class="num">ΔE ≥ 9,0</span><span>acentos ≥ 10,4 · neutros ≥ 9,0</span><span>Unbounded · Literata · Red Hat Mono</span></div>
+    <div><b>II · Sal y lana</b><span class="num">ΔE ≥ 9,6</span><span>acentos ≥ 11,7 · neutros ≥ 9,6</span><span>Inknut Antiqua · Gentium Book Plus · Azeret Mono</span></div>
+    <div><b>III · Gracia de los dioses</b><span class="num">ΔE ≥ 6,0</span><span>acentos ≥ 11,3 · neutros ≥ 6,0</span><span>Jost · Libre Baskerville · Special Elite</span></div>
+  </div>
+  <p class="serie">Fuentes de la serie (38): Cormorant Garamond, Tiro Devanagari Hindi, Cinzel, Spectral, Jomolhari, Fraunces, Work Sans, Gulzar, Marcellus, Alegreya Sans, Noto Serif Tibetan, Rozha One, Karla, Eczar, Hind, Zilla Slab, Hanken Grotesk, Archivo, Bodoni Moda, IBM Plex Mono, Yatra One, Martel, Kalam, Schibsted Grotesk, Martian Mono, Courier Prime, Crimson Pro, Geologica, Noto Serif Devanagari, Public Sans, Gloock, Piazzolla, DM Mono, Syne, ZCOOL QingKe HuangYou, Antonio, Old Standard TT, Source Serif 4.</p>
+
+  <div class="reco">
+    <h2 style="font-size:22px">Recomendación</h2>
+    <ul>
+      <li><b>Meseta</b> es la que mejor sirve a una web de scroll. Su firma, el horizonte real desde la cima como barra de avance que termina donde aparece el Everest, cuenta la subida mientras bajas por la página. Además, el fondo oscuro de hielo hace brillar las láminas.</li>
+      <li><b>Sal y lana</b> es la más distinta de la serie: el primer fondo claro y la gente en el centro. Pide leer largo sobre rosa y deja las láminas como estampas.</li>
+      <li><b>Gracia de los dioses</b> es la más narrativa, pero mira más al archivo que a la montaña.</li>
+      <li>Mi propuesta: <b>Meseta</b>, con la franja tejida y las cuentas de <b>Sal y lana</b> en los capítulos de Tingri y del Nangpa La, y el diario a máquina de <b>Gracia</b> en el capítulo de 1954.</li>
+    </ul>
+  </div>
+
+  <h2 style="font-size:22px">Tu elección</h2>
+  <div class="elige" role="radiogroup" aria-label="Identidad principal">
+    <label class="op"><input type="radio" name="id" id="id-meseta" value="Meseta" checked><b>I · Meseta</b><span class="bolas"><i style="background:#0B2621"></i><i style="background:#12382F"></i><i style="background:#DCEFE5"></i><i style="background:#6FDCC6"></i><i style="background:#D7DEA6"></i><i style="background:#0A4F6E"></i></span><span>la montaña</span></label>
+    <label class="op"><input type="radio" name="id" id="id-sal" value="Sal y lana"><b>II · Sal y lana</b><span class="bolas"><i style="background:#EFD0C6"></i><i style="background:#E6C3B8"></i><i style="background:#431A1C"></i><i style="background:#33191C"></i><i style="background:#FF4755"></i><i style="background:#006776"></i><i style="background:#FFCC04"></i></span><span>su gente</span></label>
+    <label class="op"><input type="radio" name="id" id="id-gracia" value="Gracia de los dioses"><b>III · Gracia de los dioses</b><span class="bolas"><i style="background:#EEF0D3"></i><i style="background:#C9CBB4"></i><i style="background:#2A1A2E"></i><i style="background:#2B6870"></i><i style="background:#890147"></i><i style="background:#6F435B"></i><i style="background:#F2CB0F"></i></span><span>su historia</span></label>
+  </div>
+  <div class="mezclas">
+    <label><input type="checkbox" id="mx-tejido" data-t="franja tejida y cuentas de Sal y lana en Tingri y el Nangpa La" checked> Franja tejida y cuentas de <i>Sal y lana</i> en los capítulos de Tingri y del Nangpa La</label>
+    <label><input type="checkbox" id="mx-diario" data-t="diario a máquina y sello de Gracia en el capítulo de 1954" checked> Diario a máquina y sello de lacre de <i>Gracia</i> en el capítulo de 1954</label>
+    <label><input type="checkbox" id="mx-horizonte" data-t="horizonte de Meseta como barra de avance"> Horizonte de <i>Meseta</i> como barra de avance (si eliges otra identidad)</label>
+  </div>
+  <p class="fuentes">Fuentes de los datos: Wikipedia (Cho Oyu, Nangpa La, Tingri, Pasang Dawa Lama, Nangpa La shooting incident); Explorersweb, «The first ascent of Cho Oyu, 71 years ago»; catálogo de la Academia Austriaca de Ciencias (Cho Oyu: Gnade der Götter, Wien, Ullstein, 1955); Shambhala y Tricycle (Padampa Sangye y los cien versos para la gente de Tingri); Al Jazeera y Amnistía Internacional (2006); Daily Signal (cierre del paso); everyculture (historia sherpa). Relieve: Copernicus DEM GLO-30 © DLR e.V. y Airbus Defence and Space GmbH, provisto bajo COPERNICUS por la UE y la ESA.</p>
+</section>
+
+<div class="barra">
+  <div class="in">
+    <output id="resumen" aria-live="polite"></output>
+    <button type="button" id="copiar">Copiar mi elección</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('animateMotion').forEach(function (a) { a.remove(); });
+  }
+  var out = document.getElementById('resumen'), btn = document.getElementById('copiar');
+  function texto() {
+    var id = document.querySelector('input[name="id"]:checked').value;
+    var mx = Array.prototype.filter.call(document.querySelectorAll('.mezclas input'), function (i) { return i.checked; })
+      .map(function (i) { return i.dataset.t; });
+    return 'Identidad: ' + id + (mx.length ? ' · con ' + mx.join('; ') : ' · sin mezclas');
+  }
+  function pinta() { out.textContent = texto(); }
+  document.addEventListener('change', pinta); pinta();
+  btn.addEventListener('click', function () {
+    var t = texto();
+    function ok() { btn.textContent = 'Copiado'; setTimeout(function () { btn.textContent = 'Copiar mi elección'; }, 1600); }
+    function sel() { var r = document.createRange(); r.selectNodeContents(out); var s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Seleccionado: cópialo'; }
+    try { navigator.clipboard.writeText(t).then(ok, sel); } catch (e) { sel(); }
+  });
+})();
+</script>

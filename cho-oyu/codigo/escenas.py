@@ -98,14 +98,13 @@ ESCENAS = {
                          dict(tipo='yak', uv=(0.71, 0.962), alto=0.09, mira=1, carga='fardo', color=(38, 32, 30)),
                          dict(tipo='comerciante', uv=(0.785, 0.972), alto=0.12, mira=1, chuba=(120, 46, 40))])]),
     'nangpa_la': dict(
-        titulo='Nangpa La', subtitulo='5 930 m, sobre el collado · alba · al este, el Cho Oyu a contraluz',
+        titulo='Nangpa La', subtitulo='5 930 m, sobre el collado · media tarde · al este, el Cho Oyu',
         texto='El Nangpa La, a 5 716 m, es un collado de hielo entre el Tíbet y el valle de Thame: la ruta de las '
-              'caravanas de sal, lana y cebada, y la de los sherpas que llegaron del Tíbet hace siglos. Las caravanas '
-              'lo cruzan al alba, con la nieve aún dura; el sol sale detrás del Cho Oyu.',
+              'caravanas de sal, lana y cebada, y la de los sherpas que llegaron del Tíbet hace siglos. Una caravana '
+              'baja del paso junto al lhatse; la tarde dora la vertiente noroeste del Cho Oyu.',
         xy=NANGPA_VISTA, ojo=3.0, rumbo=90.0, hfov=62.0, cy=0.74,
-        sol=(102.0, 9.0), paleta='alba', cielo='alba', acabado='alba', cielo_E=34.0, bruma_D=120000.0,
-        resplandor=(255, 214, 170), resplandor_k=0.45, intensidad_luz=1.2, linea_firn=5600.0, nieve_sesgo=10.0,
-        cirros=0.18,
+        sol=(232.0, 26.0), paleta='dorada', cielo='altura', acabado='dia', cielo_E=34.0, bruma_D=120000.0,
+        resplandor=(255, 230, 196), resplandor_k=0.16, linea_firn=5600.0, nieve_sesgo=10.0, cirros=0.18,
         objetos=[
             dict(tipo='cresta', textura='morrena', luz=(200, 176, 150), sombra=(84, 84, 108),
                  puntos=[(0.0, 0.90), (0.12, 0.905), (0.25, 0.915), (0.40, 0.93), (0.52, 0.955), (0.60, 0.99),
@@ -240,11 +239,12 @@ ESCENAS['ruta'] = dict(
     resplandor=(255, 230, 196), resplandor_k=0.14, linea_firn=5800.0, nieve_sesgo=11.0, cirros=0.12,
     bump=0.4, bruma_valle=0.06, intensidad_luz=1.2, objetos=[])
 
-# variantes de luz (opciones que se pintan aparte, a 2560 x 1440, para elegir)
+# variantes de luz que se pintaron para elegir y quedaron descartadas en la elección (etapa 1): el Nangpa La al
+# alba, a contraluz, y el Campo 1 por la tarde.  Se pintan aparte (generar.py variantes)
 VARIANTES = {
-    'nangpa_la_tarde': ('nangpa_la', dict(subtitulo='5 930 m, sobre el collado · media tarde · al este, el Cho Oyu',
-                                          sol=(232.0, 26.0), paleta='dorada', cielo='altura', acabado='dia',
-                                          resplandor=(255, 230, 196), resplandor_k=0.16, intensidad_luz=1.0)),
+    'nangpa_la_alba': ('nangpa_la', dict(subtitulo='5 930 m, sobre el collado · alba · al este, el Cho Oyu a contraluz',
+                                         sol=(102.0, 9.0), paleta='alba', cielo='alba', acabado='alba',
+                                         resplandor=(255, 214, 170), resplandor_k=0.45, intensidad_luz=1.2)),
     'campo_1_tarde': ('campo_1', dict(subtitulo='6 400 m · tarde · al este, la barrera de hielo y la cima',
                                       sol=(252.0, 18.0), paleta='dorada', cielo='altura', acabado='dia',
                                       resplandor=(255, 226, 190), resplandor_k=0.2, intensidad_luz=1.0)),

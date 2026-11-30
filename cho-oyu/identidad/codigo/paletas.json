@@ -1,0 +1,181 @@
+{
+ "meseta": {
+  "neutros": [
+   "sombra_del_hielo",
+   "grieta",
+   "nieve_de_la_meseta"
+  ],
+  "colores": {
+   "sombra_del_hielo": [
+    "#0B2621",
+    "fondo"
+   ],
+   "grieta": [
+    "#12382F",
+    "bloques y superficies"
+   ],
+   "nieve_de_la_meseta": [
+    "#DCEFE5",
+    "texto"
+   ],
+   "diosa_turquesa": [
+    "#6FDCC6",
+    "acento: la cota del momento, enlaces"
+   ],
+   "caliza": [
+    "#D7DEA6",
+    "cotas, filetes: la banda amarilla"
+   ],
+   "cobalto_de_altura": [
+    "#0A4F6E",
+    "el cielo de ocho mil: franjas y degradados"
+   ]
+  },
+  "pares": [
+   [
+    "nieve_de_la_meseta",
+    "sombra_del_hielo",
+    7
+   ],
+   [
+    "diosa_turquesa",
+    "sombra_del_hielo",
+    4.5
+   ],
+   [
+    "caliza",
+    "grieta",
+    4.5
+   ],
+   [
+    "nieve_de_la_meseta",
+    "cobalto_de_altura",
+    4.5
+   ]
+  ]
+ },
+ "sal_y_lana": {
+  "neutros": [
+   "sal_de_roca",
+   "sal_rosa",
+   "rubia",
+   "fieltro_de_yak"
+  ],
+  "colores": {
+   "sal_de_roca": [
+    "#EFD0C6",
+    "fondo"
+   ],
+   "sal_rosa": [
+    "#E6C3B8",
+    "bandas y superficies"
+   ],
+   "rubia": [
+    "#431A1C",
+    "texto"
+   ],
+   "fieltro_de_yak": [
+    "#33191C",
+    "secciones oscuras, pie"
+   ],
+   "coral": [
+    "#FF4755",
+    "acento: borlas, capitulares, el paso actual"
+   ],
+   "turquesa_de_collar": [
+    "#006776",
+    "enlaces, la ruta del Nangpa La"
+   ],
+   "ambar": [
+    "#FFCC04",
+    "tejido, cifras de la caravana sobre fieltro"
+   ]
+  },
+  "pares": [
+   [
+    "rubia",
+    "sal_de_roca",
+    7
+   ],
+   [
+    "turquesa_de_collar",
+    "sal_de_roca",
+    4.5
+   ],
+   [
+    "sal_de_roca",
+    "fieltro_de_yak",
+    7
+   ],
+   [
+    "ambar",
+    "fieltro_de_yak",
+    4.5
+   ],
+   [
+    "coral",
+    "fieltro_de_yak",
+    4.5
+   ]
+  ]
+ },
+ "gracia_de_los_dioses": {
+  "neutros": [
+   "mesa_de_luz",
+   "marco_de_carton",
+   "tinta_de_cinta"
+  ],
+  "colores": {
+   "mesa_de_luz": [
+    "#EEF0D3",
+    "fondo: la mesa de luz"
+   ],
+   "marco_de_carton": [
+    "#C9CBB4",
+    "marcos de diapositiva, superficies"
+   ],
+   "tinta_de_cinta": [
+    "#2A1A2E",
+    "texto: la cinta de la máquina de escribir"
+   ],
+   "cielo_agfa": [
+    "#2B6870",
+    "enlaces, cotas"
+   ],
+   "lacre": [
+    "#890147",
+    "acento: la fecha, el 19 de octubre"
+   ],
+   "magenta_agfa": [
+    "#6F435B",
+    "diapositivas viradas, pies"
+   ],
+   "borde_de_pelicula": [
+    "#F2CB0F",
+    "señal: marcas de la película, el sello"
+   ]
+  },
+  "pares": [
+   [
+    "tinta_de_cinta",
+    "mesa_de_luz",
+    7
+   ],
+   [
+    "cielo_agfa",
+    "mesa_de_luz",
+    4.5
+   ],
+   [
+    "lacre",
+    "mesa_de_luz",
+    4.5
+   ],
+   [
+    "magenta_agfa",
+    "mesa_de_luz",
+    4.5
+   ]
+  ]
+ }
+}

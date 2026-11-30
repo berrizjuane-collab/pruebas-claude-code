@@ -1,0 +1,258 @@
+{
+ "meseta": {
+  "colores": [
+   {
+    "nombre": "sombra_del_hielo",
+    "hex": "#0B2621",
+    "rol": "fondo",
+    "de": 13.0,
+    "cerca": "dhaulagiri-propuestas #23282e",
+    "c": 1.0
+   },
+   {
+    "nombre": "grieta",
+    "hex": "#12382F",
+    "rol": "bloques y superficies",
+    "de": 13.1,
+    "cerca": "nanga-parbat #3f5e4c",
+    "c": 1.2
+   },
+   {
+    "nombre": "nieve_de_la_meseta",
+    "hex": "#DCEFE5",
+    "rol": "texto",
+    "de": 9.0,
+    "cerca": "shishapangma #e4e2da",
+    "c": 13.3
+   },
+   {
+    "nombre": "diosa_turquesa",
+    "hex": "#6FDCC6",
+    "rol": "acento: la cota del momento, enlaces",
+    "de": 15.8,
+    "cerca": "kangchenjunga #3fa39b",
+    "c": 9.7
+   },
+   {
+    "nombre": "caliza",
+    "hex": "#D7DEA6",
+    "rol": "cotas, filetes: la banda amarilla",
+    "de": 10.9,
+    "cerca": "dhaulagiri-propuestas #c6cb5c",
+    "c": 11.3
+   },
+   {
+    "nombre": "cobalto_de_altura",
+    "hex": "#0A4F6E",
+    "rol": "el cielo de ocho mil: franjas y degradados",
+    "de": 10.4,
+    "cerca": "dhaulagiri #45505c",
+    "c": 1.8
+   }
+  ],
+  "pares": [
+   {
+    "a": "nieve_de_la_meseta",
+    "b": "sombra_del_hielo",
+    "c": 13.3,
+    "min": 7
+   },
+   {
+    "a": "diosa_turquesa",
+    "b": "sombra_del_hielo",
+    "c": 9.7,
+    "min": 4.5
+   },
+   {
+    "a": "caliza",
+    "b": "grieta",
+    "c": 9.1,
+    "min": 4.5
+   },
+   {
+    "a": "nieve_de_la_meseta",
+    "b": "cobalto_de_altura",
+    "c": 7.4,
+    "min": 4.5
+   }
+  ]
+ },
+ "sal_y_lana": {
+  "colores": [
+   {
+    "nombre": "sal_de_roca",
+    "hex": "#EFD0C6",
+    "rol": "fondo",
+    "de": 9.6,
+    "cerca": "dhaulagiri-propuestas #d8cfc3",
+    "c": 1.0
+   },
+   {
+    "nombre": "sal_rosa",
+    "hex": "#E6C3B8",
+    "rol": "bandas y superficies",
+    "de": 10.6,
+    "cerca": "annapurna #e8a48a",
+    "c": 1.1
+   },
+   {
+    "nombre": "rubia",
+    "hex": "#431A1C",
+    "rol": "texto",
+    "de": 12.2,
+    "cerca": "nanga-parbat #762b26",
+    "c": 10.3
+   },
+   {
+    "nombre": "fieltro_de_yak",
+    "hex": "#33191C",
+    "rol": "secciones oscuras, pie",
+    "de": 9.7,
+    "cerca": "shishapangma #2b2321",
+    "c": 11.2
+   },
+   {
+    "nombre": "coral",
+    "hex": "#FF4755",
+    "rol": "acento: borlas, capitulares, el paso actual",
+    "de": 13.1,
+    "cerca": "nanga-parbat #ba6c60",
+    "c": 2.3
+   },
+   {
+    "nombre": "turquesa_de_collar",
+    "hex": "#006776",
+    "rol": "enlaces, la ruta del Nangpa La",
+    "de": 15.9,
+    "cerca": "dhaulagiri #45505c",
+    "c": 4.5
+   },
+   {
+    "nombre": "ambar",
+    "hex": "#FFCC04",
+    "rol": "tejido, cifras de la caravana sobre fieltro",
+    "de": 11.7,
+    "cerca": "antesala #e8c77e",
+    "c": 1.0
+   }
+  ],
+  "pares": [
+   {
+    "a": "rubia",
+    "b": "sal_de_roca",
+    "c": 10.3,
+    "min": 7
+   },
+   {
+    "a": "turquesa_de_collar",
+    "b": "sal_de_roca",
+    "c": 4.5,
+    "min": 4.5
+   },
+   {
+    "a": "sal_de_roca",
+    "b": "fieltro_de_yak",
+    "c": 11.2,
+    "min": 7
+   },
+   {
+    "a": "ambar",
+    "b": "fieltro_de_yak",
+    "c": 10.7,
+    "min": 4.5
+   },
+   {
+    "a": "coral",
+    "b": "fieltro_de_yak",
+    "c": 4.8,
+    "min": 4.5
+   }
+  ]
+ },
+ "gracia_de_los_dioses": {
+  "colores": [
+   {
+    "nombre": "mesa_de_luz",
+    "hex": "#EEF0D3",
+    "rol": "fondo: la mesa de luz",
+    "de": 6.5,
+    "cerca": "nanga-parbat #efe6d2",
+    "c": 1.0
+   },
+   {
+    "nombre": "marco_de_carton",
+    "hex": "#C9CBB4",
+    "rol": "marcos de diapositiva, superficies",
+    "de": 6.0,
+    "cerca": "nanga-parbat #cfc6b4",
+    "c": 1.4
+   },
+   {
+    "nombre": "tinta_de_cinta",
+    "hex": "#2A1A2E",
+    "rol": "texto: la cinta de la máquina de escribir",
+    "de": 8.7,
+    "cerca": "makalu #191c2f",
+    "c": 14.0
+   },
+   {
+    "nombre": "cielo_agfa",
+    "hex": "#2B6870",
+    "rol": "enlaces, cotas",
+    "de": 13.1,
+    "cerca": "nanga-parbat #3f5e4c",
+    "c": 5.4
+   },
+   {
+    "nombre": "lacre",
+    "hex": "#890147",
+    "rol": "acento: la fecha, el 19 de octubre",
+    "de": 15.7,
+    "cerca": "nanga-parbat #762b26",
+    "c": 8.4
+   },
+   {
+    "nombre": "magenta_agfa",
+    "hex": "#6F435B",
+    "rol": "diapositivas viradas, pies",
+    "de": 17.1,
+    "cerca": "shishapangma #c23b7c",
+    "c": 6.9
+   },
+   {
+    "nombre": "borde_de_pelicula",
+    "hex": "#F2CB0F",
+    "rol": "señal: marcas de la película, el sello",
+    "de": 11.3,
+    "cerca": "antesala #e8c77e",
+    "c": 1.4
+   }
+  ],
+  "pares": [
+   {
+    "a": "tinta_de_cinta",
+    "b": "mesa_de_luz",
+    "c": 14.0,
+    "min": 7
+   },
+   {
+    "a": "cielo_agfa",
+    "b": "mesa_de_luz",
+    "c": 5.4,
+    "min": 4.5
+   },
+   {
+    "a": "lacre",
+    "b": "mesa_de_luz",
+    "c": 8.4,
+    "min": 4.5
+   },
+   {
+    "a": "magenta_agfa",
+    "b": "mesa_de_luz",
+    "c": 6.9,
+    "min": 4.5
+   }
+  ]
+ }
+}

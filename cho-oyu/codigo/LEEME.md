@@ -73,7 +73,7 @@ de 5120 × 2880 tarda de 4 a 5 minutos con 4 núcleos y cabe en 15 GB de RAM.
 | # | archivo | lámina | cámara | mira hacia | luz |
 |---|---|---|---|---|---|
 | I | co_01_tingri | El Cho Oyu desde Tingri | 28.578 N, 86.615 E · 4 390 m, cerro del dzong | S (171°) | tarde |
-| II | co_02_nangpa_la | Nangpa La | 28.114 N, 86.579 E · 5 930 m, 220 m sobre el collado | E (90°) | alba, contraluz |
+| II | co_02_nangpa_la | Nangpa La | 28.114 N, 86.579 E · 5 930 m, 220 m sobre el collado | E (90°) | media tarde |
 | III | co_03_campo_base | Campo Base Avanzado | 28.120 N, 86.599 E · 5 660 m, morrena | ESE (112°) | tarde |
 | IV | co_04_campo_1 | Campo 1 | 28.107 N, 86.626 E · 6 400 m, hombro de la arista | ESE (108°) | última luz |
 | V | co_05_campo_2 | Campo 2 | 28.104 N, 86.644 E · 7 120 m, rellano de la cara | O (285°) | alba |
@@ -87,8 +87,8 @@ de 5120 × 2880 tarda de 4 a 5 minutos con 4 núcleos y cabe en 15 GB de RAM.
 - `sol` (acimut, elevación) fija la luz;
 - la paleta, las nubes, la sombra a largo alcance (`sombra_tmax`, `bruma_sombra`) y la utilería.
 
-`VARIANTES` guarda las variantes de luz que se pintan aparte para elegir: el Nangpa La a media tarde y el
-Campo 1 por la tarde.
+`VARIANTES` guarda las variantes de luz que se pintaron aparte para elegir y quedaron descartadas: el Nangpa La
+al alba, a contraluz, y el Campo 1 por la tarde.
 
 Herramientas para encuadrar:
 

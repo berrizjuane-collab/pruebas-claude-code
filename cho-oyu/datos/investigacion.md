@@ -23,7 +23,9 @@ fuente se marca así.
   le salvaron calentándole las manos entre sus muslos; Pasang y Jöchler le ayudaron a bajar (Explorersweb).
 - Pasang Dawa Lama: nacido cerca de Namche Bazaar; primera ascensión del Chomolhari en 1937 con Spencer
   Chapman; sirdar de la expedición suiza de 1956 al Everest y el Lhotse; repitió la cumbre en 1958.
-- Libro de Tichy: «Cho Oyu – Gnade der Götter» (Cho Oyu, gracia de los dioses). [verificar]
+- Libro de Tichy: «Cho Oyu – Gnade der Götter», Wien, Ullstein, 1955, 241 p. (catálogo de la Academia Austriaca de
+  Ciencias); en inglés «Cho Oyu: By Favour of the Gods», Methuen, Londres, 1957. Un librero la llama la expedición
+  más pequeña en abrir un ochomil (fuente única: no se usa).
 - 1959: Claude Kogan organiza en el Cho Oyu la primera expedición internacional femenina al Himalaya.
 
 ## Nangpa La
@@ -35,3 +37,18 @@ fuente se marca así.
   tibetanos; murió Kelsang Namtso, monja de 17 años. Lo vieron decenas de alpinistas del Campo Base Avanzado
   del Cho Oyu (60 según un informe vinculado a ICT; hasta 100 según otra estimación). Sergiu Matei, cámara
   rumano, lo filmó (Wikipedia; Al Jazeera; ICT; Amnistía Internacional).
+
+## El nombre
+- ཇོ་བོ་དབུ་ཡ, Wylie jo bo dbu yag. Se traduce como «Diosa Turquesa» (chomo, diosa; yu, turquesa), pero la etimología
+  no es segura: también se lee «Cabeza poderosa» o «Cabeza del dios» (Wikipedia; acethehimalaya; NASA Earth
+  Observatory).
+
+## Tingri
+- Padampa Sangye, maestro indio, dio en Dingri (Tingri) sus «Cien versos de consejo» a la gente del lugar; según
+  Tricycle, hacia 1117, poco antes de morir (Shambhala; Penguin Random House; Tricycle). Título tibetano
+  Źal gdams Diṅ-ri brgya rtsa ma.
+
+## Sherpas
+- Tradición oral (Oppitz): los cuatro protoclanes salieron del Kham (Salmo Gang) en los siglos XV-XVI, cruzaron el
+  Nangpa La y se asentaron en el Solu-Khumbu; otros clanes llegaron después de los alrededores de Dingri. Hay
+  desacuerdo sobre fechas y ruta exacta (Wikipedia «Sherpa people»; Oppitz 1968; J-STAGE, Anthropological Science).
