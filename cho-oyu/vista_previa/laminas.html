@@ -1,0 +1,295 @@
+<title>Cho Oyu · láminas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Etapa 1 de la web del Cho Oyu: siete láminas a pincel seco sobre el relieve Copernicus, con variantes de luz para elegir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Sala de lectura oscura: las láminas a todo el ancho, una tras otra en el orden de la subida;
+   cada una con su ficha y, donde hay variante, la elección de la luz. */
+:root {
+  --tinta: #12141c;          /* fondo: el mismo azul tinta del pie de las láminas */
+  --lamina: #1a1d28;         /* superficie de las fichas */
+  --papel: #ece7dc;          /* texto principal */
+  --tenue: #9a9aa6;          /* texto secundario */
+  --turquesa: #5fc4b8;       /* acento: la Diosa Turquesa */
+  --cota: #dcb884;           /* cotas y coordenadas, el ocre de la banda amarilla */
+  --linea: #2c3040;
+  --f-titulo: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --f-texto: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-dato: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+html { background: var(--tinta); }
+body {
+  background: var(--tinta); color: var(--papel); font-family: var(--f-texto); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+.marco { max-width: 1180px; margin: 0 auto; display: grid; gap: 56px; }
+a { color: var(--turquesa); }
+:focus-visible { outline: 2px solid var(--turquesa); outline-offset: 2px; }
+
+header { padding-block: 48px 8px; display: grid; gap: 18px; }
+.etiqueta { font-family: var(--f-dato); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--turquesa); }
+h1 { font-family: var(--f-titulo); font-weight: 600; font-size: clamp(40px, 7vw, 76px); line-height: 1; margin: 0; text-wrap: balance; }
+h1 small { display: block; font-size: .32em; font-weight: 400; font-style: italic; color: var(--cota); margin-top: 14px; letter-spacing: .01em; }
+.entradilla { max-width: 66ch; color: var(--papel); font-size: 16.5px; margin: 0; }
+.entradilla em { color: var(--cota); font-style: normal; }
+
+/* perfil de la subida: dónde está cada lámina */
+.perfil { background: var(--lamina); border-radius: 6px; padding: 18px 18px 8px; overflow-x: auto; }
+.perfil svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.perfil .ej { stroke: var(--linea); stroke-width: 1; fill: none; }
+.perfil .ruta { stroke: var(--turquesa); stroke-width: 2; fill: none; }
+.perfil .pt { fill: var(--tinta); stroke: var(--turquesa); stroke-width: 2; }
+.perfil text { fill: var(--tenue); font-family: var(--f-dato); font-size: 11px; }
+.perfil .num { fill: var(--papel); font-family: var(--f-titulo); font-size: 15px; font-weight: 600; }
+.perfil .cota { fill: var(--cota); }
+.pie-perfil { font-size: 12.5px; color: var(--tenue); padding-top: 6px; }
+
+/* cada lámina */
+.lamina { display: grid; gap: 18px; scroll-margin-top: 16px; }
+.lamina figure { margin: 0; }
+.lamina img { display: block; width: 100%; height: auto; border-radius: 3px; background: var(--lamina); aspect-ratio: 16 / 9; object-fit: cover; }
+.cab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px 40px; align-items: start; }
+.cab h2 { font-family: var(--f-titulo); font-weight: 600; font-size: 28px; line-height: 1.15; margin: 0; text-wrap: balance; }
+.cab h2 .rom { color: var(--turquesa); font-weight: 400; margin-right: .35em; }
+.sub { color: var(--cota); font-family: var(--f-titulo); font-style: italic; font-size: 16px; margin: 4px 0 0; }
+.ficha { font-family: var(--f-dato); font-size: 11.5px; color: var(--tenue); margin: 10px 0 0; line-height: 1.5; }
+.texto { margin: 0; max-width: 62ch; }
+.incluir { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tenue); margin-top: 12px; cursor: pointer; }
+.incluir input { accent-color: var(--turquesa); width: 16px; height: 16px; }
+
+/* variantes de luz */
+.variantes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.var { position: relative; display: grid; gap: 8px; cursor: pointer; }
+.var input { position: absolute; opacity: 0; pointer-events: none; }
+.var img { border-radius: 3px; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .15s; }
+.var input:checked + img { outline-color: var(--turquesa); }
+.var input:focus-visible + img { outline-color: var(--papel); }
+.var span { font-size: 13px; color: var(--tenue); }
+.var input:checked ~ span { color: var(--papel); }
+.var b { color: var(--turquesa); font-weight: 500; }
+
+.web { border-top: 1px solid var(--linea); padding-top: 40px; }
+
+/* notas de fidelidad */
+.notas { background: var(--lamina); border-radius: 6px; padding: 28px clamp(18px, 4vw, 40px); display: grid; gap: 14px; }
+.notas h2 { font-family: var(--f-titulo); font-weight: 600; font-size: 24px; margin: 0; }
+.notas ul { margin: 0; padding-left: 1.1em; display: grid; gap: 10px; max-width: 78ch; }
+.notas li::marker { color: var(--turquesa); }
+.notas .n { font-family: var(--f-dato); font-size: 13px; color: var(--cota); }
+
+/* la elección, lista para pegar en el chat */
+.eleccion { position: sticky; bottom: 0; background: color-mix(in srgb, var(--tinta) 92%, transparent); backdrop-filter: blur(6px);
+  border-top: 1px solid var(--linea); padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px)); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.eleccion .in { max-width: 1180px; margin: 0 auto; display: flex; gap: 12px 18px; align-items: center; flex-wrap: wrap; }
+.eleccion output { flex: 1 1 360px; min-width: 0; font-family: var(--f-dato); font-size: 12.5px; color: var(--papel); }
+.eleccion button { font: 500 13px var(--f-texto); color: var(--tinta); background: var(--turquesa); border: 0; border-radius: 4px; padding: 9px 16px; cursor: pointer; }
+.eleccion button:hover { filter: brightness(1.08); }
+footer { font-size: 12px; color: var(--tenue); max-width: 90ch; }
+
+@media (max-width: 760px) {
+  .cab { grid-template-columns: 1fr; }
+  .variantes { grid-template-columns: 1fr; }
+  h1 small { font-size: .42em; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="marco">
+  <header>
+    <div class="etiqueta">Los 14 ochomiles · 10 / 14 · etapa 1 de 5 · láminas</div>
+    <h1>Cho Oyu<small>8 188 m · la Diosa Turquesa, entre el Khumbu y el Tíbet</small></h1>
+    <p class="entradilla">Siete láminas a pincel seco, en el orden de la subida: de la llanura de Tingri al paso del Nangpa La y, por la ruta de Tichy, Jöchler y Pasang Dawa Lama en 1954, a la cima. Se pintan sobre el relieve real (Copernicus GLO-30, 12,5 m en el macizo) con la cámara en cada campo medido sobre él. Debajo, una octava lámina para la web, la ruta desde el aire. <em>Hay dos láminas con dos luces: elige una de cada una y desmarca las que no quieras.</em> Abajo se arma tu elección para pegarla en el chat.</p>
+  </header>
+
+  <section class="perfil" aria-label="Perfil de la subida con la posición de cada lámina">
+    <svg viewBox="0 0 980 230" role="img" aria-label="Altitud de la cámara de cada lámina, de Tingri a la cima">
+      <!-- escala: y = 200 - (z - 4000) * 0.04 ; x por lámina -->
+      <line class="ej" x1="60" y1="200" x2="960" y2="200"/>
+      <line class="ej" x1="60" y1="120" x2="960" y2="120" stroke-dasharray="2 5"/>
+      <line class="ej" x1="60" y1="40" x2="960" y2="40" stroke-dasharray="2 5"/>
+      <text x="8" y="204">4 000</text><text x="8" y="124">6 000</text><text x="8" y="44">8 000</text>
+      <polyline class="ruta" points="110,184.4 240,122.8 370,133.6 500,104 630,75.2 760,62.4 890,32.5"/>
+      <g>
+        <circle class="pt" cx="110" cy="184.4" r="6"/><text class="num" x="110" y="170" text-anchor="middle">I</text>
+        <text x="110" y="222" text-anchor="middle">Tingri</text><text class="cota" x="110" y="196" text-anchor="middle" dy="-2" dx="34">4 390</text>
+        <circle class="pt" cx="240" cy="122.8" r="6"/><text class="num" x="240" y="108" text-anchor="middle">II</text>
+        <text x="240" y="222" text-anchor="middle">Nangpa La</text><text class="cota" x="240" y="140" text-anchor="middle">5 930</text>
+        <circle class="pt" cx="370" cy="133.6" r="6"/><text class="num" x="370" y="119" text-anchor="middle">III</text>
+        <text x="370" y="222" text-anchor="middle">Campo Base Av.</text><text class="cota" x="370" y="152" text-anchor="middle">5 660</text>
+        <circle class="pt" cx="500" cy="104" r="6"/><text class="num" x="500" y="89" text-anchor="middle">IV</text>
+        <text x="500" y="222" text-anchor="middle">Campo 1</text><text class="cota" x="500" y="122" text-anchor="middle">6 400</text>
+        <circle class="pt" cx="630" cy="75.2" r="6"/><text class="num" x="630" y="60" text-anchor="middle">V</text>
+        <text x="630" y="222" text-anchor="middle">Campo 2</text><text class="cota" x="630" y="93" text-anchor="middle">7 120</text>
+        <circle class="pt" cx="760" cy="62.4" r="6"/><text class="num" x="760" y="47" text-anchor="middle">VI</text>
+        <text x="760" y="222" text-anchor="middle">Campo 3</text><text class="cota" x="760" y="80" text-anchor="middle">7 450</text>
+        <circle class="pt" cx="890" cy="32.5" r="6"/><text class="num" x="890" y="18" text-anchor="middle">VII</text>
+        <text x="890" y="222" text-anchor="middle">Cumbre</text><text class="cota" x="890" y="50" text-anchor="middle">8 188</text>
+      </g>
+    </svg>
+    <div class="pie-perfil">Altitud de la cámara de cada lámina (m). Tingri queda a 54 km de la cima; el resto, a menos de 9 km.</div>
+  </section>
+
+  <article class="lamina" id="l1">
+    <figure><img src="co_01_tingri.jpg" alt="La llanura de Tingri en la tarde, con el Cho Oyu y el Gyachung Kang al fondo, las ruinas del dzong, un chorten y una caravana de yaks con comerciantes tibetanos" width="1600" height="900"></figure>
+    <div class="cab">
+      <div>
+        <h2><span class="rom">I</span>El Cho Oyu desde Tingri</h2>
+        <p class="sub">4 390 m, el cerro del viejo dzong · tarde · mirando al sur</p>
+        <p class="ficha">28.578° N 86.615° E · rumbo 171° · Cho Oyu a 54 km, Gyachung Kang a 55 km</p>
+        <label class="incluir"><input type="checkbox" id="inc-1" data-l="I" checked> Incluir</label>
+      </div>
+      <p class="texto">Desde las ruinas del dzong de Tingri, en el cerro que se alza 60 m sobre la llanura, el Cho Oyu llena el horizonte del sur. A la izquierda, el Gyachung Kang. Una caravana de yaks con fardos sale hacia el Nangpa La, el paso por el que los comerciantes de Tingri bajaban sal y lana a los sherpas del Khumbu.</p>
+    </div>
+  </article>
+
+  <article class="lamina" id="l2">
+    <div class="variantes" role="radiogroup" aria-label="Luz de la lámina II">
+      <label class="var"><input type="radio" name="v2" id="v2-alba" value="alba" checked><img src="co_02_nangpa_la.jpg" alt="Nangpa La al alba, a contraluz: el Cho Oyu oscuro contra un cielo rosa y una caravana de yaks junto a un lhatse con banderas" width="1600" height="900"><span><b>A · alba, a contraluz</b> (propuesta). Las caravanas cruzan con la nieve aún dura; el sol sale detrás del Cho Oyu.</span></label>
+      <label class="var"><input type="radio" name="v2" id="v2-tarde" value="tarde"><img src="co_var_nangpa_la_tarde.jpg" alt="Nangpa La a media tarde, con la cara del Cho Oyu dorada" width="1600" height="900"><span><b>B · media tarde.</b> La cara occidental dorada, el glaciar con luz rasante.</span></label>
+    </div>
+    <div class="cab">
+      <div>
+        <h2><span class="rom">II</span>Nangpa La</h2>
+        <p class="sub">5 930 m, sobre el collado · al este, el Cho Oyu</p>
+        <p class="ficha">28.114° N 86.579° E · 220 m sobre el paso (5 716 m) · la cima a 8,3 km</p>
+        <label class="incluir"><input type="checkbox" id="inc-2" data-l="II" checked> Incluir</label>
+      </div>
+      <p class="texto">El collado de hielo entre el Tíbet y el valle de Thame: la ruta de las caravanas de sal, lana y cebada, y la de los sherpas que llegaron del Tíbet hace siglos. Desde el punto más bajo del paso, el relieve dice que el hombro occidental del Cho Oyu tapa la cima, así que la cámara sube por la ladera oeste hasta verla.</p>
+    </div>
+  </article>
+
+  <article class="lamina" id="l3">
+    <figure><img src="co_03_campo_base.jpg" alt="Campo Base Avanzado en la morrena, con tiendas, el altar de la puja con humo de enebro y banderas en abanico, yaks con cargas y la cara noroeste del Cho Oyu al fondo" width="1600" height="900"></figure>
+    <div class="cab">
+      <div>
+        <h2><span class="rom">III</span>Campo Base Avanzado</h2>
+        <p class="sub">5 660 m · tarde · al sureste, la cara noroeste</p>
+        <p class="ficha">28.120° N 86.599° E · a 177 m de la lectura GPS publicada · la cima a 6,6 km y 2 530 m más alta</p>
+        <label class="incluir"><input type="checkbox" id="inc-3" data-l="III" checked> Incluir</label>
+      </div>
+      <p class="texto">La cara noroeste entera: la arista del Campo 1, la barrera de hielo, las palas del Campo 2 y del Campo 3, la banda amarilla y la meseta cimera. En el altar de la puja arde el enebro y las banderas bajan en abanico hasta las tiendas; los yaks acaban de subir las cargas.</p>
+    </div>
+  </article>
+
+  <article class="lamina" id="l4">
+    <div class="variantes" role="radiogroup" aria-label="Luz de la lámina IV">
+      <label class="var"><input type="radio" name="v4" id="v4-ocaso" value="ultima-luz" checked><img src="co_04_campo_1.jpg" alt="Campo 1 a la última luz, con la cara del Cho Oyu encendida en rosa y oro sobre tres tiendas" width="1600" height="900"><span><b>A · última luz</b> (propuesta). La arista encendida de rosa y oro.</span></label>
+      <label class="var"><input type="radio" name="v4" id="v4-tarde" value="tarde"><img src="co_var_campo_1_tarde.jpg" alt="Campo 1 por la tarde, con la cara dorada y el cielo azul" width="1600" height="900"><span><b>B · tarde.</b> Cielo azul de altura y la cara dorada.</span></label>
+    </div>
+    <div class="cab">
+      <div>
+        <h2><span class="rom">IV</span>Campo 1</h2>
+        <p class="sub">6 400 m · al este, la barrera de hielo y la cima</p>
+        <p class="ficha">28.107° N 86.626° E · hombro de la arista, 6° de pendiente · la cima a 3,5 km y 1 790 m más alta</p>
+        <label class="incluir"><input type="checkbox" id="inc-4" data-l="IV" checked> Incluir</label>
+      </div>
+      <p class="texto">El Campo 1, en el hombro de la arista noroeste, después de la pedrera. La arista sigue hacia la barrera de hielo (6 600-6 800 m) y, más arriba, las palas de los campos 2 y 3, la banda amarilla y la cima. Dos cordadas suben por la arista: a 0,7 y 1,4 km, son puntos.</p>
+    </div>
+  </article>
+
+  <article class="lamina" id="l5">
+    <figure><img src="co_05_campo_2.jpg" alt="Campo 2 al alba: cielo rosa, la sombra azul del Cho Oyu sobre el Tíbet y el Shishapangma encendido en el horizonte" width="1600" height="900"></figure>
+    <div class="cab">
+      <div>
+        <h2><span class="rom">V</span>Campo 2</h2>
+        <p class="sub">7 120 m · alba · al oeste, la sombra del Cho Oyu y el Shishapangma</p>
+        <p class="ficha">28.104° N 86.644° E · Shishapangma a 89 km · sol a 2,5° por el este</p>
+        <label class="incluir"><input type="checkbox" id="inc-5" data-l="V" checked> Incluir</label>
+      </div>
+      <p class="texto">Amanece. El sol, a la espalda, proyecta la sombra del Cho Oyu sobre el Tíbet: una cuña azul que se pierde hacia el oeste, calculada sobre el relieve hasta 130 km. Más allá, el alba enciende el Shishapangma, la novena montaña de la serie.</p>
+    </div>
+  </article>
+
+  <article class="lamina" id="l6">
+    <figure><img src="co_06_campo_3.jpg" alt="Campo 3 de noche: el Tíbet bajo la luna, estrellas, dos tiendas iluminadas y tres escaladores con frontales" width="1600" height="900"></figure>
+    <div class="cab">
+      <div>
+        <h2><span class="rom">VI</span>Campo 3</h2>
+        <p class="sub">7 450 m · medianoche · al oeste-noroeste, el Tíbet bajo la luna</p>
+        <p class="ficha">28.104° N 86.652° E · bajo la banda amarilla · Shishapangma a 90 km, Labuche Kang a 37 km</p>
+        <label class="incluir"><input type="checkbox" id="inc-6" data-l="VI" checked> Incluir</label>
+      </div>
+      <p class="texto">La cordada enciende los frontales para el ataque a la cima. La luna en cuarto creciente se pone sobre el Tíbet. El campo base queda 1 800 m más abajo, oculto tras el lomo convexo de la cara: el relieve no deja verlo, y la lámina no lo pinta.</p>
+    </div>
+  </article>
+
+  <article class="lamina" id="l7">
+    <figure><img src="co_07_cumbre.jpg" alt="Cumbre del Cho Oyu: dos escaladores y banderas en el borde de la meseta cimera; al fondo, el Everest y el Lhotse sobre el glaciar Ngozumpa" width="1600" height="900"></figure>
+    <div class="cab">
+      <div>
+        <h2><span class="rom">VII</span>Cumbre</h2>
+        <p class="sub">8 188 m · media mañana · al este-sureste, el Everest y el Lhotse</p>
+        <p class="ficha">28.098° N 86.661° E · Everest a 29 km, Lhotse a 31 km, Makalu a 48 km detrás</p>
+        <label class="incluir"><input type="checkbox" id="inc-7" data-l="VII" checked> Incluir</label>
+      </div>
+      <p class="texto">La meseta cimera es tan ancha que la cima se reconoce porque desde ella aparece el Everest. Abajo, el glaciar Ngozumpa baja hacia Gokyo. El 19 de octubre de 1954, a las tres de la tarde, Tichy, Jöchler y Pasang Dawa Lama llegaron aquí sin oxígeno.</p>
+    </div>
+  </article>
+
+  <article class="lamina web" id="l8">
+    <figure><img src="co_08_ruta.jpg" alt="La vertiente tibetana del Cho Oyu desde el aire, con la arista noroeste, la cara y la meseta cimera, y el Everest, el Lhotse y el Makalu detrás" width="1600" height="900"></figure>
+    <div class="cab">
+      <div>
+        <h2><span class="rom">VIII</span>La ruta normal, desde el aire</h2>
+        <p class="sub">solo para la web · 9 800 m al oeste-noroeste · tarde</p>
+        <p class="ficha">28.151° N 86.533° E · la cima a 14 km</p>
+      </div>
+      <p class="texto">La lámina sobre la que la web dibujará la ruta, del Campo 1 a la meseta cimera, con los campos proyectados con la cámara de la lámina. Detrás, en fila, el Everest, el Lhotse y el Makalu.</p>
+    </div>
+  </article>
+
+  <section class="notas" aria-labelledby="notas-t">
+    <h2 id="notas-t">Lo que dice el relieve</h2>
+    <ul>
+      <li>Campo Base Avanzado a <span class="n">5 657 m</span>, a 177 m de la única lectura GPS publicada; Nangpa La a <span class="n">5 707 m</span> en el modelo (oficial, 5 716 m).</li>
+      <li>La ruta de coste mínimo repite la de las crónicas: el glaciar llano, la pedrera de 19-27° hasta el hombro (C1, <span class="n">6 396 m</span>), la barrera de hielo, las palas (C2, <span class="n">7 120 m</span>; C3, <span class="n">7 445 m</span>), un resalte de 39° a ~7 800 m (la banda amarilla) y la meseta.</li>
+      <li>La banda amarilla, pintada como caliza ocre entre 7 600 y 7 850 m en el Cho Oyu y entre 8 150 y 8 550 m en el Everest, que se ve desde la cima.</li>
+      <li>Ocultaciones reales: desde el fondo del Nangpa La no se ve la cima, y desde el C3 no se ven ni el C2 ni el campo base.</li>
+      <li>Novedades del motor: sombra a 130 km y bruma en sombra (la cuña del alba), chorten, ruina del dzong, comerciantes con chuba, lhatse, altar de la puja con humo, carpas con sombra de contacto y una cornisa de nieve sin el borde de púas de las láminas anteriores.</li>
+    </ul>
+  </section>
+
+  <footer>Relieve: Copernicus DEM GLO-30 y GLO-90 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA. Láminas a 5120 × 2880 en el PDF de <span style="font-family: var(--f-dato)">cho-oyu/Cho_Oyu_laminas.zip</span>, con el código para rehacerlas en cualquier tamaño.</footer>
+</div>
+
+<div class="eleccion">
+  <div class="in">
+    <output id="resumen" aria-live="polite"></output>
+    <button type="button" id="copiar">Copiar mi elección</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const out = document.getElementById('resumen');
+  const btn = document.getElementById('copiar');
+  function texto() {
+    const inc = [...document.querySelectorAll('.incluir input')].filter(i => i.checked).map(i => {
+      const l = i.dataset.l;
+      if (l === 'II') return 'II (' + (document.getElementById('v2-alba').checked ? 'alba' : 'tarde') + ')';
+      if (l === 'IV') return 'IV (' + (document.getElementById('v4-ocaso').checked ? 'última luz' : 'tarde') + ')';
+      return l;
+    });
+    return 'Láminas: ' + (inc.length ? inc.join(', ') : 'ninguna') + ' · ' + inc.length + ' de 7 + la ruta aérea para la web';
+  }
+  function pinta() { out.textContent = texto(); }
+  document.addEventListener('change', pinta);
+  pinta();
+  btn.addEventListener('click', function () {
+    const t = texto();
+    const ok = () => { btn.textContent = 'Copiado'; setTimeout(() => btn.textContent = 'Copiar mi elección', 1600); };
+    try {
+      navigator.clipboard.writeText(t).then(ok, function () { seleccionar(); });
+    } catch (e) { seleccionar(); }
+  });
+  function seleccionar() {
+    const r = document.createRange(); r.selectNodeContents(out);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    btn.textContent = 'Seleccionado: cópialo';
+  }
+})();
+</script>
