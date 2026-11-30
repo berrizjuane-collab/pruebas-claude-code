@@ -1,0 +1,16 @@
+/* Cho Oyu · identidad «Meseta» (elegida en la etapa 2).  La montaña: la meseta cimera, el hielo y el horizonte
+   donde aparece el Everest.  Colores verificados contra la serie (codigo/distancias.py): acentos a ΔE ≥ 10,
+   neutros a ΔE ≥ 6; contrastes WCAG en codigo/paletas.json. */
+:root {
+  /* paleta */
+  --co-sombra-del-hielo: #0B2621;   /* fondo */
+  --co-grieta: #12382F;             /* bloques y superficies */
+  --co-nieve-de-la-meseta: #DCEFE5; /* texto */
+  --co-diosa-turquesa: #6FDCC6;     /* acento: la cota del momento, enlaces */
+  --co-caliza: #D7DEA6;             /* cotas, filetes: la banda amarilla */
+  --co-cobalto-de-altura: #0A4F6E;  /* el cielo de ocho mil: franjas y degradados */
+  /* tipografía */
+  --co-f-titulos: "Unbounded", "Arial Black", sans-serif;
+  --co-f-texto: "Literata", Georgia, serif;
+  --co-f-cotas: "Red Hat Mono", ui-monospace, monospace;
+}

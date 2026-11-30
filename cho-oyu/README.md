@@ -10,8 +10,8 @@ La web se hace por etapas, y en cada una se eligen opciones antes de seguir:
 | etapa | qué | estado |
 |---|---|---|
 | 1 | Láminas a pincel seco sobre el relieve real, con código de reconstrucción | hecha: I, II (tarde), III, IV (última luz), V, VI, VII + VIII web |
-| 2 | Tres identidades (la montaña, su gente, su historia): fuentes y paletas | **propuestas, a elegir** |
-| 3 | Familias de plantillas de la identidad elegida, con bocetos | pendiente |
+| 2 | Tres identidades (la montaña, su gente, su historia): fuentes y paletas | hecha: **Meseta** (Unbounded, Literata, Red Hat Mono) |
+| 3 | Familias de plantillas de la identidad elegida, con bocetos | **cinco familias propuestas, a elegir** |
 | 4 | Paquete de identidad: manual PDF, tokens, plantillas WebP, fuentes, zip | pendiente |
 | 5 | La web *scrollytelling*, copia en `ochomiles-web/cho-oyu/` | pendiente |
 
