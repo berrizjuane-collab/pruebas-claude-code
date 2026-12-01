@@ -66,8 +66,8 @@ p { margin: 0; text-wrap: pretty; }
 #fondo { z-index: 0; display: block; background: var(--carbon); }
 #respaldo { z-index: 0; overflow: hidden; background: var(--carbon); }
 #respaldo::after { content: ""; position: absolute; inset: 0; background: #000; opacity: var(--oscuro, .1); }
-#respaldo .rl { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0;
-  transition: opacity 1.1s ease, transform 1.6s ease; will-change: opacity, transform; }
+#respaldo .rl { position: absolute; left: 0; top: 0; width: 2560px; height: 1440px; transform-origin: 0 0; background: 0 0 / 100% 100% no-repeat; opacity: 0;
+  transition: opacity 1.1s ease; will-change: opacity, transform; }
 #nieve { z-index: 1; pointer-events: none; }
 #marcas { z-index: 2; pointer-events: none; overflow: hidden; }
 #trazo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -96,6 +96,11 @@ p { margin: 0; text-wrap: pretty; }
   transform: translateY(0); transition: transform .5s cubic-bezier(.2,.7,.2,1);
 }
 .friso-nav.escondido { transform: translateY(-110%); }
+.friso-nav .volver-serie { display: inline-flex; align-items: center; gap: .35rem; flex: none; font: 600 .74rem/1 var(--f-texto); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--lana); text-decoration: none; padding: .45rem .7rem .45rem .5rem; border-radius: 999px; background: rgba(36,23,15,.62); border: 1px solid rgba(201,119,46,.55); white-space: nowrap; }
+.friso-nav .volver-serie svg { width: 14px; height: 14px; color: var(--orejon-200); }
+.friso-nav .volver-serie:hover, .friso-nav .volver-serie:focus-visible { background: var(--orejon); color: var(--carbon); }
+.friso-nav .volver-serie:hover svg { color: var(--carbon); }
 .friso-nav .marca { font: 400 1.12rem/1 var(--f-titulo); color: var(--lana); text-decoration: none; white-space: nowrap;
   text-shadow: 0 1px 0 #000, 0 0 12px rgba(0,0,0,.8); padding: .45rem .7rem; background: rgba(36,23,15,.62); border-radius: 6px; }
 .friso-nav nav { display: flex; gap: .2rem; margin-inline: auto; padding: .25rem; background: rgba(36,23,15,.62); border-radius: 8px; }
@@ -501,6 +506,10 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 .pin { position: absolute; left: 0; top: 0; transform: translate3d(-999px, -999px, 0); opacity: 0;
   transition: opacity .55s ease; will-change: transform; }
 .pin.on { opacity: 1; }
+.pin.on.tapado { opacity: 0; }
+.pin.abajo .tallo { bottom: auto; top: 0; transform-origin: top; }
+.pin.abajo .rotulo { bottom: auto; top: var(--h, 38px); }
+.pin.abajo.on .rotulo { transform: translate(calc(-50% + var(--dx, 0px)), 3px); }
 .pin .tallo { position: absolute; left: -.5px; bottom: 0; width: 1px; height: var(--h, 38px);
   background: linear-gradient(to top, rgba(245,240,230,.95), rgba(245,240,230,.15)); transform-origin: bottom;
   transform: scaleY(0); transition: transform .7s cubic-bezier(.2,.8,.2,1); }
@@ -511,7 +520,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
   white-space: nowrap; font: 600 .76rem/1 var(--f-texto); letter-spacing: .03em; color: var(--lana);
   padding: .48em .7em; background: rgba(36,23,15,.86); border: 1px solid rgba(201,178,122,.55); border-radius: 6px;
   transition: opacity .5s ease .25s, transform .6s cubic-bezier(.2,.8,.2,1) .25s; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
-.pin.on .rotulo { opacity: 1; transform: translate(-50%, -3px); }
+.pin.on .rotulo { opacity: 1; transform: translate(calc(-50% + var(--dx, 0px)), -3px); }
 .pin .rotulo b { font: 400 1.04em/1 var(--f-titulo); letter-spacing: 0; margin-right: .4em; }
 .pin .rotulo i { font-style: normal; color: var(--cebada-200); font-variant-numeric: tabular-nums; }
 .pin.destacado .rotulo { background: var(--orejon); color: var(--carbon); border-color: var(--orejon-200); }
@@ -557,6 +566,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 <div id="celosia-marco" aria-hidden="true"><div class="hoja izq"></div><div class="hoja der"></div></div>
 
 <header class="friso-nav" id="friso">
+  <a class="volver-serie" href="../" aria-label="Volver a la antesala de los 14 ochomiles"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>14 ochomiles</span></a>
   <a class="marca" href="#inicio">Gasherbrum I</a>
   <nav aria-label="Capítulos">
     <a href="#macizo">El macizo</a>
@@ -581,7 +591,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 <main id="contenido">
 
 <!-- ================================================================ PORTADA -->
-<section class="escena portada" id="inicio" data-lamina="aerea" data-kb="1.06 .6 .44 1.16 .7 .4" data-kb-v="1.04 .55 .42 1.12 .62 .38"
+<section class="escena portada" id="inicio" data-lamina="aerea" data-kb="1.06 .6 .44 1.16 .7 .4" data-kb-v="1 .45 .5 1 .7 .5" data-foco=".1 .3 .85 .8"
   data-dim=".04" data-nieve=".12" data-alt="7650" data-num="I" data-capitulo="Gasherbrum I">
   <div class="capa">
     <p class="ojo sombra-texto">Hidden Peak · 8 080 m · Karakórum</p>
@@ -597,7 +607,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ CIFRAS -->
-<section class="escena" id="cifras" data-lamina="aerea" data-kb="1.16 .7 .4 1.2 .6 .46" data-kb-v="1.12 .62 .38 1.16 .55 .45"
+<section class="escena" id="cifras" data-lamina="aerea" data-kb="1.16 .7 .4 1.2 .6 .46" data-kb-v="1 .7 .5 1 .55 .5" data-foco=".1 .3 .85 .8"
   data-dim=".42" data-nieve=".08" data-alt="7650" data-num="I" data-capitulo="En cifras">
   <div class="capa" style="padding-block: 22lvh 24lvh">
     <p class="ojo" style="text-align:center;margin-bottom:2.6rem">En cifras</p>
@@ -616,7 +626,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ EL MACIZO -->
-<section class="escena" id="macizo" data-lamina="aerea" data-kb="1.05 .47 .44 1.09 .5 .42" data-kb-v="1.02 .45 .42 1.06 .45 .4"
+<section class="escena" id="macizo" data-lamina="aerea" data-kb="1.05 .47 .44 1.09 .5 .42" data-kb-v="1 .2 .5 1 .75 .5" data-foco=".1 .3 .85 .8"
   data-dim=".05" data-nieve=".08" data-alt="7650" data-num="I" data-capitulo="El macizo" data-pines="macizo">
   <div class="capa">
     <header class="cabecera">
@@ -670,7 +680,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ ESCONDIDA -->
-<section class="escena" id="escondida" data-lamina="concordia" data-kb="1.04 .52 .5 1.1 .6 .44" data-kb-v="1.02 .6 .5 1.08 .66 .48"
+<section class="escena" id="escondida" data-lamina="concordia" data-kb="1.04 .52 .5 1.1 .6 .44" data-kb-v="1 .45 .5 1 .7 .5" data-foco="0 .08 1 .82"
   data-dim=".06" data-ang="172" data-alt="4580" data-num="VIII" data-capitulo="La montaña escondida" data-pines="escondida">
   <div class="capa">
     <header class="cabecera">
@@ -702,7 +712,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ BALTISTÁN -->
-<section class="escena" id="baltistan" data-lamina="concordia" data-kb="1.1 .6 .44 1.18 .42 .5" data-kb-v="1.08 .66 .48 1.14 .4 .5"
+<section class="escena" id="baltistan" data-lamina="concordia" data-kb="1.1 .6 .44 1.18 .42 .5" data-kb-v="1 .7 .5 1 .3 .5" data-foco="0 .08 1 .82"
   data-dim=".22" data-alt="4580" data-num="VIII" data-capitulo="Baltistán" data-celosia="1">
   <div class="capa">
     <header class="cabecera">
@@ -754,7 +764,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ LA RUTA -->
-<section class="escena" id="ruta" data-lamina="ruta" data-kb="1.03 .44 .62 1.07 .4 .6" data-kb-v="1.02 .48 .36 1.05 .44 .34"
+<section class="escena" id="ruta" data-lamina="ruta" data-kb="1.03 .44 .62 1.07 .4 .6" data-kb-v="1 .62 .6 1 .4 .5" data-foco=".06 .32 .75 .96"
   data-dim=".02" data-ang="-78" data-alt="11500" data-num="VII" data-capitulo="La ruta" data-pines="ruta">
   <div class="capa">
     <header class="cabecera">
@@ -811,7 +821,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ CAMPO BASE -->
-<section class="escena" id="campo-base" data-lamina="campo_base" data-kb="1.04 .56 .42 1.12 .6 .36" data-kb-v="1.02 .5 .5 1.08 .5 .46"
+<section class="escena" id="campo-base" data-lamina="campo_base" data-kb="1.04 .56 .42 1.12 .6 .36" data-kb-v="1 .3 .5 1 .7 .5" data-foco=".05 .07 .95 .95"
   data-dim=".04" data-ang="8" data-alt="5030" data-num="II" data-capitulo="Campo Base">
   <div class="capa campo">
     <div class="par">
@@ -832,7 +842,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ CAMPO 1 -->
-<section class="escena" id="campo-1" data-lamina="campo_1" data-kb="1.04 .5 .46 1.12 .56 .4" data-kb-v="1.02 .5 .5 1.08 .55 .46"
+<section class="escena" id="campo-1" data-lamina="campo_1" data-kb="1.04 .5 .46 1.12 .56 .4" data-kb-v="1 .15 .5 1 .85 .5" data-foco="0 .06 1 .85"
   data-dim=".04" data-ang="-14" data-alt="5910" data-num="III" data-capitulo="Campo 1">
   <div class="capa campo">
     <div class="par dcha">
@@ -852,7 +862,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ CAMPO 2 -->
-<section class="escena" id="campo-2" data-lamina="campo_2" data-kb="1.06 .5 .5 1.15 .46 .44" data-kb-v="1.02 .5 .5 1.08 .5 .46"
+<section class="escena" id="campo-2" data-lamina="campo_2" data-kb="1.06 .5 .5 1.15 .46 .44" data-kb-v="1 .35 .5 1 .5 .5" data-foco=".2 .2 .85 .75"
   data-dim=".02" data-ang="190" data-nieve=".3" data-alt="6400" data-num="IV" data-capitulo="Campo 2">
   <div class="capa campo">
     <div class="par">
@@ -873,7 +883,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ CAMPO 3 -->
-<section class="escena" id="campo-3" data-lamina="campo_3" data-kb="1.04 .5 .5 1.1 .55 .44" data-kb-v="1.02 .5 .5 1.06 .5 .46"
+<section class="escena" id="campo-3" data-lamina="campo_3" data-kb="1.04 .5 .5 1.1 .55 .44" data-kb-v="1 .1 .5 1 .85 .5" data-foco="0 .22 .95 .99"
   data-dim=".03" data-ang="-70" data-nieve=".55" data-alt="7100" data-num="V" data-capitulo="Campo 3" data-pines="campo3">
   <div class="capa campo">
     <div class="par dcha">
@@ -893,7 +903,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ CUMBRE -->
-<section class="escena" id="cumbre" style="padding-bottom:45lvh" data-lamina="cumbre" data-kb="1.04 .5 .44 1.1 .55 .38" data-kb-v="1.02 .5 .44 1.06 .52 .4"
+<section class="escena" id="cumbre" style="padding-bottom:45lvh" data-lamina="cumbre" data-kb="1.04 .5 .44 1.1 .55 .38" data-kb-v="1 .3 .5 1 .8 .5" data-foco=".1 .28 .9 .99"
   data-dim=".03" data-ang="-90" data-nieve=".9" data-alt="8080" data-num="VI" data-capitulo="Cumbre" data-pines="cumbre">
   <div class="capa campo">
     <div class="par">
@@ -909,7 +919,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ HISTORIA -->
-<section class="escena" id="historia" data-lamina="cumbre" data-kb="1.1 .55 .38 1.22 .5 .32" data-kb-v="1.06 .52 .4 1.14 .5 .36"
+<section class="escena" id="historia" data-lamina="cumbre" data-kb="1.1 .55 .38 1.22 .5 .32" data-kb-v="1 .5 .5 1 .5 .5" data-foco=".1 .28 .9 .99"
   data-dim=".3" data-noche=".88" data-nieve=".2" data-alt="8080" data-num="VI" data-capitulo="Ascensiones">
   <div class="capa">
     <header class="cabecera" style="padding-bottom:12lvh">
@@ -937,7 +947,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ HAZAÑAS -->
-<section class="escena" id="hazanas" data-lamina="aerea" data-kb="1.2 .5 .5 1.06 .5 .45" data-kb-v="1.14 .5 .5 1.04 .5 .45"
+<section class="escena" id="hazanas" data-lamina="aerea" data-kb="1.2 .5 .5 1.06 .5 .45" data-kb-v="1 .5 .5 1 .5 .5" data-foco=".1 .3 .85 .8"
   data-dim=".34" data-noche=".55" data-ang="160" data-nieve=".1" data-alt="7650" data-num="I" data-capitulo="Hazañas y anécdotas">
   <div class="capa">
     <header class="cabecera" style="padding-bottom:14lvh">
@@ -980,7 +990,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ LÁMINAS -->
-<section class="escena laminas" id="laminas" data-lamina="aerea" data-kb="1.06 .5 .45 1.1 .5 .45"
+<section class="escena laminas" id="laminas" data-lamina="aerea" data-kb="1.06 .5 .45 1.1 .5 .45" data-kb-v="1 .5 .5 1 .5 .5" data-foco=".1 .3 .85 .8"
   data-dim=".76" data-noche=".9" data-alt="7650" data-num="I" data-capitulo="Cuaderno de láminas">
   <div class="fijo">
     <div class="cab-lam">
@@ -1012,7 +1022,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
 </section>
 
 <!-- ================================================================ COLOFÓN -->
-<section class="escena colofon" id="colofon" data-lamina="aerea" data-kb="1.1 .5 .45 1.1 .5 .45" data-dim=".84" data-noche="1" data-alt="7650" data-num="I" data-capitulo="Colofón">
+<section class="escena colofon" id="colofon" data-lamina="aerea" data-kb="1.1 .5 .45 1.1 .5 .45" data-kb-v="1 .5 .5 1 .5 .5" data-foco=".1 .3 .85 .8" data-dim=".84" data-noche="1" data-alt="7650" data-num="I" data-capitulo="Colofón">
   <div class="capa">
     <div class="friso ancho" aria-hidden="true"></div>
     <article class="tablero ancho">
@@ -1044,7 +1054,7 @@ main { position: relative; z-index: 4; overflow-x: clip; }
         </div>
       </div>
     </article>
-    <div class="final"><a class="boton" href="#inicio" id="volver">Volver a la portada</a></div>
+    <div class="final"><a class="boton" href="#inicio" id="volver">Volver a la portada</a> <a class="boton" href="../">Los 14 ochomiles</a></div>
   </div>
 </section>
 
@@ -1066,8 +1076,11 @@ const miles = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ------------------------------------------------------------------ orientación y tamaños
-const TAM = { h: [2560, 1440], v: [1080, 2160] };
-const orientar = () => (innerWidth / innerHeight < 0.8 ? 'v' : 'h');
+// Una sola lámina apaisada para todo; 'v' (pantallas estrechas o verticales) solo cambia el encuadre: la lámina se
+// recorre con paneos (data-kb-v, en fracciones de la lámina apaisada).
+const IW = 2560, IH = 1440, TODA = [0, 0, 1, 1];
+const mqMovil = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)');
+const orientar = () => (mqMovil.matches ? 'v' : 'h');
 let ORI = orientar();
 let VW = innerWidth, VH = innerHeight;
 
@@ -1077,7 +1090,8 @@ const escenas = $$('section.escena').map((el, i) => {
   const d = el.dataset;
   return {
     el, i, id: el.id, lamina: d.lamina,
-    kbh: nums(d.kb) || [1.04, .5, .5, 1.1, .5, .5], kbv: nums(d.kbV) || nums(d.kb) || [1.04, .5, .5, 1.1, .5, .5],
+    kbh: nums(d.kb) || [1.02, .5, .5, 1.04, .5, .5], kbv: nums(d.kbV) || [1, .5, .5, 1, .5, .5],
+    foco: { h: nums(d.foco) || TODA, v: nums(d.focoV) || nums(d.foco) || TODA },
     dim: +(d.dim || .1), noche: +(d.noche || 0), nieve: +(d.nieve || 0), ang: +(d.ang || -8) * Math.PI / 180,
     celosia: +(d.celosia || 0), alt: d.alt ? +d.alt : null, num: d.num || '', cap: d.capitulo || '',
     pines: d.pines || null, top: 0, h: 1,
@@ -1092,6 +1106,16 @@ function medir() {
   for (const e of escenas) { const r = e.el.getBoundingClientRect(); e.top = r.top + y; e.h = r.height; }
   for (const p of [...pasosMacizo, ...pasosRuta]) pasosTop.set(p, p.getBoundingClientRect().top + y);
   medirGaleria();
+  const f = $('#friso');
+  barraH = f.offsetTop + f.offsetHeight;
+  const a = $('#altimetro').getBoundingClientRect();
+  altCaja = a.width ? [a.left - 8, a.top - 8, VW, VH] : [VW, VH, VW, VH];
+}
+let barraH = 56, altCaja = [0, 0, 0, 0];
+// márgenes (px) que la caja de foco respeta: el friso de arriba y el aire que piden los rótulos encima
+function margenes(e) {
+  const pins = e && e.pines ? 1 : 0;
+  return ORI === 'v' ? [barraH + 4 + pins * 56, 6, 8, 6] : [barraH + 4 + pins * 70, 8, 8, 8];
 }
 
 // ------------------------------------------------------------------ texturas y WebGL
@@ -1196,8 +1220,8 @@ if (gl) {
 if (!gl) { lienzo.hidden = true; $('#respaldo').hidden = false; }
 
 const texturas = new Map();
-function pedir(clave, ori = ORI, subirYa = true) {
-  const key = clave + '-' + ori;
+function pedir(clave, subirYa = true) {
+  const key = clave + '-h';
   let T = texturas.get(key);
   if (!T) {
     T = { key, img: new Image(), tex: null, cargada: false, lista: false, t0: 0, uso: 0 };
@@ -1225,15 +1249,43 @@ function subir(T) {
 }
 const aparicion = T => (T && (gl ? T.lista : T.cargada) ? clamp((performance.now() - T.t0) / 700) : 0);
 
-// encuadre: cover + zoom + punto focal (en fracciones de la imagen)
-function encuadre(z, fx, fy) {
-  const [iw, ih] = TAM[ORI];
-  const rs = VW / VH, ri = iw / ih;
-  let sx = 1, sy = 1;
-  if (rs > ri) sy = ri / rs; else sx = rs / ri;
-  sx /= z; sy /= z;
-  const cx = clamp(fx, sx / 2, 1 - sx / 2), cy = clamp(fy, sy / 2, 1 - sy / 2);
-  return [cx - sx / 2, cy - sy / 2, sx, sy];
+// encuadre dirigido: cover + zoom + punto focal, sin que la caja de foco [u0 v0 u1 v1] de la escena (campos,
+// tiendas, figuras, cimas y ruta) salga de la pantalla menos sus márgenes mg [arriba, derecha, abajo, izquierda] en
+// px. Si la caja no cabe (pantallas muy estrechas o muy anchas), la vista se queda dentro de ella.
+function encuadre(z, fx, fy, caja = TODA, mg = [0, 0, 0, 0]) {
+  const rs = VW / VH, ri = IW / IH;
+  let sx0 = 1, sy0 = 1;
+  if (rs > ri) sy0 = ri / rs; else sx0 = rs / ri;
+  const [u0, v0, u1, v1] = caja;
+  const fu = Math.max(.35, 1 - (mg[1] + mg[3]) / VW), fv = Math.max(.35, 1 - (mg[0] + mg[2]) / VH);
+  const zmax = Math.min(sx0 * fu / Math.max(u1 - u0, 1e-3), sy0 * fv / Math.max(v1 - v0, 1e-3));
+  z = clamp(z, 1, Math.max(1, zmax));
+  const sx = sx0 / z, sy = sy0 / z, px = sx / VW, py = sy / VH;
+  const eje = (f, s, a, b, mA, mB) => {
+    const lo = b + mB - s, hi = a - mA;
+    const x = f - s / 2;
+    return clamp(lo <= hi ? clamp(x, lo, hi) : clamp(x, hi, lo), 0, 1 - s);
+  };
+  return [eje(fx, sx, u0, u1, mg[3] * px, mg[1] * px), eje(fy, sy, v0, v1, mg[0] * py, mg[2] * py), sx, sy];
+}
+// la ruta, campo a campo: la cámara se acerca a cada campo mientras se lee su tablero y viaja al siguiente con el
+// trazo; con el último paso se abre a la ruta entera
+function camaraRuta(e, T) {
+  const cfg = GRUPOS.ruta;
+  if (!cfg.L || !cfg.idxCampos || e.pines !== 'ruta') return T;
+  const R = progresoRuta(scrollY), pts = cfg.L.ruta;
+  const hasta = rutaHasta(cfg, R), k = Math.min(pts.length - 2, Math.floor(hasta)), f = hasta - k;
+  const u = lerp(pts[k][0], pts[k + 1][0], f), v = lerp(pts[k][1], pts[k + 1][1], f);
+  if (!cfg.caja) {
+    const dentro = pts.filter(q => q[0] >= 0 && q[0] <= 1 && q[1] >= 0 && q[1] <= 1);
+    const us = dentro.map(q => q[0]), vs = dentro.map(q => q[1]);
+    cfg.caja = [Math.min(...us) - .05, Math.min(...vs) - .06, Math.max(...us) + .05, Math.max(...vs) + .03].map(x => clamp(x));
+  }
+  const mg = margenes(e), zf = ORI === 'v' ? 1.25 : 1.6;
+  const F = encuadre(zf, u, v, [u - .02, v - .03, u + .02, v + .02], mg);
+  const A = encuadre(1, (cfg.caja[0] + cfg.caja[2]) / 2, (cfg.caja[1] + cfg.caja[3]) / 2, cfg.caja, mg);
+  const ent = reducido ? 1 : suave(clamp((scrollY - (e.top - VH * .2)) / (VH * .5))), sal = suave(clamp((R - 3.4) / .6));
+  return T.map((x, i) => lerp(lerp(x, F[i], ent), A[i], sal));
 }
 const aPantalla = (T, u, v) => [(u - T[0]) / T[2] * VW, (v - T[1]) / T[3] * VH];
 
@@ -1263,8 +1315,10 @@ function calcular(t) {
   ratonS[0] += (raton[0] - ratonS[0]) * .05; ratonS[1] += (raton[1] - ratonS[1]) * .05;
   const vida = reducido ? 0 : 1;
   const resp = 1 + .006 * Math.sin(t * .00021) * vida;
-  const par = (k) => [k[0] * resp * (1 + .012 * vida), k[1] + ratonS[0] * .008 * vida / k[0], k[2] + ratonS[1] * .006 * vida / k[0]];
-  EST = { cur, E, P, ent, A, B, p, TA: encuadre(...par(kA)), TB: encuadre(...par(kB)),
+  const par = (k, e) => encuadre(k[0] * resp * (1 + .012 * vida), k[1] + ratonS[0] * .008 * vida / k[0], k[2] + ratonS[1] * .006 * vida / k[0],
+    e.foco[ORI], margenes(e));
+  const eA = P && P.lamina !== E.lamina ? P : E;
+  EST = { cur, E, P, ent, A, B, p, TA: camaraRuta(eA, par(kA, eA)), TB: camaraRuta(E, par(kB, E)),
     dim: v('dim'), noche: v('noche'), nieve: v('nieve'), celosia: (P ? lerp(P.celosia, E.celosia, ent) : E.celosia), ang: E.ang, y };
   return EST;
 }
@@ -1279,12 +1333,12 @@ function dibujarFondo(t) {
   if (clave !== ultimaTransicion) { ultimaTransicion = clave; semilla = (semilla * 7.31 + 3.17) % 97; }
   if (!gl) {
     const [ra, rb] = respaldo;
-    const ponerFondo = (el, T, z) => {
+    const ponerFondo = (el, T, R) => {      // el mismo encuadre que el WebGL, para que los rótulos caigan en su sitio
       if (el.dataset.k !== T.key) { el.style.backgroundImage = `url(laminas/${T.key}.webp)`; el.dataset.k = T.key; }
-      el.style.transform = `scale(${z.toFixed(3)})`;
+      const e = VW / R[2] / IW;
+      el.style.transform = `translate3d(${(-R[0] * IW * e).toFixed(1)}px, ${(-R[1] * IH * e).toFixed(1)}px, 0) scale(${e.toFixed(4)})`;
     };
-    const k = kbDe(S.E, progEscena(S.E, S.y));
-    ponerFondo(ra, TA, k[0]); ponerFondo(rb, TB, k[0]);
+    ponerFondo(ra, TA, S.TA); ponerFondo(rb, TB, S.TB);
     ra.style.opacity = TA.cargada ? 1 - S.p : 0; rb.style.opacity = TB.cargada ? S.p : 0;
     $('#respaldo').style.setProperty('--oscuro', S.dim + S.noche * .35);
     return;
@@ -1304,7 +1358,7 @@ function dibujarFondo(t) {
   // sube como mucho una lámina vecina por fotograma, antes de que haga falta
   for (const j of [S.cur + 1, S.cur - 1, S.cur + 2]) {
     const e = escenas[j]; if (!e) continue;
-    const T = texturas.get(e.lamina + '-' + ORI);
+    const T = texturas.get(e.lamina + '-h');
     if (T && T.cargada && !T.tex) { T.uso = performance.now() - 1; subir(T); break; }
   }
 }
@@ -1315,7 +1369,7 @@ function precargar() {
   const orden = [];
   for (let d = 0; d < escenas.length; d++) for (const j of [i + d, i - d]) if (escenas[j] && !orden.includes(escenas[j].lamina)) orden.push(escenas[j].lamina);
   let k = 0;
-  const siguiente = () => { if (k >= orden.length) return; const T = pedir(orden[k++], ORI, false); if (T.cargada) siguiente(); else T.img.addEventListener('load', siguiente, { once: true }); };
+  const siguiente = () => { if (k >= orden.length) return; const T = pedir(orden[k++], false); if (T.cargada) siguiente(); else T.img.addEventListener('load', siguiente, { once: true }); };
   siguiente();
 }
 
@@ -1344,7 +1398,7 @@ function montarMarcas() {
   marcas = [];
   if (!PROY) return;
   for (const [g, cfg] of Object.entries(GRUPOS)) {
-    const L = PROY.laminas[cfg.lamina][ORI];
+    const L = PROY.laminas[cfg.lamina].h;
     cfg.L = L;
     cfg.cimas.forEach((id, k) => {
       const c = L.cimas.find(x => x.id === id); if (!c) return;
@@ -1376,21 +1430,39 @@ function montarMarcas() {
 }
 // alturas de tallo escalonadas para que los rótulos no se pisen
 function repartirAlturas() { for (const m of marcas) m.ancho = 0; }
+// Los rótulos buscan hueco: se meten en la pantalla, cuelgan hacia abajo si arriba no caben y, si aun así chocan con
+// un tablero, una ventana, el friso o el altímetro, se apartan (se funden) mientras pasa.
+const TALLAS = '.escena .tablero, .escena .ficha, .escena .ventana, .escena .medallon, .escena .dintel, .escena .celosia, .escena .boton';
 function escalonar(lista) {
   lista.sort((a, b) => a.y - b.y);
+  const obst = [[-1e4, -1e4, 1e4, barraH + 2], altCaja];
+  for (const el of $$(TALLAS)) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < VH && r.width > 2 && getComputedStyle(el).opacity > .05) obst.push([r.left - 8, r.top - 8, r.right + 8, r.bottom + 8]);
+  }
   const cajas = [];
+  const choca = (x0, y0, x1, y1) => obst.some(c => x0 < c[2] && x1 > c[0] && y0 < c[3] && y1 > c[1]) || cajas.some(c => x0 < c[2] && x1 > c[0] && y0 < c[3] && y1 > c[1]);
   for (const m of lista) {
     const ro = m.el.querySelector('.rotulo');
     if (!m.ancho) { m.ancho = ro.offsetWidth || 110; m.alto = ro.offsetHeight || 26; }
-    let h = 30;
-    const choca = (hh) => {
-      const x0 = m.x - m.ancho / 2 - 5, x1 = m.x + m.ancho / 2 + 5, y1 = m.y - hh - 3, y0 = y1 - m.alto - 4;
-      return cajas.some(c => x0 < c[2] && x1 > c[0] && y0 < c[3] && y1 > c[1]);
-    };
-    while (h < 190 && choca(h)) h += 8;
-    const y1 = m.y - h - 3;
-    cajas.push([m.x - m.ancho / 2 - 5, y1 - m.alto - 4, m.x + m.ancho / 2 + 5, y1]);
-    if (Math.abs(h - m.h) > 1) { m.h = h; m.el.style.setProperty('--h', h + 'px'); }
+    const xc = clamp(m.x, 10 + m.ancho / 2, VW - 10 - m.ancho / 2), dx = Math.round(xc - m.x);
+    if (dx !== m.dx) { m.dx = dx; m.el.style.setProperty('--dx', dx + 'px'); }
+    const x0 = xc - m.ancho / 2 - 5, x1 = xc + m.ancho / 2 + 5;
+    const puntoLibre = !obst.slice(2).some(c => m.x > c[0] && m.x < c[2] && m.y > c[1] && m.y < c[3]);
+    let sitio = null;
+    if (puntoLibre) for (const abajo of [false, true]) {
+      for (let h = m.tipo === 'campo' ? 22 : 30; h < 200 && !sitio; h += 8) {
+        const ya = abajo ? m.y + h + 3 : m.y - h - 7 - m.alto, yb = ya + m.alto + 4;
+        if (ya > barraH && yb < VH - 4 && !choca(x0, ya, x1, yb)) sitio = { abajo, h, caja: [x0, ya, x1, yb] };
+      }
+      if (sitio) break;
+    }
+    const tapado = !sitio;
+    if (tapado !== !!m.tapado) { m.tapado = tapado; m.el.classList.toggle('tapado', tapado); }
+    if (!sitio) continue;
+    cajas.push(sitio.caja);
+    if (sitio.abajo !== !!m.abajo) { m.abajo = sitio.abajo; m.el.classList.toggle('abajo', sitio.abajo); }
+    if (Math.abs(sitio.h - m.h) > 1) { m.h = sitio.h; m.el.style.setProperty('--h', sitio.h + 'px'); }
   }
 }
 
@@ -1461,10 +1533,10 @@ function actualizarMarcas() {
     if (activo) {
       const [x, yy] = aPantalla(S.TB, m.u, m.v);
       m.el.style.transform = `translate3d(${x.toFixed(1)}px, ${yy.toFixed(1)}px, 0)`;
-      if (m.tipo === 'cima' && on) { m.x = x; m.y = yy; cimasActivas.push(m); }
+      if (m.tipo !== 'rasgo' && on) { m.x = x; m.y = yy; cimasActivas.push(m); }
     }
   }
-  if (cimasActivas.length > 1) escalonar(cimasActivas);
+  escalonar(cimasActivas);
   capaMarcas.style.opacity = pleno;
   if (cfg && cfg.L && cfg.L.ruta && pleno > 0) dibujarTrazo(cfg, S.TB, hasta, cfg.ruta, cfg.ruta === 'oculta' ? .7 : 1);
   else trazo.svg.style.opacity = 0;
@@ -1632,7 +1704,7 @@ function interfaz(dt) {
   friso.style.setProperty('--avance', clamp(S.y / Math.max(1, total)).toFixed(4));
   // el friso se recoge al bajar y vuelve al subir
   const dy = S.y - ultimoY;
-  if (Math.abs(dy) > 6) { friso.classList.toggle('escondido', dy > 0 && S.y > VH * .8); ultimoY = S.y; }
+  if (Math.abs(dy) > 6) { friso.classList.remove('escondido'); ultimoY = S.y; }   // el friso (y la vuelta a la antesala) siempre a mano
   R.style.setProperty('--celosia', S.celosia.toFixed(3));
   // hilo de la línea de tiempo
   if (lineaT && E.id === 'historia') {

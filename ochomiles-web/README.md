@@ -101,7 +101,7 @@ El círculo punteado pasa a ser un vértice, el contador sube y el índice lo en
 | `cho-oyu/` | `web/cho-oyu` (`cho-oyu/`) | sin `codigo/`, `identidad/`, `vista_previa/` ni los zips; de `datos/` solo los JSON; relieve Copernicus DEM GLO-30/GLO-90; se regenera con `bash codigo/herramientas/copiar_ochomiles.sh` |
 | `broad-peak/` | `claude/awesome-cori-0zu6a9` (`broad-peak/`) | `index.html`, `img/` y `plantillas/`; sin `src/` ni `herramientas/` |
 | `gasherbrum-ii/` | `claude/wizardly-mayer-ug3sbg` (`gasherbrum-ii/`) | `index.html`, `laminas/`, `plantillas/` y `datos/`; sin `src/`, `herramientas/` ni `artifact.html` |
-| `gasherbrum-i/` | `claude/nifty-hypatia-qdhuow` (`gasherbrum-i/`) | `index.html`, `laminas/`, `plantillas/` y `datos/`; sin `herramientas/` ni `artifact.html`; en el colofón se añade el enlace a la antesala |
+| `gasherbrum-i/` | `claude/nifty-hypatia-qdhuow` (`gasherbrum-i/`) | `index.html`, `laminas/`, `plantillas/` y `datos/`; sin `herramientas/` ni `artifact.html` |
 | `everest/` | `claude/dreamy-archimedes-nvmtb7` (`everest/`) | `index.html` e `img/`; sin `src/`, `tools/` ni `analisis/`; se le añade la cabecera `<!doctype>` que ponía la plataforma de artifacts y, en el pie, el enlace a la antesala; Lenis 1.1.20 (MIT) va en `js/` en vez de por CDN |
 
 Solo se copian los archivos que la web necesita en el navegador; el código que genera
