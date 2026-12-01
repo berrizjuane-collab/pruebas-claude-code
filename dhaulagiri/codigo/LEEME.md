@@ -36,7 +36,7 @@ bash herramientas/renderizar.sh salida               # las seis a 5120 x 2880 (l
 bash herramientas/renderizar.sh salida 7680 4320     # 8K: el mismo cuadro con más definición
 python3 generar.py cumbre 3840 2160                  # una sola, a 4K
 python3 pdf_laminas.py salida Dhaulagiri_laminas.pdf # rehace el PDF
-python3 herramientas/exportar.py salida laminas      # WebP para la web: -h 2560, -v 1440x2880, -g 1280
+python3 herramientas/exportar.py salida laminas      # WebP para la web: -h 2560 y -g 1280 (o solo unas: … laminas ruta,cumbre)
 ```
 
 Todo se mide en unidades U = √(ancho·alto)/1946, así que cualquier tamaño da la misma pintura. Un
@@ -56,8 +56,9 @@ conviene tener 16 GB o más.
 horizonte) para el encuadre, `sol` (acimut, elevación) para la luz, la paleta, las nubes y la
 utilería. `herramientas/explorar.py <escena> 960 540 prueba.png` da en segundos la imagen objetivo sin
 pintar, con las cimas rotuladas (blanco = se ve; rojo = queda oculta tras el relieve) y la ruta encima.
-`herramientas/horizonte.py x y` da el perfil del horizonte desde cualquier punto. Para el móvil,
-`exportar.py` recorta 1:2 de la apaisada, centrado donde dice `RECORTE_V`.
+`herramientas/horizonte.py x y` da el perfil del horizonte desde cualquier punto. El móvil usa la misma
+lámina apaisada: la web la recorre con paneos (ver `data-mira-v` en el README de la web), así que no hay
+recortes verticales que mantener.
 
 ## 3. Fidelidad topográfica
 

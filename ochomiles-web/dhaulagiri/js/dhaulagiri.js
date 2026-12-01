@@ -1,6 +1,15 @@
 /* Dhaulagiri I · la montaña blanca — motor de la web (sin dependencias).
    Escenario WebGL con pasada de brocha entre láminas, letreros colgados con física de péndulo, altímetro de
-   campanillas, rótulos de cimas y campos proyectados con la cámara de cada lámina, ruta y perfil ligados al scroll. */
+   campanillas, rótulos de cimas y campos proyectados con la cámara de cada lámina, ruta y perfil ligados al scroll.
+
+   Encuadre dirigido: cada capítulo dice qué parte de su lámina debe verse entera (data-foco, en fracciones de la
+   lámina) y cada tablón, adónde mira la cámara mientras se lee (data-mira: «z u0 v0 u1 v1», con una segunda caja
+   opcional hacia la que panea durante la lectura). La cámara nunca acerca ni se desplaza tanto que la caja salga de
+   la pantalla, descontando la barra, el altímetro y el aire que necesitan los rótulos. En vertical se usa la misma
+   lámina apaisada, recorrida con paneos (data-kb-v, data-mira-v, data-foco-v).
+
+   Fichas ancladas: en los capítulos .anclada cada letrero y cada tablón tiene su tramo de scroll y se queda quieto
+   en la zona libre de la lámina (data-ancla / data-ancla-v: «arriba» o «abajo», con una distancia opcional en vh). */
 (() => {
 'use strict';
 const D = document, R = D.documentElement;
@@ -15,31 +24,115 @@ const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tactil = matchMedia('(pointer: coarse)').matches;
 
 // ------------------------------------------------------------------------------------------ orientación
-const TAM = { h: [2560, 1440], v: [1440, 2880] };
-const orientar = () => (innerWidth / innerHeight < 0.8 ? 'v' : 'h');
+// Una sola lámina apaisada para todo; 'v' (pantallas estrechas o verticales) solo cambia el encuadre y las zonas.
+const IW = 2560, IH = 1440;
+const mqMovil = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)');
+const orientar = () => (mqMovil.matches ? 'v' : 'h');
 let ORI = orientar();
 let VW = innerWidth, VH = innerHeight;
 
 // ------------------------------------------------------------------------------------------ capítulos
 const nums = s => (s ? s.trim().split(/\s+/).map(Number) : null);
+const TODA = [0, 0, 1, 1];
 const caps = $$('section.cap').map((el, i) => {
   const d = el.dataset;
+  const tramos = $$(':scope > .tramo', el).map(t => ({
+    el: t, ficha: $('.ficha', t), paso: t.dataset.paso !== undefined ? +t.dataset.paso : -1,
+    mira: { h: nums(t.dataset.mira), v: nums(t.dataset.miraV) }, ancla: { h: t.dataset.ancla, v: t.dataset.anclaV },
+    A: 0, W: 0, c: 0, x0: 0, x1: 0, s: 0, reposo: 0, y0: 0, y1: 0, vy: 1e9, velo: -1, llegada: 0, llegado: false,
+  }));
   return {
-    el, i, id: el.id, lamina: d.lamina,
-    kbh: nums(d.kb) || [1.04, .5, .5, 1.1, .5, .5], kbv: nums(d.kbV) || nums(d.kb) || [1.04, .5, .5, 1.1, .5, .5],
+    el, i, id: el.id, lamina: d.lamina, tramos,
+    kb: { h: nums(d.kb), v: nums(d.kbV) }, foco: { h: nums(d.foco) || TODA, v: nums(d.focoV) || nums(d.foco) || TODA },
+    ancla: { h: d.ancla || 'arriba', v: d.anclaV || d.ancla || 'arriba' },
     dim: +(d.dim || .08), noche: +(d.noche || 0), nieve: +(d.nieve || 0), estrellas: +(d.estrellas || 0),
-    ang: (+(d.ang || -6)) * Math.PI / 180, alt: +(d.alt || 0), nombre: d.capitulo || '', pines: d.pines || null, top: 0, h: 1,
+    ang: (+(d.ang || -6)) * Math.PI / 180, alt: +(d.alt || 0), nombre: d.capitulo || '', pines: d.pines || null,
+    top: 0, h: 1, claves: [],
   };
 });
-const pasosRuta = $$('#ruta .paso[data-tramo]');
-const pasosNombre = $$('#nombre .paso');
-const pasosValle = $$('#thak-khola .paso');
-const topPaso = new Map();
+const capDe = id => caps.find(c => c.id === id);
+let barraH = 56, altCaja = [0, 0, 0, 0];
 function medir() {
   VW = innerWidth; VH = innerHeight;
   const y = scrollY;
-  for (const c of caps) { const r = c.el.getBoundingClientRect(); c.top = r.top + y; c.h = r.height; }
-  for (const p of [...pasosRuta, ...pasosNombre, ...pasosValle]) topPaso.set(p, p.getBoundingClientRect().top + y);
+  // primero las zonas (cambian el sticky), después las medidas
+  for (const c of caps) for (const t of c.tramos) {
+    const partes = ((t.ancla[ORI] || c.ancla[ORI]) + '').trim().split(/\s+/);
+    t.zona = partes.includes('abajo') ? 'abajo' : 'arriba';
+    if (t.el.dataset.z !== t.zona) t.el.dataset.z = t.zona;
+    const lado = ORI === 'h' && partes.includes('der') ? 'der' : '';
+    if ((t.el.dataset.lado || '') !== lado) { if (lado) t.el.dataset.lado = lado; else delete t.el.dataset.lado; }
+    const dist = partes.find(f => /^[\d.]+$/.test(f));
+    const v = dist ? dist + 'vh' : '';
+    if (t.el.style.getPropertyValue('--ancla') !== v) { if (v) t.el.style.setProperty('--ancla', v); else t.el.style.removeProperty('--ancla'); }
+  }
+  // si una ficha de abajo sigue a una de arriba, su tramo se retrasa: entra por abajo cuando la de arriba se va
+  for (const c of caps) c.tramos.forEach((t, k) => {
+    const cs = getComputedStyle(t.ficha);
+    t.c = t.ficha.getBoundingClientRect().height;
+    t.s = t.zona === 'abajo' ? parseFloat(cs.bottom) || 0 : parseFloat(cs.top) || 0;
+    const prev = c.tramos[k - 1];
+    // en lvh: el alto grande de la ventana no cambia cuando la barra del navegador móvil aparece o se esconde
+    const v = prev && prev.zona === 'arriba' && t.zona === 'abajo' ? `max(0px, calc(100lvh - ${Math.round(prev.c + prev.s + 30)}px))` : '';
+    if (t.el.style.marginTop !== v) t.el.style.marginTop = v;
+  });
+  for (const c of caps) {
+    const r = c.el.getBoundingClientRect(); c.top = r.top + y; c.h = r.height;
+    for (const t of c.tramos) {
+      const rt = t.el.getBoundingClientRect(), rf = t.ficha.getBoundingClientRect();
+      t.A = rt.top + y; t.W = rt.height; t.c = rf.height; t.x0 = rf.left; t.x1 = rf.right;
+      if (t.zona === 'abajo') {
+        t.reposo = VH - t.s - t.c;
+        t.y0 = t.A - VH + t.s + t.c; t.y1 = t.A + t.W - VH + t.s;          // la ficha descansa entre y0 e y1
+      } else {
+        t.reposo = t.s;
+        t.y0 = t.A - t.s; t.y1 = t.A + t.W - t.c - t.s;
+      }
+    }
+    construirClaves(c);
+  }
+  const rb = $('.barra .logo').getBoundingClientRect();
+  barraH = rb.bottom + 10;
+  const ra = altimetro.getBoundingClientRect();
+  altCaja = ORI === 'v' ? [0, ra.top - 6, VW, ra.bottom + 30] : [ra.left - 6, ra.top - 18, VW, ra.bottom + 18];
+}
+
+// cámara de cada capítulo: claves a lo largo del scroll; se queda casi quieta mientras se lee una ficha
+// (paneo lento hacia la segunda caja de su mira) y se mueve, con curva suave, entre una ficha y la siguiente
+function construirClaves(c) {
+  const o = ORI, foco = c.foco[o];
+  const miras = c.tramos.filter(t => t.mira[o]);
+  const caja = m => [m[0], (m[1] + m[3]) / 2, (m[2] + m[4]) / 2, m[1], m[2], m[3], m[4]];
+  const kb = c.kb[o] || (miras.length ? null : [1.02, .5, .5, 1.04, .5, .5]);
+  const ini = kb ? [kb[0], kb[1], kb[2], ...foco] : caja(miras[0].mira[o]);
+  const ultima = miras.length ? miras[miras.length - 1].mira[o] : null;
+  const fin = kb ? [kb[3], kb[4], kb[5], ...foco] : caja(ultima.length >= 9 ? [ultima[0], ...ultima.slice(5, 9)] : ultima);
+  const L = [{ y: c.top - VH * .9, k: ini }];
+  for (const t of miras) {
+    const m = t.mira[o], R = Math.max(1, t.y1 - t.y0);
+    const a = caja(m), b = m.length >= 9 ? caja([m[0], ...m.slice(5, 9)]) : [a[0] * 1.012, ...a.slice(1)];
+    const ya = Math.max(L[L.length - 1].y + 1, t.y0 + R * .12), yb = Math.max(ya + 1, t.y1 - R * .22);
+    L.push({ y: ya, k: a, t }); L.push({ y: yb, k: b, t });
+  }
+  L.push({ y: Math.max(L[L.length - 1].y + 1, c.top + c.h - VH * .9), k: fin });
+  c.claves = L;
+}
+function camara(c, y) {
+  const L = c.claves;
+  if (!L.length || y <= L[0].y) return L.length ? L[0].k : [1, .5, .5, ...TODA];
+  for (let j = 1; j < L.length; j++) {
+    if (y > L[j].y) continue;
+    const a = L[j - 1], b = L[j];
+    let f = (y - a.y) / Math.max(1, b.y - a.y);
+    f = a.t && a.t === b.t ? f * f * (3 - 2 * f) * .35 + f * .65 : suave(f);   // lectura: paneo casi lineal
+    return a.k.map((v, i) => lerp(v, b.k[i], f));
+  }
+  return L[L.length - 1].k;
+}
+// márgenes (px) que la caja de foco debe respetar: barra y altímetro, y el aire que piden los rótulos encima
+function margenes(c) {
+  const pins = c && c.pines ? 1 : 0;
+  return ORI === 'v' ? [altCaja[3] + 4 + pins * 56, 6, 8, 6] : [barraH + 6 + pins * 70, 104, 8, 8];
 }
 
 // ------------------------------------------------------------------------------------------ WebGL
@@ -143,8 +236,8 @@ if (gl) {
 if (!gl) { lienzo.hidden = true; $('#respaldo').hidden = false; }
 
 const texturas = new Map();
-function pedir(clave, ori = ORI, subirYa = true) {
-  const key = clave + '-' + ori;
+function pedir(clave, subirYa = true) {
+  const key = clave + '-h';
   let T = texturas.get(key);
   if (!T) {
     T = { key, img: new Image(), tex: null, cargada: false, lista: false, t0: 0, uso: 0 };
@@ -172,23 +265,31 @@ function subir(T) {
 }
 const aparicion = T => (T && (gl ? T.lista : T.cargada) ? clamp((performance.now() - T.t0) / 800) : 0);
 
-// encuadre: rectángulo de la lámina (en uv) que cubre la pantalla, con zoom z centrado en (fx, fy)
-function encuadre(z, fx, fy) {
-  const [iw, ih] = TAM[ORI];
-  const rs = VW / VH, ri = iw / ih;
-  let sx = 1, sy = 1;
-  if (rs > ri) sy = ri / rs; else sx = rs / ri;
-  sx /= z; sy /= z;
-  const cx = clamp(fx, sx / 2, 1 - sx / 2), cy = clamp(fy, sy / 2, 1 - sy / 2);
-  return [cx - sx / 2, cy - sy / 2, sx, sy];
+// encuadre: rectángulo de la lámina (en uv) que cubre la pantalla con zoom z hacia (fx, fy), sin que la caja de
+// foco [u0 v0 u1 v1] salga de la pantalla menos sus márgenes mg [arriba, derecha, abajo, izquierda] en px. Si la
+// caja no cabe (pantallas muy estrechas o muy anchas), la vista se queda dentro de ella.
+function encuadre(z, fx, fy, caja = TODA, mg = [0, 0, 0, 0]) {
+  const rs = VW / VH, ri = IW / IH;
+  let sx0 = 1, sy0 = 1;
+  if (rs > ri) sy0 = ri / rs; else sx0 = rs / ri;
+  const [u0, v0, u1, v1] = caja;
+  const fu = Math.max(.35, 1 - (mg[1] + mg[3]) / VW), fv = Math.max(.35, 1 - (mg[0] + mg[2]) / VH);
+  const zmax = Math.min(sx0 * fu / Math.max(u1 - u0, 1e-3), sy0 * fv / Math.max(v1 - v0, 1e-3));
+  z = clamp(z, 1, Math.max(1, zmax));
+  const sx = sx0 / z, sy = sy0 / z, px = sx / VW, py = sy / VH;
+  const eje = (f, s, a, b, mA, mB) => {
+    const lo = b + mB - s, hi = a - mA;
+    let x = f - s / 2;
+    x = lo <= hi ? clamp(x, lo, hi) : clamp(x, hi, lo);
+    return clamp(x, 0, 1 - s);
+  };
+  return [eje(fx, sx, u0, u1, mg[3] * px, mg[1] * px), eje(fy, sy, v0, v1, mg[0] * py, mg[2] * py), sx, sy];
 }
 const aPantalla = (T, u, v) => [(u - T[0]) / T[2] * VW, (v - T[1]) / T[3] * VH];
 
 // ------------------------------------------------------------------------------------------ estado por scroll
 let raton = [0, 0], ratonS = [0, 0];
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') raton = [e.clientX / VW * 2 - 1, e.clientY / VH * 2 - 1]; }, { passive: true });
-const kbDe = (c, t) => { const k = ORI === 'v' ? c.kbv : c.kbh; return [lerp(k[0], k[3], t), lerp(k[1], k[4], t), lerp(k[2], k[5], t)]; };
-const progCap = (c, y) => clamp((y + VH - c.top) / (c.h + VH));
 let EST = null;
 function calcular(t) {
   const y = scrollY;
@@ -196,17 +297,18 @@ function calcular(t) {
   for (const c of caps) if (c.top - y < VH * .9) cur = c.i;
   const E = caps[cur], P = caps[cur - 1];
   const ent = P ? suave(clamp((VH * .9 - (E.top - y)) / (VH * .72))) : 1;
-  let A, B, p, kA, kB;
-  const kE = kbDe(E, progCap(E, y));
-  if (P && P.lamina !== E.lamina) { A = P.lamina; B = E.lamina; p = ent; kA = kbDe(P, progCap(P, y)); kB = kE; }
-  else if (P) { A = B = E.lamina; p = 1; const kP = kbDe(P, progCap(P, y)); kA = kB = kP.map((v, j) => lerp(v, kE[j], ent)); }
+  let A, B, p, kA, kB, cA = E;
+  const kE = camara(E, y);
+  if (P && P.lamina !== E.lamina) { A = P.lamina; B = E.lamina; p = ent; kA = camara(P, y); kB = kE; cA = P; }
+  else if (P) { A = B = E.lamina; p = 1; const kP = camara(P, y); kA = kB = kP.map((v, j) => lerp(v, kE[j], ent)); }
   else { A = B = E.lamina; p = 1; kA = kB = kE; }
   const v = k => lerp(P ? P[k] : E[k], E[k], ent);
   ratonS[0] += (raton[0] - ratonS[0]) * .05; ratonS[1] += (raton[1] - ratonS[1]) * .05;
   const vida = reducido ? 0 : 1;
   const resp = 1 + .005 * Math.sin(t * .0002) * vida;
-  const par = k => [k[0] * resp * (1 + .012 * vida), k[1] + ratonS[0] * .008 * vida / k[0], k[2] + ratonS[1] * .006 * vida / k[0]];
-  EST = { cur, E, P, ent, A, B, p, TA: encuadre(...par(kA)), TB: encuadre(...par(kB)), dim: v('dim'), noche: v('noche'),
+  const par = (k, c) => encuadre(k[0] * resp * (1 + .012 * vida), k[1] + ratonS[0] * .008 * vida / k[0], k[2] + ratonS[1] * .006 * vida / k[0],
+    k.slice(3, 7), margenes(c));
+  EST = { cur, E, P, ent, A, B, p, TA: par(kA, cA), TB: par(kB, E), dim: v('dim'), noche: v('noche'),
     nieve: v('nieve'), estrellas: v('estrellas'), alt: lerp(P ? P.alt : E.alt, E.alt, ent), ang: E.ang, y };
   return EST;
 }
@@ -221,12 +323,12 @@ function dibujarFondo(t) {
   if (clave !== ultima) { ultima = clave; semilla = (semilla * 7.31 + 3.17) % 97; }
   if (!gl) {
     const [ra, rb] = respaldo;
-    const poner = (el, T, z) => {
+    const poner = (el, T, R) => {          // el mismo encuadre que el WebGL, para que los rótulos caigan en su sitio
       if (el.dataset.k !== T.key) { el.style.backgroundImage = `url(laminas/${T.key}.webp)`; el.dataset.k = T.key; }
-      el.style.transform = `scale(${z.toFixed(3)})`;
+      const e = VW / R[2] / IW;
+      el.style.transform = `translate3d(${(-R[0] * IW * e).toFixed(1)}px, ${(-R[1] * IH * e).toFixed(1)}px, 0) scale(${e.toFixed(4)})`;
     };
-    const k = kbDe(S.E, progCap(S.E, S.y));
-    poner(ra, TA, k[0]); poner(rb, TB, k[0]);
+    poner(ra, TA, S.TA); poner(rb, TB, S.TB);
     ra.style.opacity = TA.cargada ? 1 - S.p : 0; rb.style.opacity = TB.cargada ? S.p : 0;
     $('#respaldo').style.setProperty('--oscuro', (S.dim + S.noche * .35).toFixed(3));
     return;
@@ -245,7 +347,7 @@ function dibujarFondo(t) {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   for (const j of [S.cur + 1, S.cur - 1, S.cur + 2]) {        // subir de antemano la lámina siguiente
     const c = caps[j]; if (!c) continue;
-    const T = texturas.get(c.lamina + '-' + ORI);
+    const T = texturas.get(c.lamina + '-h');
     if (T && T.cargada && !T.tex) { T.uso = performance.now() - 1; subir(T); break; }
   }
 }
@@ -254,7 +356,7 @@ function precargar() {
   const orden = [];
   for (let d = 0; d < caps.length; d++) for (const j of [i + d, i - d]) if (caps[j] && !orden.includes(caps[j].lamina)) orden.push(caps[j].lamina);
   let k = 0;
-  const sig = () => { if (k >= orden.length) return; const T = pedir(orden[k++], ORI, false); if (T.cargada) sig(); else T.img.addEventListener('load', sig, { once: true }); };
+  const sig = () => { if (k >= orden.length) return; const T = pedir(orden[k++], false); if (T.cargada) sig(); else T.img.addEventListener('load', sig, { once: true }); };
   sig();
 }
 
@@ -317,28 +419,11 @@ function montarMarcas() {
       for (const m of marcas) if (m.g === g && m.tipo !== 'cima') m.idx = ref(m.id);
     }
   }
-  for (const m of marcas) { m.ancho = 0; m.h = 34; }
+  for (const m of marcas) { m.ancho = 0; m.h = 34; m.dx = 0; m.bajo = false; m.tapado = false; }
 }
-function escalonar(lista) {
-  lista.sort((a, b) => a.y - b.y);
-  const cajas = [];
-  for (const m of lista) {
-    const ro = m.el.querySelector('.rotulo');
-    if (!m.ancho) { m.ancho = ro.offsetWidth || 110; m.alto = ro.offsetHeight || 28; }
-    let h = m.tipo === 'campo' ? 26 : 34;
-    const choca = hh => {
-      const x0 = m.x - m.ancho / 2 - 4, x1 = m.x + m.ancho / 2 + 4, y1 = m.y - hh - 4, y0 = y1 - m.alto - 4;
-      return cajas.some(c => x0 < c[2] && x1 > c[0] && y0 < c[3] && y1 > c[1]);
-    };
-    while (h < 220 && choca(h)) h += 10;
-    const y1 = m.y - h - 4;
-    cajas.push([m.x - m.ancho / 2 - 4, y1 - m.alto - 4, m.x + m.ancho / 2 + 4, y1]);
-    if (Math.abs(h - m.h) > 1) { m.h = h; m.el.style.setProperty('--h', h + 'px'); }
-  }
-}
-function avance(lista, y, k0 = 0) {        // cuántos pasos de la lista han subido por encima del 80 % de la pantalla
+function avance(c, desde = 0) {             // cuántas fichas del capítulo han llegado ya a su zona (continuo)
   let R = 0;
-  lista.forEach((p, k) => { if (k < k0) return; R += suave(clamp((VH * .8 - (topPaso.get(p) - y)) / (VH * .45))); });
+  if (c) for (const t of c.tramos) if (t.paso >= desde) R += t.llegada;
   return R;
 }
 function rutaHasta(cfg, R) {
@@ -346,18 +431,18 @@ function rutaHasta(cfg, R) {
   const k = Math.min(h.length - 2, Math.floor(R)), f = R - k;
   return R >= h.length - 1 ? h[h.length - 1] : lerp(h[k], h[k + 1], f);
 }
-function dibujarTrazo(L, T, hasta, ori) {
+function dibujarTrazo(L, T, hasta) {
   const pts = L.ruta;
   let dv = '', doc = '', prev = null, cab = null;
   const n = Math.min(pts.length - 1, hasta);
-  const P = p => aPantalla(T, ori === 'v' ? p[2] : p[0], p[1]);
+  const P = p => aPantalla(T, p[0], p[1]);
   for (let k = 0; k < Math.ceil(n); k++) {
     const f = Math.min(1, n - k);
     const a = pts[k], b = pts[k + 1];
     const [x0, y0] = P(a);
     let [x1, y1] = P(b);
     x1 = lerp(x0, x1, f); y1 = lerp(y0, y1, f);
-    const vis = a[3] && b[3];
+    const vis = a[2] && b[2];
     if (vis) { if (prev !== true) dv += `M${x0.toFixed(1)} ${y0.toFixed(1)}`; dv += `L${x1.toFixed(1)} ${y1.toFixed(1)}`; }
     else { if (prev !== false) doc += `M${x0.toFixed(1)} ${y0.toFixed(1)}`; doc += `L${x1.toFixed(1)} ${y1.toFixed(1)}`; }
     prev = vis; cab = [x1, y1];
@@ -376,9 +461,8 @@ function actualizarMarcas() {
   if (!g && S.P && S.P.pines && S.P.lamina === S.E.lamina) { g = S.P.pines; apagado = clamp(1 - S.ent * 1.8); }
   const cfg = g ? GRUPOS[g] : null;
   const pleno = cfg && S.B === cfg.lamina ? clamp((S.p - .8) / .2) * apagado : 0;
-  const y = S.y;
-  const Rn = g === 'macizo' ? avance(pasosNombre, y) : 0;
-  const Rr = g === 'ruta' ? avance(pasosRuta, y, 1) : 0;
+  const Rn = g === 'macizo' ? avance(capDe('nombre')) : 0;
+  const Rr = g === 'ruta' ? avance(capDe('ruta'), 1) : 0;
   const hasta = cfg && cfg.ruta ? rutaHasta(cfg, Rr) : 0;
   const activos = [];
   for (const m of marcas) {
@@ -389,20 +473,71 @@ function actualizarMarcas() {
     if (activo && g === 'ruta' && m.tipo === 'cima') on = Rr > 4.6;
     m.el.classList.toggle('on', on);
     if (activo) {
-      const [x, yy] = aPantalla(S.TB, ORI === 'v' ? m.c.v[0] : m.c.h[0], m.c.h[1]);
+      const [x, yy] = aPantalla(S.TB, m.c.h[0], m.c.h[1]);
       m.el.style.transform = `translate3d(${x.toFixed(1)}px, ${yy.toFixed(1)}px, 0)`;
-      if (on && m.tipo !== 'rasgo') { m.x = x; m.y = yy; activos.push(m); }
+      m.x = x; m.y = yy;
+      if (on) activos.push(m);
     }
   }
-  if (activos.length > 1) escalonar(activos);
+  colocar(activos);
   capaMarcas.style.opacity = pleno;
-  if (cfg && cfg.ruta && pleno > 0) { dibujarTrazo(cfg.L, S.TB, hasta, ORI); trazo.svg.style.opacity = pleno; }
-  else if (g === 'macizo' && pleno > 0 && Rn > 2.3) { dibujarTrazo(cfg.L, S.TB, cfg.L.ruta.length - 1, ORI); trazo.svg.style.opacity = pleno * clamp(Rn - 2.3); }
+  if (cfg && cfg.ruta && pleno > 0) { dibujarTrazo(cfg.L, S.TB, hasta); trazo.svg.style.opacity = pleno; }
+  else if (g === 'macizo' && pleno > 0 && Rn > 2.3) { dibujarTrazo(cfg.L, S.TB, cfg.L.ruta.length - 1); trazo.svg.style.opacity = pleno * clamp(Rn - 2.3); }
   else trazo.svg.style.opacity = 0;
-  if (g === 'ruta') actualizarPerfil(Rr);
+  if (g === 'ruta') { actualizarPerfil(Rr); S.plenoRuta = pleno; }
+}
+
+// Los rótulos nunca quedan bajo un letrero, un tablón, la barra, el altímetro o el perfil: se meten en la pantalla,
+// cuelgan hacia abajo si arriba no hay sitio y, si aun así chocan, se apartan (se funden) mientras pasa el letrero.
+function obstaculos() {
+  const L = [[-1e4, -1e4, 1e4, barraH], altCaja];
+  for (const c of [EST.E, EST.P, caps[EST.cur + 1]]) {
+    if (c) for (const t of c.tramos) if (t.velo > .08 && t.vy < VH && t.vy + t.c > 0) L.push([t.x0 - 8, t.vy - 10, t.x1 + 8, t.vy + t.c + 8]);
+  }
+  if (EST.E.id === 'ruta' && perfilEl && perfilEl.offsetParent) { const r = perfilEl.getBoundingClientRect(); L.push([r.left - 6, r.top - 6, r.right + 6, r.bottom + 6]); }
+  return L;
+}
+function colocar(lista) {
+  if (!lista.length) return;
+  const obs = obstaculos(), cajas = [];
+  const toca = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const libre = r => !obs.some(o => toca(r, o)) && !cajas.some(c => toca(r, c));
+  const xmax = VW - (ORI === 'h' ? 108 : 8);
+  lista.sort((a, b) => (b.el.classList.contains('destacado') - a.el.classList.contains('destacado')) || (a.y - b.y) || (a.x - b.x));
+  for (const m of lista) {
+    if (!m.ancho) { const ro = m.el.querySelector('.rotulo'); m.ancho = ro.offsetWidth || 110; m.alto = ro.offsetHeight || 28; }
+    const rasgo = m.tipo === 'rasgo';
+    let x0 = m.x - m.ancho / 2, dx = 0;
+    if (x0 < 8) dx = 8 - x0; else if (x0 + m.ancho > xmax) dx = xmax - x0 - m.ancho;
+    x0 += dx;
+    const caja = (h, bajo) => bajo ? [x0 - 4, m.y + h + 2, x0 + m.ancho + 4, m.y + h + 6 + m.alto]
+      : [x0 - 4, m.y - h - 6 - m.alto, x0 + m.ancho + 4, m.y - h - 2];
+    // primero la altura más baja hacia arriba; si no cabe, colgado hacia abajo; si tampoco, se aparta
+    let elegido = null;
+    const base = rasgo ? 6 : m.tipo === 'campo' ? 26 : 34;
+    const cand = rasgo ? [[6, false]] : [];
+    if (!rasgo) { for (let h = base; h <= 214; h += 12) cand.push([h, false]); for (let h = 22; h <= 142; h += 12) cand.push([h, true]); }
+    for (const [h, b] of cand) {
+      const r = caja(h, b);
+      if (r[1] < barraH + 2 || r[3] > VH - 6) continue;
+      if (libre(r)) { elegido = [h, b, r]; break; }
+    }
+    const fuera = m.x < -4 || m.x > VW + 4 || m.y < barraH || m.y > VH;
+    const tapado = fuera || !elegido || (!rasgo && obs.some(o => toca([m.x - 5, m.y - 5, m.x + 5, m.y + 5], o)));
+    if (elegido && !tapado) {
+      cajas.push(elegido[2]);
+      if (!rasgo && (elegido[0] !== m.h || elegido[1] !== m.bajo)) {
+        m.h = elegido[0]; m.el.style.setProperty('--h', m.h + 'px');
+        if (elegido[1] !== m.bajo) { m.bajo = elegido[1]; m.el.classList.toggle('bajo', m.bajo); }
+      }
+    }
+    if (Math.abs(dx - m.dx) > .5) { m.dx = dx; m.el.style.setProperty('--dx', dx.toFixed(1) + 'px'); }
+    if (tapado !== m.tapado) { m.tapado = tapado; m.el.classList.toggle('tapado', tapado); }
+  }
 }
 
 // ------------------------------------------------------------------------------------------ perfil
+const perfilEl = $('#perfil');
 const perfil = { svg: $('#perfil svg'), dato: $('#perfil-dato'), km: [], z: [], hitosKm: [] };
 const PX = km => km / perfil.kmMax * 600, PY = z => 160 - (z - 4500) / (8300 - 4500) * 150;
 function construirPerfil() {
@@ -431,6 +566,7 @@ function actualizarPerfil(Rr) {
   const km = Rr >= h.length - 1 ? h[h.length - 1] : lerp(h[k], h[k + 1], f);
   let j = perfil.km.findIndex(v => v >= km); if (j < 0) j = perfil.km.length - 1;
   const z = perfil.z[j];
+  EST.altRuta = Math.max(4700, z);
   let d = '';
   for (let i = 0; i <= j; i++) d += (i ? 'L' : 'M') + PX(perfil.km[i]).toFixed(1) + ' ' + PY(perfil.z[i]).toFixed(1);
   $('.hecho', perfil.svg).setAttribute('d', d);
@@ -450,12 +586,16 @@ const visibles = new Set();
 const obsColg = new IntersectionObserver(es => {
   for (const e of es) {
     const c = colgados.find(x => x.el === e.target); if (!c) continue;
-    if (e.isIntersecting) { visibles.add(c); if (!c.visto && c.el.hasAttribute('data-caida')) { c.visto = true; c.el.classList.add('visto'); c.vel += (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 10); } }
+    if (e.isIntersecting) { visibles.add(c); if (!c.el.closest('.anclada .ficha')) dejarCaer(c); }
     else visibles.delete(c);
   }
 }, { rootMargin: '0px 0px -8% 0px' });
 colgados.forEach(c => obsColg.observe(c.el));
 function empujar(c, fuerza) { if (!reducido) c.vel += fuerza; }
+function dejarCaer(c) {
+  if (c.visto || !c.el.hasAttribute('data-caida')) return;
+  c.visto = true; c.el.classList.add('visto'); c.vel += (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 10);
+}
 for (const c of colgados) {
   c.el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') empujar(c, (Math.random() < .5 ? -1 : 1) * 9); });
   c.el.addEventListener('pointerdown', () => empujar(c, (Math.random() < .5 ? -1 : 1) * 16));
@@ -481,7 +621,32 @@ function pendulos(dt) {
 const obsVer = new IntersectionObserver(es => {
   for (const e of es) if (e.isIntersecting) { e.target.classList.add('visto'); obsVer.unobserve(e.target); }
 }, { rootMargin: '0px 0px -12% 0px' });
-$$('.paso, .cronologia li').forEach(el => obsVer.observe(el));
+$$('.paso, .cronologia li').forEach(el => { if (!el.closest('.anclada')) obsVer.observe(el); });
+
+// ------------------------------------------------------------------------------------------ fichas ancladas
+// Posición analítica de cada ficha (sticky arriba o abajo en su tramo), su velo (opacidad según lo lejos que esté de
+// su zona) y su llegada (0 → 1 al acercarse a la zona: dibuja la ruta, enciende los rótulos, deja caer el letrero).
+function fichas() {
+  const y = scrollY;
+  for (const c of caps) {
+    let previa = 0;                          // una ficha no se ve del todo hasta que la anterior se ha ido
+    for (const t of c.tramos) {
+    const top = t.zona === 'abajo' ? Math.max(Math.min(t.A + t.W - t.c - y, VH - t.s - t.c), t.A - y)
+      : Math.min(Math.max(t.A - y, t.s), t.A + t.W - t.c - y);
+    t.vy = top;
+    const d = Math.abs(top - t.reposo);
+    const propia = 1 - suave(clamp((d - 4) / (VH * .3)));
+    const o = Math.round(Math.min(propia, 1 - previa) * 100) / 100;
+    previa = propia;
+    if (o !== t.velo) { t.velo = o; t.ficha.style.opacity = o; t.ficha.style.pointerEvents = o < .2 ? 'none' : ''; }
+    t.llegada = y >= t.y0 ? 1 : suave(clamp(1 - (t.y0 - y) / (VH * .5)));
+    if (!t.llegado && o > .55) {
+      t.llegado = true; t.el.classList.add('visto');
+      for (const el of $$('.colgado', t.ficha)) { const cg = colgados.find(x => x.el === el); if (cg) dejarCaer(cg); }
+    }
+    }
+  }
+}
 
 // cifras que cuentan al aparecer
 const obsCifras = new IntersectionObserver(es => {
@@ -513,7 +678,7 @@ function colocarCampanas() {
 }
 let altPrev = null;
 function actualizarAltimetro() {
-  const a = EST.alt;
+  const a = EST.altRuta ? lerp(EST.alt, EST.altRuta, EST.plenoRuta || 0) : EST.alt;
   cotaEl.style.setProperty('--y', ((ALT1 - a) / (ALT1 - ALT0) * 100).toFixed(2) + '%');
   cotaEl.style.setProperty('--x', ((a - ALT0) / (ALT1 - ALT0) * 100).toFixed(2) + '%');
   const txt = miles(a / 10) === miles(altPrev / 10) ? null : miles(Math.round(a / 10) * 10);
@@ -606,6 +771,7 @@ D.addEventListener('visibilitychange', () => { visible = !D.hidden; if (visible)
 function marco(t) {
   if (!visible) return;
   const dt = Math.min(64, t - tPrev); tPrev = t;
+  fichas();
   calcular(t);
   dibujarFondo(t);
   actualizarMarcas();
@@ -620,9 +786,8 @@ let reloj = 0;
 function alCambiarTamano() {
   clearTimeout(reloj);
   reloj = setTimeout(() => {
-    const o = orientar();
+    ORI = orientar();
     medir(); prepararAire(); colocarCampanas();
-    if (o !== ORI) { ORI = o; precargar(); }
     for (const m of marcas) m.ancho = 0;
   }, 120);
 }

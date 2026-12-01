@@ -34,7 +34,9 @@ S.ESCENAS['ruta'] = dict(
     titulo='La ruta normal', subtitulo='desde 11 500 m al noreste · mañana · lámina nueva',
     texto='La ruta entera: el campo base sobre el glaciar Chhonbardan, la cascada de hielo, el collado noreste y '
           'los cuatro kilómetros de arista hasta la cima.',
-    xy=(9000.0, 13500.0), z_abs=11500.0, rumbo=216.0, hfov=58.0, cy=-0.04, dlod=40000.0,
+    # cy = -0.13: el horizonte queda por encima del cuadro, de modo que la ruta entera (del campo base, al 85 % del
+    # alto, a la cima, al 20 %) cae en el centro de la lámina y no pegada al borde inferior
+    xy=(9000.0, 13500.0), z_abs=11500.0, rumbo=216.0, hfov=58.0, cy=-0.13, dlod=40000.0,
     sol=(105.0, 30.0), paleta='dia', cielo='altura', acabado='dia', cielo_E=36.0, bruma_D=150000.0,
     linea_firn=5000.0, nieve_sesgo=7.0, bump=0.35,
     cumulos=[], objetos=[])
@@ -42,4 +44,3 @@ S.ESCENAS['ruta'] = dict(
 S.ORDEN_WEB = ['poon_hill', 'thak_khola', 'ruta', 'campo_base', 'campo_1', 'campo_2', 'campo_3', 'cumbre']
 S.SEMILLAS.update({'thak_khola': 707, 'ruta': 808})
 S.NUMERO = {'thak_khola': 7, 'ruta': 8}
-S.RECORTE_V.update({'thak_khola': 0.42, 'ruta': 0.5})

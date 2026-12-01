@@ -35,25 +35,39 @@ Se sirve también en `ochomiles-web/dhaulagiri/`, enlazada desde la antesala de 
 **Efectos**
 - **Escenario:** WebGL fijo. El cambio de lámina es una pasada de brocha cargada de cal ligada al
   scroll, con encuadre lento y paralaje con el ratón.
+- **Encuadre dirigido:** cada capítulo dice qué parte de su lámina tiene que verse entera (campo,
+  figuras, cimas con su rótulo): `data-foco="u0 v0 u1 v1"`, en fracciones de la lámina. La cámara nunca
+  acerca ni se desplaza tanto que esa caja salga de la pantalla, descontando la barra, el altímetro y el
+  aire que necesitan los rótulos. Cada tablón puede decir adónde mira la cámara mientras se lee
+  (`data-mira="z u0 v0 u1 v1"`, con una segunda caja opcional hacia la que panea durante la lectura).
+  Si la caja no cabe (pantallas muy anchas), la cámara se queda con la parte baja, donde están las
+  tiendas y la gente.
+- **Fichas ancladas:** en los capítulos de lámina, cada letrero y cada tablón tiene su tramo de scroll
+  y se queda quieto en la zona libre de su lámina mientras se lee (`data-ancla`: `arriba` o `abajo`, una
+  distancia opcional en vh y `der` para el lado derecho). Entra y sale con un fundido y no tapa el campo,
+  las figuras ni las cimas.
 - **Letreros:** cuelgan de su alambre y son péndulos amortiguados. Se balancean con la aceleración del
   scroll y al tocarlos.
 - **Altímetro:** una ristra de campanillas de mula, que suena al pasar cada campo. En móvil va en
   horizontal, bajo la barra.
 - **Rótulos:** las cimas y los campos son tablillas colgadas de un hilo, en su posición real según la
   cámara de cada lámina. Las ocultas se marcan con trazo discontinuo, como el Dhaulagiri tras su arista
-  este desde Larjung.
+  este desde Larjung. Cada rótulo busca la altura de hilo libre más baja (o cuelga hacia abajo si arriba
+  no cabe), se mete en la pantalla y se aparta mientras un letrero pasa por encima.
 - **Ambiente:** nieve en los campos altos y estrellas que titilan a medianoche.
-- **Adaptación:** respeta `prefers-reduced-motion`, funciona sin WebGL y en móvil usa recortes
-  verticales propios.
+- **Adaptación:** respeta `prefers-reduced-motion` y funciona sin WebGL (con el mismo encuadre, para
+  que los rótulos caigan en su sitio). En móvil usa la misma lámina apaisada y la recorre con paneos
+  ligados a cada tablón (`data-kb-v`, `data-mira-v`, `data-foco-v`, `data-ancla-v`); en la ruta, la cota
+  del altímetro sigue a la cabeza del trazo.
 
 ## Qué hay
 
 | Ruta | Contenido |
 |---|---|
 | `index.html`, `css/`, `js/` | la web (sin dependencias) |
-| `laminas/` | las ocho láminas en WebP: `-h` 2560 × 1440, `-v` 1440 × 2880 para móvil y `-g` 1280 × 720 |
+| `laminas/` | las ocho láminas en WebP: `-h` 2560 × 1440 (escritorio y móvil) y `-g` 1280 × 720 (galería) |
 | `letreros/`, `fuentes/` | las plantillas de la identidad y las fuentes OFL que usa la web |
-| `datos/proyecciones.json` | por lámina y orientación: cimas, campos, rasgos y ruta (u, v, visible) y el perfil |
+| `datos/proyecciones.json` | por lámina: cimas, campos, rasgos y ruta (u, v, visible) y el perfil |
 | `identidad/` | el paquete de identidad Thak Khola: tokens, plantillas con zona segura, fuentes, muestrario y código (ver su README); `Dhaulagiri_identidad.zip` lo empaqueta sin las propuestas |
 | `artifact.html` | la misma web sin cabecera HTML y con Google Fonts, para publicarla como Artifact (`codigo/herramientas/artifact.py`) |
 | `codigo/` | el motor de las láminas, con las escenas VII y VIII y las herramientas (proyecciones, campos, horizonte) |
@@ -80,7 +94,7 @@ cd codigo
 python3 -m pip install -r requirements.txt
 python3 descargar_dem.py                                   # relieve Copernicus (~460 MB, AWS, sin cuenta)
 python3 generar.py web 5120 2880                           # las ocho láminas (unos 6 min cada una con 4 núcleos)
-python3 herramientas/exportar.py salida ../laminas         # WebP -h/-v/-g
+python3 herramientas/exportar.py salida ../laminas         # WebP -h/-g
 python3 herramientas/proyectar.py ../datos/proyecciones.json
 ```
 

@@ -163,6 +163,3 @@ ESCENAS = {
 
 ORDEN = ['poon_hill', 'campo_base', 'campo_1', 'campo_2', 'campo_3', 'cumbre']
 SEMILLAS = {'poon_hill': 101, 'campo_base': 202, 'campo_1': 303, 'campo_2': 404, 'campo_3': 505, 'cumbre': 606}
-# encuadres verticales (móvil): recorte 1:2 de la apaisada, centrado en esta fracción del ancho
-RECORTE_V = {'poon_hill': 0.50, 'campo_base': 0.55, 'campo_1': 0.50, 'campo_2': 0.62, 'campo_3': 0.50,
-             'cumbre': 0.50}

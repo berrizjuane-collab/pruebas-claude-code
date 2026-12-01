@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Proyecciones para la web: dónde cae cada cima, campo, rasgo y punto de la ruta en cada lámina (apaisada y
-recorte vertical), con su visibilidad real (oculto o no tras el relieve), y el perfil de la ruta.
+"""Proyecciones para la web: dónde cae cada cima, campo, rasgo y punto de la ruta en cada lámina, con su
+visibilidad real (oculto o no tras el relieve), y el perfil de la ruta.
 
     python3 herramientas/proyectar.py <salida.json>
 
@@ -20,8 +20,6 @@ import render3d as R3                  # noqa: E402
 import terreno as TR                   # noqa: E402
 
 W, H = 1280, 720                 # resolución del trazado de profundidad (misma cámara, proporción 16:9)
-WM, HM = 5120, 2880              # master (para el recorte vertical)
-WV = HM // 2                     # ancho del recorte vertical en el master
 
 CORTOS = {'Dhaulagiri I': 'dh1', 'Dhaulagiri II': 'dh2', 'Dhaulagiri III': 'dh3', 'Dhaulagiri IV': 'dh4',
           'Dhaulagiri V': 'dh5', 'Dhaulagiri VI': 'dh6', 'Churen Himal': 'churen', 'Churen Himal Este': 'churen_e',
@@ -67,8 +65,6 @@ def proyectar_escena(clave):
     niv, _, _ = E.terreno()
     buf = R3.render(cam, niv, sol=None, dlod=esc.get('dlod', 32000.0))
     prof = buf['dist']
-    cv = S.RECORTE_V.get(clave, 0.5) * WM
-    x0v = min(max(cv - WV / 2, 0), WM - WV)
 
     def P(x, y, z):
         u, v, d = cam.proyectar(np.array([x]), np.array([y]), np.array([z]))
@@ -81,9 +77,7 @@ def proyectar_escena(clave):
         ventana = prof[vi - 1:vi + 2, ui - 1:ui + 2]
         p = float(np.max(np.where(np.isfinite(ventana), ventana, 1e12)))
         vis = bool(0 <= u < W and 0 <= v < H and p > dh * 0.94 - 60)
-        uh, vh = u / W, v / H
-        uv = (uh * WM - x0v) / WV
-        return dict(h=[round(uh, 4), round(vh, 4)], v=[round(uv, 4), round(vh, 4)], vis=vis, d=round(dh))
+        return dict(h=[round(u / W, 4), round(v / H, 4)], vis=vis, d=round(dh))
 
     res = {'cimas': [], 'campos': [], 'rasgos': [], 'ruta': []}
     for cid, nombre, cota, x, y, z in cimas():
@@ -102,7 +96,7 @@ def proyectar_escena(clave):
     for (x, y) in ruta_densa():
         p = P(x, y, E.altura_suelo(x, y) + 3)
         if p and p['d'] > 30:
-            res['ruta'].append([p['h'][0], p['h'][1], p['v'][0], int(p['vis'])])
+            res['ruta'].append([p['h'][0], p['h'][1], int(p['vis'])])
     print(clave, len(res['cimas']), 'cimas', sum(c['vis'] for c in res['cimas']), 'visibles;',
           len(res['ruta']), 'puntos de ruta', flush=True)
     return res
@@ -128,6 +122,6 @@ def perfil():
 if __name__ == '__main__':
     salida = sys.argv[1] if len(sys.argv) > 1 else 'proyecciones.json'
     datos = dict(laminas={k: proyectar_escena(k) for k in S.ORDEN_WEB}, perfil=perfil(),
-                 recorte_v=S.RECORTE_V, nota='u, v en fracciones de cada imagen; h = apaisada 16:9, v = recorte 1:2')
+                 nota='u, v en fracciones de la lámina apaisada 16:9 (la misma en escritorio y en móvil)')
     json.dump(datos, open(salida, 'w'), ensure_ascii=False, separators=(',', ':'))
     print('ok', salida, os.path.getsize(salida) // 1024, 'KB')
