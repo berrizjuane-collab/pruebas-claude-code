@@ -170,8 +170,8 @@ export function chrome(lenis) {
   const val = alt.querySelector('.altimetro__valor');
   ST().create({
     trigger: '#nombre', start: 'top 85%',
-    onEnter: () => { head.dataset.state = 'shown'; alt.classList.add('is-on'); },
-    onLeaveBack: () => { head.dataset.state = 'hidden'; alt.classList.remove('is-on'); },
+    onEnter: () => { alt.classList.add('is-on'); },
+    onLeaveBack: () => { alt.classList.remove('is-on'); },
   });
   ST().create({
     start: 0, end: 'max',

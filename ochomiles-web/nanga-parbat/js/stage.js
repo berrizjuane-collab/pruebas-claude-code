@@ -294,9 +294,10 @@ export class Stage {
       if (!fr) { el.style.opacity = 0; return; }
       const url = `url("${lamSrc(fr.id, this.big ? 2400 : 1280)}")`;
       if (el._url !== url) { el.style.backgroundImage = url; el._url = url; }
-      el.style.backgroundPosition = `${fr.fx * 100}% ${fr.fy * 100}%`;
-      el.style.transformOrigin = `${fr.fx * 100}% ${fr.fy * 100}%`;
-      el.style.transform = `scale(${fr.zoom})`;
+      const c = this.cover(fr.id, fr), W = this.cssW / c.sx, H = this.cssH / c.sy;
+      el.style.backgroundSize = `${W.toFixed(1)}px ${H.toFixed(1)}px`;
+      el.style.backgroundPosition = `${(-c.ox * W).toFixed(1)}px ${(-c.oy * H).toFixed(1)}px`;
+      el.style.transform = 'none';
       el.style.opacity = op;
       el.style.webkitMaskImage = el.style.maskImage = mask || 'none';
     };

@@ -53,7 +53,9 @@
 <svg id="overlay" class="overlay" aria-hidden="true"></svg>
 
 <!-- ═══════════════════════════════════════════════ cabecera -->
-<header class="cabecera" data-state="hidden">
+<header class="cabecera" data-state="shown">
+  <div class="cabecera__grupo">
+  <a class="volver-serie" href="../" aria-label="Volver a la antesala de los 14 ochomiles"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>14 ochomiles</span></a>
   <a class="marca" href="#portada" aria-label="Nanga Parbat, inicio">
     <svg class="sello" viewBox="0 0 80 80" aria-hidden="true">
       <defs>
@@ -68,6 +70,7 @@
     <span class="marca__filete" aria-hidden="true"></span>
     <span class="marca__ur np-ur" lang="ur">نانگا پربت</span>
   </a>
+  </div>
   <nav class="nav" aria-label="Capítulos">
     <a href="#nombre">La montaña</a>
     <a href="#caras">Las caras</a>
@@ -95,7 +98,7 @@
 <main id="contenido">
 
 <!-- ═══════════════════════════════════════════════ 1 · PORTADA -->
-<section id="portada" class="portada" data-shot="fairy" data-zoom="1,1.03" data-focus="0.5,0.5" data-dim="0.5">
+<section id="portada" class="portada" data-shot="fairy" data-zoom="1,1.03" data-focus="0.5,0.5" data-foco="no" data-dim="0.5">
   <div class="portada__pin">
     <div class="capa capa--cielo" data-depth="0">
       <img alt="" decoding="async" fetchpriority="high"
@@ -287,7 +290,7 @@
 
 <!-- ═══════════════════════════════════════════════ 5 · LOS VALLES -->
 <section id="valles" class="capitulo valles" data-chapter="Los valles">
-  <div class="valles__paso" data-shot="rupal" data-zoom="1.25,1.4" data-focus="0.42,0.78" data-dim="0.42">
+  <div class="valles__paso" data-shot="rupal" data-zoom="1.25,1.4" data-focus="0.42,0.78" data-foco="0.12,0.6,0.6,0.9" data-dim="0.42">
     <h2 class="piedra piedra--dintel" data-reveal="dintel"><span>Quienes viven a sus pies</span></h2>
     <div class="valles__fila">
       <article class="piedra piedra--estela" data-reveal>
@@ -304,7 +307,7 @@
     </div>
   </div>
 
-  <div class="valles__paso" data-shot="rupal" data-zoom="1.5,1.62" data-focus="0.3,0.83" data-dim="0.5">
+  <div class="valles__paso" data-shot="rupal" data-zoom="1.5,1.62" data-focus="0.3,0.83" data-foco="0.14,0.72,0.52,0.88" data-dim="0.5">
     <div class="valles__fila valles__fila--b">
       <article class="piedra piedra--chilas" data-reveal>
         <p class="piedra__etiqueta">Las rocas de Chilas</p>
@@ -325,7 +328,7 @@
     </div>
   </div>
 
-  <div class="valles__paso" data-shot="fairy" data-zoom="1.3,1.4" data-focus="0.5,0.74" data-dim="0.4" data-dir="left">
+  <div class="valles__paso" data-shot="fairy" data-zoom="1.3,1.4" data-focus="0.5,0.74" data-foco="0.2,0.5,0.8,0.95" data-dim="0.4" data-dir="left">
     <article class="piedra piedra--lapida valles__hadas" data-reveal>
       <p class="piedra__etiqueta">Fairy Meadows · 3300 m</p>
       <h3 class="piedra__titulo">El prado de cuento</h3>
@@ -362,7 +365,7 @@
           <p>La expedición de Willy Merkl supera el Silbersattel y queda a unos cientos de metros de la cumbre. Una tormenta de días los atrapa en la arista: mueren Merkl, Welzenbach, Wieland y seis sherpas. Antes, Alfred Drexel había muerto enfermo. Diez muertos.</p>
         </article>
       </li>
-      <li class="evento" data-year="1937" data-shot="fairy" data-zoom="1.42,1.55" data-focus="0.25,0.3" data-dim="0.62">
+      <li class="evento" data-year="1937" data-shot="fairy" data-zoom="1.42,1.55" data-focus="0.25,0.3" data-foco="0.05,0.1,0.5,0.45" data-dim="0.62">
         <div class="evento__par">
           <article class="piedra piedra--losa" data-reveal>
             <p class="piedra__etiqueta">1937 · Campo IV</p>
@@ -407,7 +410,7 @@
           <p>Reinhold Messner vuelve a la cara donde murió su hermano y la sube solo, por una línea nueva, sin compañeros ni cuerdas fijas: la primera ascensión de un ochomil en solitario de principio a fin.</p>
         </article>
       </li>
-      <li class="evento" data-year="1984" data-shot="diamir" data-zoom="1.3,1.42" data-focus="0.45,0.78" data-dim="0.5">
+      <li class="evento" data-year="1984" data-shot="diamir" data-zoom="1.3,1.42" data-focus="0.45,0.78" data-foco="0.25,0.65,0.85,0.9" data-dim="0.5">
         <article class="piedra piedra--tablilla" data-reveal>
           <p class="piedra__etiqueta">27 de junio de 1984</p>
           <h3 class="piedra__titulo">La primera mujer</h3>
@@ -428,7 +431,7 @@
           <p>Sandy Allan y Rick Allen recorren por primera vez entera la arista Mazeno —la que se ve en esta lámina desde el campo 1— y siguen hasta la cumbre el 15 de julio, tras más de dos semanas en la montaña. Piolet d'Or 2013.</p>
         </article>
       </li>
-      <li class="evento" data-year="2013" data-shot="diamir" data-zoom="1.4,1.5" data-focus="0.6,0.8" data-dim="0.72" data-dir="left">
+      <li class="evento" data-year="2013" data-shot="diamir" data-zoom="1.4,1.5" data-focus="0.6,0.8" data-foco="0.3,0.7,0.85,0.9" data-dim="0.72" data-dir="left">
         <article class="piedra piedra--tablilla" data-reveal>
           <p class="piedra__etiqueta">22 de junio de 2013 · Campo base Diamir</p>
           <h3 class="piedra__titulo">Silencio en el campo base</h3>
@@ -442,7 +445,7 @@
           <p>Simone Moro, Alex Txikon y Muhammad Ali Sadpara pisan la cumbre en pleno invierno por la ruta Kinshofer. Tamara Lunger se da la vuelta a pocos metros. Era el penúltimo ochomil sin ascensión invernal.</p>
         </article>
       </li>
-      <li class="evento" data-year="2018" data-shot="camp3" data-zoom="1.2,1.3" data-focus="0.6,0.7" data-dim="0.45">
+      <li class="evento" data-year="2018" data-shot="camp3" data-zoom="1.2,1.3" data-focus="0.6,0.7" data-foco="0.3,0.6,0.8,0.92" data-dim="0.45">
         <article class="piedra piedra--chilas" data-reveal>
           <p class="piedra__etiqueta">Enero de 2018</p>
           <h3 class="piedra__titulo">Rescate en la noche</h3>
@@ -541,7 +544,7 @@
           <p>Se cruza el glaciar y se suben canales donde caen piedras y aludes. El campo se instala al pie del muro Kinshofer, mirando a la mitad sur de la cara y a la arista Mazeno.</p>
         </article>
       </li>
-      <li class="ruta__paso" data-camp="muro" data-shot="camp1" data-zoom="1.12,1.22" data-focus="0.55,0.32" data-dim="0.25">
+      <li class="ruta__paso" data-camp="muro" data-shot="camp1" data-zoom="1.12,1.22" data-focus="0.55,0.32" data-foco="0,0,0.8,0.65" data-dim="0.25">
         <article class="piedra piedra--tablilla" data-reveal>
           <p class="piedra__etiqueta">Entre el campo 1 y el 2</p>
           <h3 class="piedra__titulo">El muro Kinshofer</h3>
@@ -562,7 +565,7 @@
           <p>Largas pendientes de nieve y hielo, expuestas a aludes. De noche, con luna, la pared norte de la arista Mazeno brilla enfrente.</p>
         </article>
       </li>
-      <li class="ruta__paso" data-camp="c4" data-shot="camp3" data-zoom="1.25,1.4" data-focus="0.55,0.3" data-dim="0.3">
+      <li class="ruta__paso" data-camp="c4" data-shot="camp3" data-zoom="1.25,1.4" data-focus="0.55,0.3" data-foco="0.25,0.28,0.9,0.72" data-dim="0.3">
         <article class="piedra piedra--tablilla" data-reveal>
           <p class="piedra__etiqueta">Campo 4</p>
           <h3 class="piedra__titulo">≈7200 m · la última tienda</h3>

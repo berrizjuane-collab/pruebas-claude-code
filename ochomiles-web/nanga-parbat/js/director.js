@@ -10,6 +10,20 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (t) => t * t * (3 - 2 * t);
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
+// Encuadre dirigido: la caja de cada lámina (fracciones de la imagen) que la cámara nunca saca de pantalla,
+// descontando la cabecera: tiendas, figuras, banderas, la cumbre. Un plano puede declarar la suya con data-foco
+// («u0,v0,u1,v1», o «no» para dejarlo libre) cuando mira a algo concreto. En vertical, la lámina apaisada no se
+// recorta a ciegas: la cámara la recorre en horizontal por la caja a lo largo del plano.
+const FOCO = {
+  fairy:  [0.15, 0.06, 0.92, 0.42],
+  rupal:  [0.12, 0.02, 0.92, 0.88],
+  diamir: [0.08, 0.05, 0.95, 0.9],
+  camp1:  [0.1, 0.05, 0.75, 0.95],
+  camp2:  [0.04, 0.25, 0.98, 0.96],
+  camp3:  [0.2, 0.3, 0.8, 0.92],
+  summit: [0, 0.3, 0.6, 0.96],
+};
+
 export class Director {
   constructor(stage, { reduced = false } = {}) {
     this.stage = stage;
@@ -32,7 +46,9 @@ export class Director {
       const d = el.dataset;
       const [z0, z1] = (d.zoom || '1,1.06').split(',').map(Number);
       const [fx, fy] = (d.focus || '0.5,0.5').split(',').map(Number);
+      const foco = d.foco === 'no' ? null : d.foco ? d.foco.split(',').map(Number) : FOCO[d.shot] || null;
       return {
+        foco,
         i, el, id: d.shot, z0, z1: this.reduced ? z0 : (z1 ?? z0), fx, fy,
         dim: Number(d.dim || 0), dir: DIRS[d.dir] || DIRS.right,
         labels: d.labels || null, route: d.route || null, cam: d.cam || null,
@@ -56,12 +72,43 @@ export class Director {
       s.len = i === 0 ? 0 : Math.max(1, Math.min(vh * 0.72, (s.end - s.start) * 0.62));
     });
     this.portrait = window.innerWidth / window.innerHeight < 1.5;
+    this.vertical = window.innerWidth / window.innerHeight < 0.8;
+    const cab = document.querySelector('.cabecera');
+    this.mg = [(cab ? cab.offsetHeight : 68) + (this.vertical ? 12 : 24), 16, 16, 16];
+  }
+
+  /** el encuadre {fx, fy, zoom} ajustado para que la caja f quede dentro, descontando los márgenes */
+  encuadrar(id, fr, f) {
+    const [iw, ih] = this.stage.size(id);
+    const W = this.stage.cssW || window.innerWidth, H = this.stage.cssH || window.innerHeight;
+    const rs = W / H, ri = iw / ih, mg = this.mg;
+    const s1x = rs > ri ? 1 : rs / ri, s1y = rs > ri ? ri / rs : 1;
+    const fu = Math.max(0.35, 1 - (mg[1] + mg[3]) / W), fv = Math.max(0.35, 1 - (mg[0] + mg[2]) / H);
+    const zoom = Math.min(fr.zoom, Math.max(1, Math.min(s1x * fu / Math.max(f[2] - f[0], 1e-3), s1y * fv / Math.max(f[3] - f[1], 1e-3))));
+    const sx = s1x / zoom, sy = s1y / zoom;
+    const eje = (o, s2, a, b, mA, mB) => { const lo = b + mB - s2, hi = a - mA; return lo <= hi ? clamp(o, lo, hi) : clamp(o, hi, lo); };
+    return {
+      id, zoom,
+      fx: eje(fr.fx - sx / 2, sx, f[0], f[2], mg[3] / W * sx, mg[1] / W * sx) + sx / 2,
+      fy: eje(fr.fy - sy / 2, sy, f[1], f[3], mg[0] / H * sy, mg[2] / H * sy) + sy / 2,
+    };
   }
 
   frame(s, k) {
     let zoom = lerp(s.z0, s.z1, easeInOut(clamp(k)));
     if (s.i === 0 && this.portrait) zoom *= 1.12;          // igual que las capas de la portada
-    return { id: s.id, fx: s.fx, fy: s.fy, zoom };
+    const fr = { id: s.id, fx: s.fx, fy: s.fy, zoom };
+    if (s.route && this.seguir) return this.seguir(s, k, fr);     // la ruta: la cámara sigue al trazo
+    const f = s.foco;
+    if (!f || !this.stage.size(s.id)) return fr;
+    if (this.vertical) {
+      const [iw, ih] = this.stage.size(s.id);
+      const sx = (this.stage.cssW / this.stage.cssH) / (iw / ih) / zoom;
+      const p = this.reduced ? 0.5 : easeInOut(clamp(k));
+      fr.fx = f[2] - f[0] > sx ? lerp(f[0] + sx / 2, f[2] - sx / 2, p) : (f[0] + f[2]) / 2;
+      return this.encuadrar(s.id, fr, [fr.fx - 0.001, f[1], fr.fx + 0.001, f[3]]);
+    }
+    return this.encuadrar(s.id, fr, f);
   }
 
   onChange(fn) { this.listeners.push(fn); }

@@ -146,12 +146,44 @@ export class Overlays {
     }
     // ruta sobre la lámina 3
     const rOn = settled && shot.route === 'diamir';
-    if (rOn) this._drawRoute(frame, clamp(k / 0.5));
+    if (rOn) this._drawRoute(frame, this.progRuta(k));
     if (this._rOn !== rOn) {
       this._rOn = rOn;
       this.route.g.style.transition = 'opacity .6s ease';
       this.route.g.setAttribute('opacity', rOn ? 1 : 0);
     }
+  }
+
+  /** cuánto de la ruta se ha dibujado a lo largo del plano: la línea avanza con el scroll y llega a la cumbre al 80 % */
+  progRuta(k) {
+    const t = clamp((k - 0.04) / 0.74);
+    return t * t * (3 - 2 * t);
+  }
+
+  /** punto de la ruta a la fracción s de su recorrido */
+  puntoRuta(s) {
+    const pts = this.route.pts, n = pts.length - 1, x = clamp(s) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i;
+    return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f];
+  }
+
+  /** La cámara de la ruta, como en el resto de la serie: se acerca al campo base, sube con la cabeza del trazo de
+      campo en campo y, al llegar a la cumbre, se abre para enseñar la ruta entera. */
+  camaraRuta(director, s, k, base) {
+    const r = this.route;
+    if (!r.pts.length) return base;
+    if (!r.caja) {
+      const us = r.pts.map((p) => p[0]), vs = r.pts.map((p) => p[1]);
+      r.caja = [Math.min(...us) - 0.05, Math.min(...vs) - 0.06, Math.max(...us) + 0.1, Math.max(...vs) + 0.04].map((v) => clamp(v));
+    }
+    const ease = (t) => t * t * (3 - 2 * t);
+    const [hu, hv] = this.puntoRuta(this.progRuta(k));
+    const dentro = director.reduced ? 1 : ease(clamp(k / 0.08)), fuera = director.reduced ? 0 : ease(clamp((k - 0.8) / 0.14));
+    const zf = director.vertical ? 1.3 : 1.65;
+    const sigue = director.encuadrar(s.id, { fx: hu, fy: hv, zoom: zf }, [hu - 0.06, hv - 0.06, hu + 0.06, hv + 0.06]);
+    const entra = { id: s.id, fx: base.fx + (sigue.fx - base.fx) * dentro, fy: base.fy + (sigue.fy - base.fy) * dentro, zoom: base.zoom + (sigue.zoom - base.zoom) * dentro };
+    if (fuera <= 0) return entra;
+    const c = r.caja, toda = director.encuadrar(s.id, { fx: (c[0] + c[2]) / 2, fy: (c[1] + c[3]) / 2, zoom: 1.6 }, c);
+    return { id: s.id, fx: entra.fx + (toda.fx - entra.fx) * fuera, fy: entra.fy + (toda.fy - entra.fy) * fuera, zoom: entra.zoom + (toda.zoom - entra.zoom) * fuera };
   }
 
   _drawRoute(frame, prog) {

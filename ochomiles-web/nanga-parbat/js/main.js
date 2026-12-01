@@ -97,6 +97,7 @@ async function boot() {
   // escenario, superposiciones, perfil
   const director = new Director(stage, { reduced });
   const overlays = new Overlays(document.querySelector('#overlay'), stage, geo);
+  director.seguir = (s, k, fr) => overlays.camaraRuta(director, s, k, fr);
   const minimap = new Minimap(document.querySelector('.minimapa'), geo);
   const perfil = new Perfil(document.querySelector('.perfil'), geo);
   const climb = escalada(perfil, geo);

@@ -97,6 +97,15 @@ main { position: relative; z-index: 3; }
 }
 .cabecera[data-state="hidden"] { transform: translateY(-100%); opacity: 0; }
 .marca { display: flex; align-items: center; gap: 12px; color: var(--np-lana); text-decoration: none; }
+.cabecera__grupo { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.volver-serie {
+  display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 8px 13px 8px 10px; border-radius: 999px;
+  border: 1px solid rgba(227, 161, 90, .55); background: rgba(27, 29, 39, .45); color: var(--np-lana2); text-decoration: none;
+  font: 500 13px/1 var(--np-sans); letter-spacing: .04em; white-space: nowrap; transition: color .3s ease, border-color .3s ease, background .3s ease;
+}
+.volver-serie svg { width: 13px; height: 13px; color: var(--np-albaricoque); }
+.volver-serie:hover, .volver-serie:focus-visible { color: var(--np-lana); border-color: var(--np-albaricoque); background: rgba(27, 29, 39, .8); }
+@media (max-width: 700px) { .volver-serie { padding: 9px; } .volver-serie span { display: none; } .cabecera__grupo { gap: 12px; } }
 .marca .sello { width: 36px; height: 36px; }
 .marca__nombre { font: 600 21px/1 var(--np-serif); letter-spacing: -.005em; }
 .marca__filete { width: 1px; height: 22px; background: var(--np-albaricoque); opacity: .8; }
@@ -349,7 +358,7 @@ h2.piedra__titulo { font-size: var(--np-h2); }
 .macizo__paso.is-on { visibility: visible; }
 .mapa { position: relative; height: 100%; display: grid; place-items: center; perspective: 1700px; }
 .mapa__tablero {
-  position: relative; height: min(84vh, 50vw * 2121 / 2000); aspect-ratio: 2000 / 2121;
+  position: relative; width: min(100%, 84vh * 2000 / 2121, 50vw); aspect-ratio: 2000 / 2121;   /* cabe en su columna también a 1024 px */
   transform-style: preserve-3d; transform-origin: 50% 60%; will-change: transform;
 }
 .mapa__tablero::before {
@@ -444,6 +453,7 @@ h2.piedra__titulo { font-size: var(--np-h2); }
 .ruta__escalada { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 1fr); gap: clamp(24px, 5vw, 96px); max-width: 1320px; margin: 0 auto; }
 .ruta__pasos { grid-column: 1; grid-row: 1; padding-bottom: 40vh; }
 .ruta__paso { min-height: 125vh; display: flex; align-items: center; }
+.ruta__paso[data-route] { min-height: 300vh; align-items: flex-start; padding-top: 22vh; }   /* tiempo para seguir la ruta de campo en campo */
 .ruta__paso .piedra { width: 100%; }
 .ruta__panel {
   grid-column: 2; grid-row: 1; position: sticky; top: 12vh; height: 76vh; align-self: start;
