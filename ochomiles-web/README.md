@@ -92,7 +92,7 @@ El círculo punteado pasa a ser un vértice, el contador sube y el índice lo en
 | `annapurna/` | `claude/affectionate-heisenberg-xpzfje` (`annapurna/`) | |
 | `k2/` | `claude/magical-cori-2fhpn0` (`k2-epitafio/`) | |
 | `nanga-parbat/` | `claude/jolly-gauss-lhe1zi` (`nanga-parbat/`) | |
-| `manaslu/` | `claude/amazing-euler-d3lnwa` (`manaslu/`) | sin la propuesta de nubes ni la versión autocontenida |
+| `manaslu/` | `claude/amazing-euler-d3lnwa` (`manaslu/`) | sin la propuesta de nubes ni la versión autocontenida; el encuadre dirigido y la vuelta a la antesala se añadieron aquí (dic. 2026): la rama de origen no los tiene |
 | `makalu/` | `claude/optimistic-mccarthy-76ssx0` (`makalu/`) | el encuadre dirigido y la vuelta a la antesala se añadieron aquí (dic. 2026): la rama de origen no los tiene |
 | `kangchenjunga/` | `main` (`kangchenjunga/site/`) | se le añadió la cabecera `<!doctype>` + `charset` + `viewport` que antes ponía la plataforma de artifacts |
 | `lhotse/` | `main` (`lhotse/`) | |

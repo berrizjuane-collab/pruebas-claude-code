@@ -224,6 +224,15 @@ main{position:relative;z-index:3;overflow-x:clip}
 @media (max-width:699px){ .campo .t-etiqueta{font-size:.84rem} }
 
 /* ---------------------------------------------------------------- altímetro */
+#volver-serie{position:fixed;z-index:6;left:calc(16px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));display:inline-flex;
+  align-items:center;gap:7px;padding:8px 14px 8px 10px;border-radius:999px;background:var(--nube);color:var(--pizarra);text-decoration:none;
+  font:500 .78rem/1 var(--font-texto);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;
+  box-shadow:0 0 0 1px var(--nube-sombra),0 6px 18px -8px rgba(59,66,80,.55);transition:background .3s var(--ease),color .3s var(--ease)}
+#volver-serie svg{width:14px;height:14px;color:var(--bandera)}
+#volver-serie:hover,#volver-serie:focus-visible{background:var(--pizarra);color:var(--nube)}
+#volver-serie:hover svg,#volver-serie:focus-visible svg{color:var(--liquen)}
+#volver-serie:focus-visible{outline:2px solid var(--bandera);outline-offset:2px}
+@media (max-width:699px){ #volver-serie{padding:9px} #volver-serie span{display:none} }
 #altimetro{position:fixed;z-index:5;right:calc(18px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);height:min(58vh,520px);width:62px;
   display:none;color:var(--nieve);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
 @media (min-width:900px){ #altimetro{display:block} }
@@ -299,6 +308,7 @@ main{position:relative;z-index:3;overflow-x:clip}
 </div>
 <div id="paso" aria-hidden="true"><i class="jiron j1"></i><i class="jiron j2"></i></div>
 
+<a id="volver-serie" href="../" aria-label="Volver a la antesala de los 14 ochomiles"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>14 ochomiles</span></a>
 <nav id="altimetro" aria-label="Altímetro: saltar a cada campo">
   <div class="riel"></div><div class="lleno" id="lleno"></div>
   <div class="marcador" id="marcador"></div>
@@ -307,7 +317,7 @@ main{position:relative;z-index:3;overflow-x:clip}
 
 <main>
 <!-- ============================================================ 0 · PORTADA -->
-<section class="ch wrap" id="portada" data-img="samagaon" data-snow="0">
+<section class="ch wrap" id="portada" data-foco=".02 .25 .98 .93" data-img="samagaon" data-snow="0">
   <div class="beat" data-shot="0.5 0.45 1.0 0.5" data-alt="3520" data-lugar="Samagaon">
     <div class="mantra tibetano portada-extra" lang="bo">ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ<small lang="sa-Latn">Om mani padme hum</small></div>
     <div class="portada-bajo">
@@ -324,7 +334,7 @@ main{position:relative;z-index:3;overflow-x:clip}
 </section>
 
 <!-- ============================================================ 1 · EL NOMBRE -->
-<section class="ch wrap" id="nombre" data-img="samagaon" data-snow="0">
+<section class="ch wrap" id="nombre" data-foco=".04 .22 .95 .9" data-img="samagaon" data-snow="0">
   <div class="beat aire" data-shot="0.5 0.47 1.04 0.5" data-alt="3520" data-pins="ngadi manaslu norte" data-lugar="Samagaon">
     <p class="sr">Desde Samagaon se ven, de izquierda a derecha, el Ngadi Chuli, el Manaslu y el Manaslu Norte.</p>
   </div>
@@ -361,7 +371,7 @@ main{position:relative;z-index:3;overflow-x:clip}
 
 <!-- ============================================================ 2 · CULTURA -->
 <section class="ch wrap" id="cultura" data-img="samagaon" data-snow="0">
-  <div class="beat" data-shot="0.27 0.80 1.5 0.66" data-alt="3520" data-lugar="Samagaon">
+  <div class="beat" data-shot="0.27 0.80 1.5 0.66" data-foco="0 .55 .42 .95" data-alt="3520" data-lugar="Samagaon">
     <header class="nube t-hero w-hero izq rv">
       <span class="ceja">El valle de Nubri</span>
       <h2>Piedras que rezan</h2>
@@ -372,7 +382,7 @@ main{position:relative;z-index:3;overflow-x:clip}
       <p>Antes de ver la montaña se ven las piedras. Los muros mani recorren el valle: lajas talladas una a una con el mantra <em>Om mani padme hum</em>, a veces pintadas, gastadas por el viento. La costumbre manda dejarlos siempre a la derecha y caminar en el sentido de las agujas del reloj, igual que se rodea un chorten o un monasterio. Así se acumula mérito sin decir una palabra.</p>
     </article>
   </div>
-  <div class="beat" data-shot="0.80 0.79 1.45 0.34" data-alt="3520" data-lugar="Samagaon">
+  <div class="beat" data-shot="0.80 0.79 1.45 0.34" data-foco=".45 .58 .96 .9" data-alt="3520" data-lugar="Samagaon">
     <article class="nube t-bloque w-bloque der rv">
       <h3>Samagaon, 3&#8239;520 m</h3>
       <p>Es el último gran pueblo antes del campo base: casas de piedra con tejados de tablillas sujetos con piedras, leña apilada en los bordes, campos de cebada y alforfón, yaks en las terrazas. Aquí se contratan porteadores y animales de carga. El valle es zona restringida y exige un permiso especial; el circuito de trekking que rodea el macizo cruza el paso de Larkya, a unos 5&#8239;100 m.</p>
@@ -381,7 +391,7 @@ main{position:relative;z-index:3;overflow-x:clip}
 </section>
 
 <!-- ============================================================ 3 · CAMPO BASE · PUJA -->
-<section class="ch wrap" id="puja" data-img="campo-base" data-snow="0.08" data-wind="0.6">
+<section class="ch wrap" id="puja" data-foco=".02 .05 .98 .95" data-img="campo-base" data-snow="0.08" data-wind="0.6">
   <div class="beat" data-shot="0.5 0.5 1.0 0.5" data-alt="4850" data-pins="manaslu norte" data-lugar="Campo Base">
     <header class="nube t-hero w-hero der rv">
       <span class="ceja">Campo Base · 4&#8239;850 m</span>
@@ -389,7 +399,7 @@ main{position:relative;z-index:3;overflow-x:clip}
       <p class="sub">La puja, antes de pisar el glaciar</p>
     </header>
   </div>
-  <div class="beat" data-shot="0.19 0.74 1.55 0.3" data-alt="4850" data-lugar="Campo Base">
+  <div class="beat" data-shot="0.19 0.74 1.55 0.3" data-foco="0 .6 .62 .98" data-alt="4850" data-lugar="Campo Base">
     <article class="nube t-bloque w-bloque der rv">
       <h3>La puja</h3>
       <p>Ninguna expedición sube sin ella. Un lama recita oraciones frente a un altar de piedras levantado en el campo base; se quema enebro, se ofrecen arroz, cebada y alcohol, y se bendicen piolets, crampones y botas. Del mástil central parten cuerdas de banderas hacia los cuatro lados. Para los sherpas es la forma de pedir permiso para subir y protección para volver.</p>
@@ -409,7 +419,7 @@ main{position:relative;z-index:3;overflow-x:clip}
 </section>
 
 <!-- ============================================================ 4 · EL MACIZO -->
-<section class="ch wrap" id="macizo" data-img="macizo" data-snow="0">
+<section class="ch wrap" id="macizo" data-foco=".08 .25 .86 .8" data-img="macizo" data-snow="0">
   <div class="beat" data-shot="0.5 0.42 1.0 0.5" data-alt="4850" data-lugar="Vista aérea">
     <header class="nube t-hero w-hero izq rv" style="align-self:end">
       <span class="ceja">Vista aérea desde el noreste</span>
@@ -481,12 +491,12 @@ main{position:relative;z-index:3;overflow-x:clip}
     <i class="beat" data-shot="0.69 0.46 1.58 0.62" data-alt="6800" data-route="c3" data-lugar="Campo 3"></i>
     <i class="beat" data-shot="0.675 0.42 1.6 0.62" data-alt="7400" data-route="c4" data-lugar="Campo 4"></i>
     <i class="beat" data-shot="0.66 0.40 1.6 0.62" data-alt="8163" data-route="cumbre" data-lugar="Cumbre"></i>
-    <i class="beat" data-shot="0.62 0.45 1.12 0.6" data-alt="8163" data-route="cumbre" data-lugar="La ruta normal"></i>
+    <i class="beat" data-shot="0.62 0.45 1.12 0.6" data-foco=".6 .28 .82 .72" data-alt="8163" data-route="cumbre" data-lugar="La ruta normal"></i>
   </div>
 </section>
 
 <!-- ============================================================ 6 · CAMPO 1 · LA MONTAÑA DE JAPÓN -->
-<section class="ch wrap" id="historia" data-img="campo-1" data-snow="0.12" data-wind="0.4">
+<section class="ch wrap" id="historia" data-foco=".08 .1 .88 .93" data-img="campo-1" data-snow="0.12" data-wind="0.4">
   <div class="beat" data-shot="0.40 0.40 1.08 0.5" data-alt="5700" data-lugar="Campo 1">
     <header class="nube t-hero w-hero der rv">
       <span class="ceja">Campo 1 · 5&#8239;700 m</span>
@@ -543,7 +553,7 @@ main{position:relative;z-index:3;overflow-x:clip}
 </section>
 
 <!-- ============================================================ 8 · CAMPO 3 · HAZAÑAS -->
-<section class="ch wrap" id="hazanas" data-img="campo-3" data-snow="0.18" data-wind="1.2">
+<section class="ch wrap" id="hazanas" data-foco=".25 .15 .96 .9" data-img="campo-3" data-snow="0.18" data-wind="1.2">
   <div class="beat" data-shot="0.42 0.42 1.06 0.62" data-alt="6800" data-lugar="Campo 3">
     <header class="nube t-hero w-hero izq rv">
       <span class="ceja">Campo 3 · 6&#8239;800 m</span>
@@ -565,7 +575,7 @@ main{position:relative;z-index:3;overflow-x:clip}
 </section>
 
 <!-- ============================================================ 9 · CAMPO 4 · ANÉCDOTAS (noche) -->
-<section class="ch wrap" id="anecdotas" data-img="campo-4" data-snow="0.42" data-wind="0.35">
+<section class="ch wrap" id="anecdotas" data-foco=".04 .45 .92 .95" data-img="campo-4" data-snow="0.42" data-wind="0.35">
   <div class="beat" data-shot="0.5 0.5 1.04 0.5" data-alt="7400" data-lugar="Campo 4">
     <header class="nube t-hero w-hero izq rv">
       <span class="ceja">Campo 4 · 7&#8239;400 m · medianoche</span>
@@ -600,7 +610,7 @@ main{position:relative;z-index:3;overflow-x:clip}
 </section>
 
 <!-- ============================================================ 10 · CUMBRE -->
-<section class="ch wrap" id="cumbre" data-img="cumbre" data-snow="0.55" data-wind="2.6">
+<section class="ch wrap" id="cumbre" data-foco=".18 .35 .82 .98" data-img="cumbre" data-snow="0.55" data-wind="2.6">
   <div class="beat corto" data-shot="0.5 0.5 1.06 0.5" data-alt="8163" data-lugar="Cumbre">
     <header class="nube t-estandarte w-estandarte izq rv">
       <span class="ceja">Cumbre · 8&#8239;163 m</span>
@@ -841,13 +851,19 @@ function go(id) {
 document.querySelectorAll('[data-salto]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.salto); }));
 
 /* ------------------------------------------------------------------ anclas (beats) */
-let anchors = [], VW = innerWidth, VH = innerHeight, MOBILE = VW < 700;
+let anchors = [], VW = innerWidth, VH = innerHeight, MOBILE = VW < 700, PORT = VW / VH < .8, MG = [64, 16, 16, 16];
 const routeCards = [...document.querySelectorAll('.ruta-tarjetas [data-campo]')];
 const pistaH = document.getElementById('pista-h');
 const secAsc = document.getElementById('ascensiones');
 let pistaMax = 0, railH = 0, measuredW = 0, measuredH = 0;
+const volver = document.getElementById('volver-serie');
 function measure(forceFit) {
-  VW = innerWidth; VH = innerHeight; MOBILE = VW < 700; measuredW = VW; measuredH = VH;
+  VW = innerWidth; VH = innerHeight; MOBILE = VW < 700; PORT = VW / VH < .8; measuredW = VW; measuredH = VH;
+  // márgenes de la caja de foco [arriba, derecha, abajo, izquierda]: la vuelta a la antesala arriba (y aire para las
+  // etiquetas de los picos) y, en escritorio, el carril del altímetro a la derecha
+  const rail = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail')) || 0;
+  const vb = volver.getBoundingClientRect();
+  MG = [vb.bottom + (MOBILE ? 12 : 30), rail ? rail + 10 : 16, 16, 16];
   ajustarNubes(forceFit);
   // las marcas de las secciones fijadas ocupan una pantalla cada una
   document.querySelectorAll('.pin').forEach(sec => {
@@ -858,7 +874,9 @@ function measure(forceFit) {
     const sec = b.closest('.ch');
     const r = b.getBoundingClientRect();
     const s = (b.dataset.shot || '0.5 0.5 1 0.5').split(/\s+/).map(Number);
+    const fo = b.dataset.foco || sec.dataset.foco, sr = sec.getBoundingClientRect();
     return {
+      f: fo ? fo.split(/\s+/).map(Number) : null, secTop: sr.top + scrollY, secH: Math.max(1, sr.height),
       y: r.top + scrollY + r.height / 2,
       img: sec.dataset.img,
       cam: { u: s[0], v: s[1], z: s[2], sx: s[3] ?? 0.5, sy: +(sec.dataset.syMovil || 0.5) },
@@ -877,16 +895,43 @@ function measure(forceFit) {
 }
 
 /* ------------------------------------------------------------------ cámara y estado */
+/* Encuadre dirigido: cada capítulo (o cada latido) declara la caja de su pintura que debe verse entera
+   (data-foco «u0 v0 u1 v1»: tiendas, figuras, banderas, picos rotulados, la ruta). El zoom se limita a lo que deja
+   verla descontando los márgenes, y el encuadre se mueve lo justo para meterla; si ni sin zoom cabe, la vista
+   queda dentro de ella. */
 function rectFor(cam, W, H) {
   const base = Math.max(W / IMG_W, H / IMG_H);
-  const z = REDUCED ? Math.min(cam.z, 1.12) : cam.z;
+  let z = REDUCED ? Math.min(cam.z, 1.12) : cam.z;
+  const f = cam.f;
+  if (f) {
+    const fu = Math.max(.35, 1 - (MG[1] + MG[3]) / W), fv = Math.max(.35, 1 - (MG[0] + MG[2]) / H);
+    const zmax = Math.min(W / (IMG_W * base) * fu / Math.max(f[2] - f[0], 1e-3), H / (IMG_H * base) * fv / Math.max(f[3] - f[1], 1e-3));
+    z = clamp(z, 1, Math.max(1, zmax));
+  }
   const dw = IMG_W * base * z, dh = IMG_H * base * z;
-  const sx = MOBILE ? 0.5 : cam.sx, sy = MOBILE ? (cam.sy ?? 0.5) : 0.5;
+  const sx = MOBILE || PORT ? 0.5 : cam.sx, sy = MOBILE ? (cam.sy ?? 0.5) : 0.5;
   let x = sx * W - cam.u * dw, y = sy * H - cam.v * dh;
+  if (f) {
+    const fw = W / dw, fh = H / dh;
+    const eje = (o, s2, a, b, mA, mB) => { const lo = b + mB - s2, hi = a - mA; return lo <= hi ? clamp(o, lo, hi) : clamp(o, hi, lo); };
+    x = -eje(-x / dw, fw, f[0], f[2], MG[3] / W * fw, MG[1] / W * fw) * dw;
+    y = -eje(-y / dh, fh, f[1], f[3], MG[0] / H * fh, MG[2] / H * fh) * dh;
+  }
   x = clamp(x, W - dw, 0); y = clamp(y, H - dh, 0);
   return [x, y, dw, dh];
 }
-function lerpCam(a, b, t) { return { u: lerp(a.u, b.u, t), v: lerp(a.v, b.v, t), z: lerp(a.z, b.z, t), sx: lerp(a.sx, b.sx, t), sy: lerp(a.sy, b.sy, t) }; }
+const lerpBox = (a, b, t) => a && b ? a.map((v, i) => lerp(v, b[i], t)) : (t < .5 ? a || b : b || a);
+function lerpCam(a, b, t) { return { u: lerp(a.u, b.u, t), v: lerp(a.v, b.v, t), z: lerp(a.z, b.z, t), sx: lerp(a.sx, b.sx, t), sy: lerp(a.sy, b.sy, t), f: lerpBox(a.f, b.f, t) }; }
+/* en vertical la pintura apaisada no se recorta a ciegas: se ve de arriba abajo y la cámara la recorre en
+   horizontal por la caja de foco a lo largo de su capítulo */
+function panU(an, s) {
+  const f = an.f;
+  const fw = VW / (IMG_W * Math.max(VW / IMG_W, VH / IMG_H));
+  if (f[2] - f[0] <= fw) return (f[0] + f[2]) / 2;
+  const p = REDUCED ? .5 : easeIO(clamp((s - an.secTop) / an.secH, 0, 1));
+  return lerp(f[0] + fw / 2, f[2] - fw / 2, p);
+}
+function camPan(an, u, f) { return { u, v: .5, z: 1, sx: .5, sy: .5, f: [u - .001, f[1], u + .001, f[3]] }; }
 
 function computeState(s) {
   let i = 0;
@@ -894,14 +939,16 @@ function computeState(s) {
   const a = anchors[i], b = anchors[Math.min(i + 1, anchors.length - 1)];
   const t = b === a ? 0 : clamp((s - a.y) / (b.y - a.y), 0, 1);
   const e = easeIO(t);
-  const st = { a, b, t, e, A: a.img, B: null, mix: 0, camA: a.cam, camB: null };
+  const ca = a.f ? { ...a.cam, f: a.f } : a.cam, cb = b.f ? { ...b.cam, f: b.f } : b.cam;
+  const pa = PORT && ca.f ? camPan(a, panU(a, s), a.f) : null, pb = PORT && cb.f ? camPan(b, panU(b, s), b.f) : null;
+  const st = { a, b, t, e, A: a.img, B: null, mix: 0, camA: pa || ca, camB: null };
   if (a.img === b.img) {
-    st.camA = lerpCam(a.cam, b.cam, e);
+    st.camA = lerpCam(pa || ca, pb || cb, e);
   } else {
     st.B = b.img;
     st.mix = REDUCED ? sstep(0.4, 0.6, t) : easeIO(clamp((t - 0.18) / 0.64, 0, 1));
-    st.camA = { ...a.cam, z: a.cam.z * (1 + 0.06 * st.mix) };
-    st.camB = { ...b.cam, z: b.cam.z * (1 + 0.08 * (1 - st.mix)) };
+    st.camA = { ...(pa || ca), z: (pa || ca).z * (1 + 0.06 * st.mix) };
+    st.camB = { ...(pb || cb), z: (pb || cb).z * (1 + 0.08 * (1 - st.mix)) };
   }
   st.alt = lerp(a.alt, b.alt, e);
   st.lugar = t < 0.5 ? a.lugar : b.lugar;
