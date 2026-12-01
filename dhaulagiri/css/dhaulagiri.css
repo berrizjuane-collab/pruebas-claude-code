@@ -72,6 +72,8 @@ sup.pv { color: var(--color-rojo-texto); font-size: .66em; margin-left: 1px; cur
 .barra .volver { justify-self: end; font: 400 13px/1 var(--fuente-texto); color: var(--color-cal-sombra); text-decoration: none;
   border: 1px solid rgba(138,123,110,.6); padding: 7px 10px 6px; border-radius: 3px; white-space: nowrap; }
 .barra .volver:hover { color: var(--color-cal); border-color: var(--color-cal); }
+.barra .volver { display: inline-flex; align-items: center; gap: 6px; padding-left: 8px; }
+.barra .volver svg { width: 13px; height: 13px; flex: none; }
 .barra .friso { position: absolute; left: 0; right: 0; bottom: 2px; height: 9px; opacity: .9;
   background: url(../letreros/friso_chorten.webp) repeat-x left center / auto 100%; transform-origin: left; transform: scaleX(var(--leido, 0)); }
 
@@ -194,6 +196,7 @@ main { position: relative; z-index: 5; }
 
 /* perfil de la ruta: fijo abajo mientras dura el capítulo */
 .cap.ruta { padding-bottom: 40vh; }
+.cap.ruta .tramo[data-paso="5"] { height: 165vh; }   /* en la cima, la cámara se abre a la ruta entera y la deja a la vista */
 .perfil { position: sticky; bottom: max(14px, env(safe-area-inset-bottom, 0px)); margin: 0; width: min(600px, 36vw); align-self: flex-start;
   background: rgba(30,25,23,.78); border: 1px solid rgba(138,123,110,.55); border-radius: 6px; padding: 10px 12px 8px;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 6; }
@@ -249,7 +252,9 @@ main { position: relative; z-index: 5; }
   .barra .logo { font-size: 18px; }
   .barra .logo span { display: none; }
   .barra .capitulo { text-align: right; font-size: 14px; }
-  .barra .volver { display: none; }
+  .barra .volver { padding: 7px; background: rgba(28,24,22,.5); }
+  .barra .volver span { display: none; }
+  .barra .volver svg { width: 15px; height: 15px; }
   .altimetro { top: calc(env(safe-area-inset-top, 0px) + 44px); bottom: auto; left: max(16px, env(safe-area-inset-left, 0px));
     right: max(16px, env(safe-area-inset-right, 0px)); width: auto; height: 34px; }
   .altimetro .cordel { left: -6px; right: -6px; top: 6px; bottom: auto; width: auto; height: 2px;
