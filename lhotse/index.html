@@ -54,6 +54,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   background:rgba(42,44,54,.86);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);
   border-bottom:1px solid rgba(166,164,162,.18);transform:translateY(0);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
 .barra.oculta{transform:translateY(calc(-100% - env(safe-area-inset-top,0px)))}
+.volver-serie{display:inline-flex;align-items:center;gap:6px;flex:none;padding:7px 12px 7px 9px;border-radius:999px;border:1px solid rgba(201,154,88,.6);
+  color:var(--crema);text-decoration:none;font:500 11px/1 var(--f-texto);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;background:rgba(42,44,54,.5)}
+.volver-serie svg{width:13px;height:13px;color:var(--ocre)}
+.volver-serie:hover,.volver-serie:focus-visible{background:var(--ocre);color:var(--noche)}
+.volver-serie:hover svg,.volver-serie:focus-visible svg{color:var(--noche)}
+@media (max-width:560px){.volver-serie span{display:none}.volver-serie{padding:8px}}
 .marca{font:600 22px/1 var(--f-display);color:var(--marmol);text-decoration:none;letter-spacing:-.005em;display:flex;align-items:baseline;gap:10px}
 .marca small{font:500 11px/1 var(--f-texto);letter-spacing:.18em;text-transform:uppercase;color:var(--ocre)}
 .barra nav{margin-left:auto;display:flex;gap:clamp(14px,2.2vw,34px)}
@@ -320,6 +326,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 </div>
 
 <header class="barra" id="barra">
+  <a class="volver-serie" href="../" aria-label="Volver a la antesala de los 14 ochomiles"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>14 ochomiles</span></a>
   <a class="marca" href="#inicio">Lhotse <small>8 516 m</small></a>
   <nav aria-label="Capítulos">
     <a href="#montana">La montaña</a>
@@ -336,7 +343,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 <main>
   <!-- ===================== INICIO ===================== -->
-  <section class="capitulo" id="inicio" data-escena="aerea" data-kb="1.04,.47,.47,1.2,.5,.43" data-capitulo="La cumbre al sur">
+  <section class="capitulo" id="inicio" data-escena="aerea" data-kb="1.04,.47,.47,1.2,.5,.43" data-foco=".2,.25,.85,.65" data-capitulo="La cumbre al sur">
     <div class="paso paso--hero">
       <div class="pieza pieza--portada" id="portada" style="--giro:-1.2deg">
         <div class="laja laja--portada"><div class="cara">
@@ -359,7 +366,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </section>
 
   <!-- ===================== I · LA MONTAÑA ===================== -->
-  <section class="capitulo" id="montana" data-escena="aerea" data-kb="1.5,.52,.4,1.68,.52,.39" data-capitulo="I · La montaña">
+  <section class="capitulo" id="montana" data-escena="aerea" data-kb="1.5,.52,.4,1.68,.52,.39" data-foco=".26,.26,.8,.62" data-capitulo="I · La montaña">
     <div class="paso paso--izq paso--corto">
       <div class="pieza pieza--partida">
         <div class="laja laja--partida"><div class="cara">
@@ -419,7 +426,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </section>
 
   <!-- ===================== II · EL NOMBRE ===================== -->
-  <section class="capitulo" id="nombre" data-escena="campo_base" data-kb="1.32,.73,.66,1.5,.76,.71" data-rotulos="0" data-capitulo="II · El nombre">
+  <section class="capitulo" id="nombre" data-escena="campo_base" data-kb="1.32,.73,.66,1.5,.76,.71" data-rotulos="0" data-foco=".1,.55,.95,.97" data-capitulo="II · El nombre">
     <div class="paso paso--izq paso--corto">
       <div class="pieza pieza--partida">
         <div class="laja laja--partida"><div class="cara">
@@ -584,7 +591,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </section>
 
   <!-- ===================== IV · GEOLOGÍA ===================== -->
-  <section class="capitulo" id="geologia" data-escena="campo2" data-kb="1.2,.55,.3,1.45,.55,.24" data-capitulo="IV · Geología">
+  <section class="capitulo" id="geologia" data-escena="campo2" data-kb="1.2,.55,.3,1.45,.55,.24" data-foco=".08,.03,.92,.87" data-capitulo="IV · Geología">
     <div class="paso paso--izq paso--corto">
       <div class="pieza pieza--partida">
         <div class="laja laja--partida"><div class="cara">
@@ -641,7 +648,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </section>
 
   <!-- ===================== V · HISTORIA ===================== -->
-  <section class="capitulo" id="historia" data-escena="campo3" data-kb="1.02,.5,.5,1.16,.56,.58" data-capitulo="V · Historia">
+  <section class="capitulo" id="historia" data-escena="campo3" data-kb="1.02,.5,.5,1.16,.56,.58" data-foco=".1,.15,.9,.98" data-capitulo="V · Historia">
     <div class="paso paso--izq paso--corto">
       <div class="pieza pieza--partida">
         <div class="laja laja--partida"><div class="cara">
@@ -705,7 +712,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </section>
 
   <!-- ===================== VI · ANÉCDOTAS ===================== -->
-  <section class="capitulo" id="anecdotas" data-escena="campo1" data-kb="1.02,.5,.42,1.18,.47,.3" data-capitulo="VI · Anécdotas">
+  <section class="capitulo" id="anecdotas" data-escena="campo1" data-kb="1.02,.5,.42,1.18,.47,.3" data-foco=".05,.15,.9,.88" data-capitulo="VI · Anécdotas">
     <div class="paso paso--izq paso--corto">
       <div class="pieza pieza--partida">
         <div class="laja laja--partida"><div class="cara">
@@ -754,7 +761,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </section>
 
   <!-- ===================== VII · LÁMINAS ===================== -->
-  <section class="capitulo" id="laminas" data-escena="aerea" data-kb="1.0,.5,.5,1.06,.52,.46" data-dim=".58" data-rotulos="0" data-capitulo="VII · Láminas">
+  <section class="capitulo" id="laminas" data-escena="aerea" data-kb="1.0,.5,.5,1.06,.52,.46" data-dim=".58" data-rotulos="0" data-foco=".2,.25,.85,.65" data-capitulo="VII · Láminas">
     <div class="paso paso--izq paso--corto">
       <div class="pieza pieza--partida">
         <div class="laja laja--partida"><div class="cara">
@@ -843,7 +850,8 @@ var ROT={
 var vw=innerWidth,vh=innerHeight,cw=1,ch=1,dpr=1;
 var limites=[].slice.call(document.querySelectorAll('[data-escena]')).map(function(el,i){
   return {el:el,k:el.dataset.escena,kb:(el.dataset.kb||'1,.5,.5,1.08,.5,.5').split(',').map(Number),dim:+(el.dataset.dim||0),
-    rot:el.dataset.rotulos!=='0'&&!!ROT[el.dataset.escena],ruta:el.dataset.modo==='ruta',i:i,top:0,len:1};
+    rot:el.dataset.rotulos!=='0'&&!!ROT[el.dataset.escena],ruta:el.dataset.modo==='ruta',i:i,top:0,len:1,
+    foco:el.dataset.foco?el.dataset.foco.split(',').map(Number):null};
 });
 var pasosRuta=[].slice.call(document.querySelectorAll('.paso--ruta')).map(function(el){
   return {el:el,est:el.dataset.est,zoom:+el.dataset.zoom||1,iris:el.dataset.iris||null,top:0,h:1,f:0};
@@ -862,6 +870,19 @@ function cover(iw,ih,zoom,fx,fy){
   return {ox:cx-fw/2,oy:cy-fh/2,fw:fw,fh:fh};
 }
 function aPantalla(t,u,v){return [(u-t.ox)/t.fw*cw,(v-t.oy)/t.fh*ch]}
+/* encuadre dirigido: como cover, pero la caja de foco f [u0,v0,u1,v1] del capítulo (tiendas, figuras, banderas,
+   cimas rotuladas) nunca sale de la pantalla, descontando la barra y el aire de los rótulos */
+function coverFoco(iw,ih,zoom,fx,fy,f){
+  var ia=iw/ih,va=cw/ch,bw,bh;
+  if(va>=ia){bw=1;bh=ia/va}else{bh=1;bw=va/ia}
+  var bar=(document.getElementById('barra')||{}).offsetHeight||56,mg=[bar+44,8,8,8];
+  var fu=Math.max(.35,1-(mg[1]+mg[3])/cw),fv=Math.max(.35,1-(mg[0]+mg[2])/ch);
+  var zmax=Math.min(bw*fu/Math.max(f[2]-f[0],1e-3),bh*fv/Math.max(f[3]-f[1],1e-3));
+  zoom=clamp(zoom,1,Math.max(1,zmax));
+  var fw=bw/zoom,fh=bh/zoom;
+  function eje(c,s2,a,b,mA,mB){var lo=b+mB-s2,hi=a-mA,x=c-s2/2;return clamp(lo<=hi?clamp(x,lo,hi):clamp(x,hi,lo),0,1-s2)}
+  return {ox:eje(fx,fw,f[0],f[2],mg[3]/cw*fw,mg[1]/cw*fw),oy:eje(fy,fh,f[1],f[3],mg[0]/ch*fh,mg[2]/ch*fh),fw:fw,fh:fh};
+}
 
 /* ------------------------------------------------ ruta: polilínea en px de la lámina */
 var RW=2400,RH=1600;
@@ -1085,7 +1106,13 @@ function pedir(){if(!pendiente)pendiente=requestAnimationFrame(cuadro)}
 function kbDe(b,y){var t=clamp((y+vh-b.top)/(b.len+vh),0,1);if(RM)t=.35;t=eio(t);var k=b.kb;return {z:lerp(k[0],k[3],t),fx:lerp(k[1],k[4],t),fy:lerp(k[2],k[5],t)}}
 function trDe(b,y){
   if(b.ruta)return cover(RW,RH,cam.zoom,cam.fx,cam.fy);
-  var e=ESC[b.k],k=kbDe(b,y);return cover(e.w,e.h,k.z,k.fx,k.fy);
+  var e=ESC[b.k],k=kbDe(b,y);
+  if(!b.foco)return cover(e.w,e.h,k.z,k.fx,k.fy);
+  if(cw/ch<.8){            /* en vertical, la lámina apaisada se recorre con un paneo por su caja de foco */
+    var t=RM?.5:eio(clamp((y+vh-b.top)/(b.len+vh),0,1));
+    return coverFoco(e.w,e.h,1,lerp(b.foco[0],b.foco[2],t),(b.foco[1]+b.foco[3])/2,[lerp(b.foco[0],b.foco[2],t)-.005,b.foco[1],lerp(b.foco[0],b.foco[2],t)+.005,b.foco[3]]);
+  }
+  return coverFoco(e.w,e.h,k.z,k.fx,k.fy,b.foco);
 }
 function cuadro(ts){
   pendiente=0;var seguir=false;
@@ -1213,7 +1240,7 @@ function interfaz(y){
   if(act!==capActual){capActual=act;var id=act?act.id:'';
     enlaces.forEach(function(a){a.classList.toggle('activo',a.getAttribute('href')==='#'+id)});
     barraAct.textContent=act?act.dataset.capitulo:'Lhotse'}
-  if(y>ultimoY+6&&y>vh*.6)barra.classList.add('oculta');else if(y<ultimoY-6)barra.classList.remove('oculta');
+  barra.classList.remove('oculta');   /* la barra (y la vuelta a la antesala) siempre a mano */
   ultimoY=y;
   var r=crono.getBoundingClientRect();cronoLinea.style.setProperty('--avance',clamp((vh*.6-r.top)/r.height,0,1).toFixed(4));
   galeriaScroll(y);
