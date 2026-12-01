@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhaulagiri · identidades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@300..900,0..1,0..100&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Martian+Mono:wght@400;600&family=Yatra+One&family=Martel:wght@400;700&family=Kalam:wght@400;700&family=Schibsted+Grotesk:wght@400;700;900&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=Courier+Prime:wght@400;700&family=Noto+Serif+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --gris: #0d0e11; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--gris); padding: 40px 0; }
+  .tarjeta { width: 1600px; margin: 0 auto 48px; border-radius: 6px; overflow: hidden; }
+  .cab { display: flex; justify-content: space-between; align-items: flex-end; padding: 34px 48px 26px; }
+  .cab .nombre { font-size: 64px; line-height: 1; }
+  .cab .angulo { text-align: right; font-size: 15px; line-height: 1.5; max-width: 760px; }
+  .hero { position: relative; height: 560px; background-size: cover; background-position: center; }
+  .hero .velo { position: absolute; inset: 0; }
+  .hero .titulo { position: absolute; left: 48px; bottom: 40px; }
+  .cuerpo { display: grid; grid-template-columns: 1fr 520px; gap: 40px; padding: 40px 48px; }
+  .paleta { display: grid; gap: 10px; align-content: start; }
+  .chip { display: grid; grid-template-columns: 58px 1fr auto; gap: 14px; align-items: center; }
+  .chip i { display: block; width: 58px; height: 40px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+  .chip b { font-weight: 600; }
+  .chip small { display: block; opacity: .75; font-size: 12.5px; margin-top: 2px; }
+  .chip code { font-size: 13px; }
+  .pie { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; padding: 0 48px 40px; font-size: 14.5px; line-height: 1.55; }
+  .pie h4 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px; opacity: .8; }
+  .aa { font-size: 13px; line-height: 1.5; }
+  .aa span { display: block; font-size: 30px; line-height: 1.15; margin-bottom: 2px; }
+
+  /* ===================== I · TETIS ===================== */
+  #tetis { background: #121519; color: #E7E4DD; font-family: 'Crimson Pro', serif; }
+  #tetis .cab .nombre { font-family: 'Geologica'; font-weight: 800; font-variation-settings: 'SHRP' 100; letter-spacing: -.01em; }
+  #tetis .cab .angulo { font-family: 'Martian Mono'; font-size: 12.5px; color: #9B978C; }
+  #tetis .hero { background-image: url(../../vista_previa/dh_02_campo_base.jpg); background-position: center 30%; }
+  #tetis .velo { background: linear-gradient(180deg, rgba(18,21,25,0) 45%, rgba(18,21,25,.92) 100%); }
+  #tetis .titulo h1 { font-family: 'Geologica'; font-weight: 900; font-variation-settings: 'SHRP' 100; font-size: 112px; line-height: .9; letter-spacing: -.02em; }
+  #tetis .titulo p { font-family: 'Martian Mono'; font-size: 15px; color: #9DB8C4; margin-top: 12px; letter-spacing: .08em; }
+  #tetis .ficha { position: relative; display: grid; grid-template-columns: 1fr 150px; gap: 34px; padding: 30px 34px 30px 92px;
+    background: #23282E; border-top: 1px solid #4B525A; }
+  #tetis .ficha::before { /* estratos finos en el borde superior */
+    content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 9px;
+    background: repeating-linear-gradient(180deg, #4B525A 0 1px, transparent 1px 3px); opacity: .9; }
+  #tetis .curvas { position: absolute; inset: 0; opacity: .16; pointer-events: none; }
+  #tetis .amonita { position: absolute; left: 26px; top: 30px; width: 46px; height: 46px; }
+  #tetis .ficha h3 { font-family: 'Geologica'; font-weight: 700; font-size: 30px; margin-bottom: 10px; }
+  #tetis .ficha p { font-size: 20px; line-height: 1.5; color: #E7E4DD; }
+  #tetis .ficha p em { color: #C6CB5C; font-style: italic; }
+  #tetis .dato { font-family: 'Martian Mono'; font-size: 12px; color: #9B978C; margin-top: 14px; letter-spacing: .04em; }
+  #tetis .columna { position: relative; height: 270px; display: grid; grid-template-rows: repeat(5, 1fr); border-left: 1px solid #4B525A; }
+  #tetis .columna div { position: relative; font-family: 'Martian Mono'; font-size: 11px; color: #9B978C; padding-left: 40px; display: flex; align-items: center; }
+  #tetis .columna div::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 28px; background: var(--c); border-bottom: 1px solid #121519; }
+  #tetis .columna .aqui { color: #E7E4DD; }
+  #tetis .columna .aqui::after { content: ''; position: absolute; left: -7px; width: 42px; height: 2px; background: #C6CB5C; top: 50%; }
+  #tetis .chip { font-family: 'Martian Mono'; font-size: 12.5px; }
+  #tetis .chip b { font-family: 'Crimson Pro'; font-size: 17px; }
+  #tetis .pie h4 { font-family: 'Martian Mono'; color: #9DB8C4; }
+  #tetis .aa span.t { font-family: 'Geologica'; font-weight: 800; font-variation-settings: 'SHRP' 100; }
+  #tetis .aa span.x { font-family: 'Crimson Pro'; }
+  #tetis .aa span.m { font-family: 'Martian Mono'; font-size: 22px; }
+
+  /* ===================== II · THAK KHOLA ===================== */
+  #thak { background: #1E1917; color: #EEE8DD; font-family: 'Martel', serif; }
+  #thak .cab .nombre { font-family: 'Yatra One'; font-size: 70px; color: #EEE8DD; }
+  #thak .cab .nombre small { font-size: 34px; color: #A8322C; margin-left: 14px; }
+  #thak .cab .angulo { font-size: 14px; color: #B9AFA4; }
+  #thak .hero { background-image: url(../../vista_previa/dh_04_campo_2.jpg); background-position: center 60%; }
+  #thak .velo { background: linear-gradient(180deg, rgba(30,25,23,0) 40%, rgba(30,25,23,.9) 100%); }
+  #thak .chorten { position: absolute; top: 0; bottom: 0; right: 64px; width: 54px; display: flex; }
+  #thak .chorten i { flex: 1; }
+  #thak .titulo h1 { font-family: 'Yatra One'; font-size: 104px; line-height: 1; color: #EEE8DD; }
+  #thak .titulo .deva { font-family: 'Yatra One'; font-size: 44px; color: #A8322C; margin-left: 6px; }
+  #thak .titulo p { font-size: 17px; color: #D8CFC3; margin-top: 6px; }
+  #thak .dhaka { height: 22px; background-color: #2B2320;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22' viewBox='0 0 44 22'%3E%3Crect width='44' height='22' fill='%232B2320'/%3E%3Cpath d='M0 11 L11 0 L22 11 L11 22 Z' fill='%23A8322C'/%3E%3Cpath d='M22 11 L33 0 L44 11 L33 22 Z' fill='%2345505C'/%3E%3Cpath d='M7 11 L11 7 L15 11 L11 15 Z' fill='%23EEE8DD'/%3E%3Cpath d='M29 11 L33 7 L37 11 L33 15 Z' fill='%2386963F'/%3E%3C/svg%3E"); }
+  #thak .letrero { position: relative; background: #EEE8DD; color: #2B2320; padding: 30px 40px 32px 46px;
+    border-radius: 3px; box-shadow: 0 0 0 6px #45505C, 0 0 0 9px #1E1917, 0 0 0 11px #8A7B6E; }
+  #thak .letrero::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px;
+    background: linear-gradient(180deg, #A8322C 0 33.3%, #EEE8DD 33.3% 66.6%, #45505C 66.6%); }
+  #thak .letrero h3 { font-family: 'Yatra One'; font-size: 34px; color: #A8322C; margin-bottom: 8px; font-weight: 400; }
+  #thak .letrero p { font-size: 17.5px; line-height: 1.75; }
+  #thak .nota { font-family: 'Kalam'; font-size: 20px; color: #45505C; margin-top: 12px; transform: rotate(-1deg); }
+  #thak .campanas { margin-top: 26px; display: flex; align-items: flex-start; position: relative; padding-top: 6px; }
+  #thak .campanas::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: #8A7B6E; }
+  #thak .campanas div { flex: 1; text-align: center; font-size: 12px; color: #B9AFA4; position: relative; }
+  #thak .campanas div i { display: block; width: 18px; height: 22px; margin: 0 auto 6px; background: #8A7B6E;
+    border-radius: 9px 9px 4px 4px; position: relative; }
+  #thak .campanas div i::after { content: ''; position: absolute; left: 6px; bottom: -6px; width: 6px; height: 8px; background: #A8322C; border-radius: 0 0 3px 3px; }
+  #thak .campanas div.aqui i { background: #EEE8DD; }
+  #thak .campanas div.aqui { color: #EEE8DD; }
+  #thak .chip { font-size: 13px; }
+  #thak .chip b { font-size: 16px; }
+  #thak .pie h4 { color: #A8322C; }
+  #thak .aa span.t { font-family: 'Yatra One'; }
+  #thak .aa span.x { font-family: 'Martel'; font-size: 24px; }
+  #thak .aa span.m { font-family: 'Kalam'; font-size: 28px; }
+
+  /* ===================== III · YETI ===================== */
+  #yeti { background: #F5F4F0; color: #121315; font-family: 'Public Sans', sans-serif; }
+  #yeti .cab { border-bottom: 3px solid #121315; }
+  #yeti .cab .nombre { font-family: 'Schibsted Grotesk'; font-weight: 900; font-size: 80px; letter-spacing: -.03em; display: flex; align-items: center; gap: 18px; }
+  #yeti .cab .nombre i { display: inline-block; width: 46px; height: 46px; background: #D52B1E; }
+  #yeti .cab .angulo { font-size: 14px; color: #44484d; }
+  #yeti .hero { background-image: url(../../vista_previa/dh_03_campo_1.jpg); background-position: center 0%; height: 700px; }
+  #yeti .velo { background: linear-gradient(90deg, rgba(245,244,240,.0) 50%, rgba(245,244,240,0) 100%); }
+  #yeti .triang { position: absolute; inset: 0; }
+  #yeti .titulo { left: 0; right: 0; bottom: 0; background: #F5F4F0; padding: 26px 48px 22px 48px; display: flex; align-items: flex-end; gap: 36px; }
+  #yeti .titulo h1 { font-family: 'Schibsted Grotesk'; font-weight: 900; font-size: 96px; line-height: .86; letter-spacing: -.04em; text-transform: uppercase; }
+  #yeti .titulo .cifra { font-family: 'Schibsted Grotesk'; font-weight: 900; font-size: 96px; line-height: .86; color: #D52B1E; letter-spacing: -.04em; }
+  #yeti .titulo .deva { font-family: 'Noto Serif Devanagari'; font-weight: 700; font-size: 30px; color: #5E7F9E; padding-bottom: 6px; }
+  #yeti .cuerpo { grid-template-columns: 1fr 520px; }
+  #yeti .telegrama { background: #E9E4D8; padding: 26px 34px 30px; position: relative; border-top: 10px solid #D52B1E;
+    box-shadow: 0 1px 0 #A9AFB4, 0 14px 30px rgba(0,0,0,.10); }
+  #yeti .telegrama .sello { font-family: 'Schibsted Grotesk'; font-weight: 700; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; display: flex; justify-content: space-between; color: #44484d; border-bottom: 1px solid #A9AFB4; padding-bottom: 10px; margin-bottom: 16px; }
+  #yeti .telegrama .tipo { font-family: 'Courier Prime'; font-size: 17.5px; line-height: 1.55; letter-spacing: .02em; text-transform: uppercase; }
+  #yeti .telegrama p.lectura { font-size: 17.5px; line-height: 1.65; margin-top: 18px; color: #2C2F33; }
+  #yeti .esfera { display: flex; gap: 22px; align-items: center; margin-top: 24px; }
+  #yeti .esfera small { font-size: 13px; color: #44484d; line-height: 1.5; }
+  #yeti .chip { font-size: 13px; }
+  #yeti .chip b { font-family: 'Schibsted Grotesk'; font-size: 16px; }
+  #yeti .chip i { box-shadow: inset 0 0 0 1px rgba(0,0,0,.16); }
+  #yeti .pie h4 { font-family: 'Schibsted Grotesk'; color: #D52B1E; opacity: 1; }
+  #yeti .aa span.t { font-family: 'Schibsted Grotesk'; font-weight: 900; letter-spacing: -.03em; }
+  #yeti .aa span.x { font-family: 'Public Sans'; font-size: 24px; }
+  #yeti .aa span.m { font-family: 'Courier Prime'; font-size: 26px; }
+</style>
+</head>
+<body>
+
+<!-- ============================ I · TETIS ============================ -->
+<section class="tarjeta" id="tetis">
+  <div class="cab">
+    <div class="nombre">I · Tetis</div>
+    <div class="angulo">LA MONTAÑA · forma, roca y hielo<br>una pared de caliza que fue fondo de mar</div>
+  </div>
+  <div class="hero">
+    <div class="velo"></div>
+    <div class="titulo">
+      <h1>DHAULAGIRI I</h1>
+      <p>8 167 m · 28.698 N 83.489 E · CALIZA DEL TETIS</p>
+    </div>
+  </div>
+  <div class="cuerpo">
+    <div class="ficha">
+      <svg class="curvas" viewBox="0 0 900 300" preserveAspectRatio="none">
+        <g fill="none" stroke="#9DB8C4" stroke-width="1">
+          <path d="M-10 250 C 150 210, 260 280, 420 230 S 700 170, 910 210"/>
+          <path d="M-10 215 C 140 180, 280 240, 430 195 S 690 140, 910 175"/>
+          <path d="M-10 180 C 160 150, 300 205, 450 160 S 700 110, 910 140"/>
+          <path d="M-10 145 C 170 120, 320 170, 470 125 S 710 80, 910 105"/>
+          <path d="M-10 110 C 180 90, 340 135, 490 92 S 720 52, 910 72"/>
+          <path d="M-10 75 C 190 60, 360 100, 510 60 S 730 25, 910 40"/>
+        </g>
+      </svg>
+      <svg class="amonita" viewBox="0 0 48 48" fill="none" stroke="#C6CB5C" stroke-width="1.6">
+        <path d="M24 24 m0 -2 a2 2 0 1 1 -2 2 a4 4 0 1 1 4 4 a7 7 0 1 1 -7 -7 a11 11 0 1 1 11 11 a16 16 0 1 1 -16 -16"/>
+        <g stroke-width=".8" opacity=".8"><path d="M24 8 v5 M37 14 l-3 4 M40 27 h-5 M33 39 l-3 -4 M16 40 l2 -5 M8 30 l5 -2 M9 16 l4 3"/></g>
+      </svg>
+      <div>
+        <h3>La montaña que fue mar</h3>
+        <p>La caliza que hoy corta el viento a 8 167 m se formó en el fondo de un océano, el <em>Tetis</em>, que se cerró cuando la India chocó con Asia. Por eso el Kali Gandaki, al pie de la cara este, todavía arrastra amonitas negras: los <em>shaligram</em> que los peregrinos llevan a Muktinath.</p>
+        <div class="dato">CB 4 700 · C1 5 850 · C2 6 500 · C3 7 300 · CIMA 8 167 m</div>
+      </div>
+      <div class="columna">
+        <div style="--c:#E7E4DD">CIMA 8 167</div>
+        <div style="--c:#9DB8C4">C3 7 300</div>
+        <div class="aqui" style="--c:#8E8B83">C2 6 500</div>
+        <div style="--c:#4B525A">C1 5 850</div>
+        <div style="--c:#2E3339">CB 4 700</div>
+      </div>
+    </div>
+    <div class="paleta">
+      <div class="chip"><i style="background:#121519"></i><div><b>Pizarra del Tetis</b><small>fondo</small></div><code>#121519</code></div>
+      <div class="chip"><i style="background:#23282E"></i><div><b>Caliza mojada</b><small>contenedores y paneles</small></div><code>#23282E</code></div>
+      <div class="chip"><i style="background:#4B525A"></i><div><b>Esquisto</b><small>líneas, estratos, curvas de nivel</small></div><code>#4B525A</code></div>
+      <div class="chip"><i style="background:#9B978C"></i><div><b>Fósil</b><small>texto secundario, cifras</small></div><code>#9B978C</code></div>
+      <div class="chip"><i style="background:#E7E4DD"></i><div><b>Nieve vieja</b><small>texto principal</small></div><code>#E7E4DD</code></div>
+      <div class="chip"><i style="background:#9DB8C4"></i><div><b>Serac</b><small>acento frío: altímetro, rótulos de cota</small></div><code>#9DB8C4</code></div>
+      <div class="chip"><i style="background:#C6CB5C"></i><div><b>Liquen</b><small>acento vivo: ruta, enlaces, «estás aquí»</small></div><code>#C6CB5C</code></div>
+    </div>
+  </div>
+  <div class="pie">
+    <div><h4>Tipografía</h4><div class="aa">
+      <span class="t">Geologica</span>títulos · eje «Sharpness» al máximo: cortes de cincel
+      <span class="x" style="margin-top:10px">Crimson Pro</span>texto · serifa clásica, larga lectura
+      <span class="m" style="margin-top:10px">Martian Mono</span>cifras, cotas y coordenadas</div></div>
+    <div><h4>Firma visual</h4>El altímetro es una <b>columna estratigráfica</b>: cada campo es un estrato y el scroll sube por ella. Los capítulos se abren con una <b>amonita</b> (el shaligram), los contenedores son <b>fichas de campo</b> con estratos en el canto y curvas de nivel al fondo, y la ruta se dibuja en verde liquen.</div>
+    <div><h4>Por qué</h4>Es la montaña sola, sin gente: la pared de 3 400 m sobre el Chhonbardan, la roca oscura de una «montaña blanca» y el hielo de sus seracs. La paleta sale de la propia lámina: pizarra, nieve vieja y hielo, más el único color vivo que crece a esa altura.</div>
+  </div>
+</section>
+
+<!-- ============================ II · THAK KHOLA ============================ -->
+<section class="tarjeta" id="thak">
+  <div class="cab">
+    <div class="nombre">II · Thak Khola<small>थाक खोला</small></div>
+    <div class="angulo">SU GENTE · thakalis, magares, porteadores · Myagdi y Mustang<br>la ruta de la sal, las casas encaladas, la tela dhaka</div>
+  </div>
+  <div class="hero">
+    <div class="velo"></div>
+    <div class="chorten"><i style="background:#A8322C"></i><i style="background:#EEE8DD"></i><i style="background:#45505C"></i></div>
+    <div class="titulo">
+      <h1>Dhaulagiri <span class="deva">धौलागिरि</span></h1>
+      <p>8 167 m · entre el Myagdi y el Kali Gandaki</p>
+    </div>
+  </div>
+  <div class="dhaka"></div>
+  <div class="cuerpo">
+    <div>
+      <div class="letrero">
+        <h3>La ruta de la sal</h3>
+        <p>En Tukuche, a los pies del Dhaulagiri, las caravanas de mulas bajaban la sal del Tíbet hacia el sur. Los thakalis hicieron de ese comercio su oficio, y hoy sirven el dal bhat en las casas encaladas de Marpha, entre manzanos. Al otro lado de la montaña, los magares del Myagdi cargan y guían las expediciones.</p>
+        <div class="nota">— namaste! dal bhat · chiya · rakshi de manzana</div>
+      </div>
+      <div class="campanas">
+        <div><i></i>Tatopani<br>1 190</div><div><i></i>Tukuche<br>2 590</div><div><i></i>CB<br>4 700</div>
+        <div><i></i>C1<br>5 850</div><div class="aqui"><i></i>C2<br>6 500</div><div><i></i>C3<br>7 300</div><div><i></i>Cima<br>8 167</div>
+      </div>
+    </div>
+    <div class="paleta">
+      <div class="chip"><i style="background:#1E1917"></i><div><b>Humo de enebro</b><small>fondo (cocinas de leña, vigas ahumadas)</small></div><code>#1E1917</code></div>
+      <div class="chip"><i style="background:#EEE8DD"></i><div><b>Cal de Marpha</b><small>letreros, paneles, texto sobre oscuro</small></div><code>#EEE8DD</code></div>
+      <div class="chip"><i style="background:#2B2320"></i><div><b>Hollín</b><small>texto sobre claro</small></div><code>#2B2320</code></div>
+      <div class="chip"><i style="background:#A8322C"></i><div><b>Rojo de chorten</b><small>acento principal, títulos, la ruta</small></div><code>#A8322C</code></div>
+      <div class="chip"><i style="background:#45505C"></i><div><b>Pizarra de tejado</b><small>marcos, tercera franja del chorten</small></div><code>#45505C</code></div>
+      <div class="chip"><i style="background:#86963F"></i><div><b>Manzano</b><small>acento secundario, datos de valle</small></div><code>#86963F</code></div>
+      <div class="chip"><i style="background:#8A7B6E"></i><div><b>Lana de yak</b><small>líneas, cuerdas, texto terciario</small></div><code>#8A7B6E</code></div>
+    </div>
+  </div>
+  <div class="pie">
+    <div><h4>Tipografía</h4><div class="aa">
+      <span class="t">Yatra One · धौलागिरि</span>títulos · pincel grueso, latín y devanagari
+      <span class="x" style="margin-top:10px">Martel</span>texto · serifa con devanagari para los nombres
+      <span class="m" style="margin-top:10px">Kalam</span>notas a mano: menús de lodge, cuaderno del porteador</div></div>
+    <div><h4>Firma visual</h4>Los textos van en <b>letreros de lodge pintados a mano</b> (cal, marco de pizarra y la franja roja-blanca-gris de los chortens). Los capítulos se separan con una cinta de <b>tela dhaka</b>, y el altímetro es una <b>ristra de campanillas de mula</b>: del Kali Gandaki a la cima, una por campo.</div>
+    <div><h4>Por qué</h4>El Dhaulagiri visto desde los que viven a sus pies: el comercio de la sal que hizo ricos a los thakalis de Tukuche, los manzanos de Marpha, los magares del Myagdi. Es cálido y humano, con la misma lógica de contenedor cultural que el G I (tallas) y el G II (carga).</div>
+  </div>
+</section>
+
+<!-- ============================ III · YETI ============================ -->
+<section class="tarjeta" id="yeti">
+  <div class="cab">
+    <div class="nombre"><i></i>III · Yeti</div>
+    <div class="angulo">SU HISTORIA · la «montaña blanca» · 1808, la más alta del mundo · 1960, la primera ascensión<br>modernismo suizo de 1960, telegramas de expedición y el avión que subió al collado</div>
+  </div>
+  <div class="hero">
+    <svg class="triang" viewBox="0 0 1600 700" preserveAspectRatio="none">
+      <g stroke="#D52B1E" stroke-width="2" fill="none">
+        <path d="M150 520 L784 70 L1450 470 Z" stroke-dasharray="10 8"/>
+        <path d="M784 70 L784 540" stroke-dasharray="3 7"/>
+      </g>
+      <g fill="#D52B1E"><rect x="778" y="64" width="12" height="12"/><rect x="144" y="514" width="12" height="12"/><rect x="1444" y="464" width="12" height="12"/></g>
+      <text x="806" y="62" font-family="Courier Prime" font-size="18" fill="#F5F4F0">8 167 m · 1808: ¿LA MÁS ALTA DEL MUNDO?</text>
+    </svg>
+    <div class="titulo">
+      <h1>Dhaulagiri</h1><div class="cifra">1960</div><div class="deva">धवलगिरि · montaña blanca</div>
+    </div>
+  </div>
+  <div class="cuerpo">
+    <div>
+      <div class="telegrama">
+        <div class="sello"><span>Telegrama · Expedición suiza al Dhaulagiri</span><span>Katmandú · 1960</span></div>
+        <div class="tipo">13 MAYO STOP CUMBRE ALCANZADA STOP DIEMBERGER DIENER FORRER SCHELBERT NAWANG DORJE NIMA DORJE STOP EL YETI DEJO CARGAS EN COLLADO NORESTE STOP</div>
+        <p class="lectura">En 1808 los topógrafos británicos la midieron y la tuvieron por la montaña más alta del mundo, hasta que en 1838 el Kangchenjunga le quitó el puesto. En 1960, un pequeño avión suizo, el Pilatus Porter «Yeti», llevó cargas y hombres hasta el collado noreste, y el 13 de mayo seis hombres pisaron por fin la cima de la «montaña blanca».</p>
+      </div>
+      <div class="esfera">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="56" fill="#121315"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#2C2F33" stroke-width="10"/>
+          <g stroke="#F5F4F0" stroke-width="2">
+            <path d="M60 10 v8"/><path d="M103 35 l-7 4"/><path d="M103 85 l-7 -4"/><path d="M60 110 v-8"/><path d="M17 85 l7 -4"/><path d="M17 35 l7 4"/>
+          </g>
+          <path d="M60 60 L92 28" stroke="#D52B1E" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="60" cy="60" r="5" fill="#D52B1E"/>
+          <text x="60" y="84" text-anchor="middle" font-family="Schibsted Grotesk" font-weight="700" font-size="11" fill="#F5F4F0">6 500</text>
+        </svg>
+        <small>El altímetro es la esfera de un instrumento de cabina: la aguja gira con el scroll y marca la cota de cada lámina. Los números grandes y la retícula vienen de los carteles suizos de 1960.</small>
+      </div>
+    </div>
+    <div class="paleta">
+      <div class="chip"><i style="background:#F5F4F0"></i><div><b>Blanco montaña</b><small>fondo: «dhavala», el blanco deslumbrante</small></div><code>#F5F4F0</code></div>
+      <div class="chip"><i style="background:#121315"></i><div><b>Tinta tipográfica</b><small>texto, titulares</small></div><code>#121315</code></div>
+      <div class="chip"><i style="background:#D52B1E"></i><div><b>Rojo suizo</b><small>acento único: cifras, marcas, la ruta</small></div><code>#D52B1E</code></div>
+      <div class="chip"><i style="background:#E9E4D8"></i><div><b>Papel de telegrama</b><small>contenedores</small></div><code>#E9E4D8</code></div>
+      <div class="chip"><i style="background:#A9AFB4"></i><div><b>Aluminio del Porter</b><small>filetes, secundarios</small></div><code>#A9AFB4</code></div>
+      <div class="chip"><i style="background:#5E7F9E"></i><div><b>Curva de nivel</b><small>mapas, triangulación, devanagari</small></div><code>#5E7F9E</code></div>
+      <div class="chip"><i style="background:#2C2F33"></i><div><b>Grafito</b><small>capítulos de noche (C3)</small></div><code>#2C2F33</code></div>
+    </div>
+  </div>
+  <div class="pie">
+    <div><h4>Tipografía</h4><div class="aa">
+      <span class="t">Schibsted Grotesk</span>títulos · grotesca de cartel, en negra y caja alta
+      <span class="x" style="margin-top:10px">Public Sans</span>texto · neutra, a la suiza
+      <span class="m" style="margin-top:10px">Courier Prime</span>telegramas y diario de expedición
+      <span style="font-family:'Noto Serif Devanagari';font-weight:700;font-size:26px;margin-top:10px">धवलगिरि</span>acento: la etimología, Noto Serif Devanagari</div></div>
+    <div><h4>Firma visual</h4>Una <b>retícula suiza</b> (cifras enormes, un cuadrado rojo como única marca). Los contenedores son <b>telegramas mecanografiados</b> de la expedición. Sobre las láminas se trazan las <b>líneas de triangulación</b> de 1808 entre las cimas, y el altímetro es la <b>esfera de cabina</b> del avión.</div>
+    <div><h4>Por qué</h4>Es lo más propio del Dhaulagiri: fue «la más alta» durante treinta años y su primera ascensión se apoyó en un avión que aterrizó en el collado. Además es la primera identidad clara de la serie: el blanco de la montaña blanca como página.</div>
+  </div>
+</section>
+
+</body>
+</html>

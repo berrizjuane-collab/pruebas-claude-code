@@ -1,0 +1,537 @@
+{
+ "_leeme": "Imágenes a 2x: úsense a la mitad de su tamaño en px CSS. zona_segura.pct = [x, y, ancho, alto] en % de la imagen. Los tablones de 9 cortes llevan su regla border-image.",
+ "cartel_portada": {
+  "archivo": "cartel_portada.webp",
+  "px": [
+   2380,
+   1270
+  ],
+  "css_px": [
+   1190,
+   635
+  ],
+  "kb": 274,
+  "zona_segura": {
+   "px": [
+    477,
+    425,
+    1425,
+    609
+   ],
+   "pct": [
+    20.04,
+    33.46,
+    59.87,
+    47.95
+   ]
+  },
+  "nota": "entrada: título, cota y lema"
+ },
+ "flecha_cal_der": {
+  "archivo": "flecha_cal_der.webp",
+  "px": [
+   1600,
+   460
+  ],
+  "css_px": [
+   800,
+   230
+  ],
+  "kb": 61,
+  "zona_segura": {
+   "px": [
+    180,
+    90,
+    1109,
+    269
+   ],
+   "pct": [
+    11.25,
+    19.57,
+    69.31,
+    58.48
+   ]
+  },
+  "nota": "navegación: destino y cota"
+ },
+ "flecha_cal_izq": {
+  "archivo": "flecha_cal_izq.webp",
+  "px": [
+   1600,
+   460
+  ],
+  "css_px": [
+   800,
+   230
+  ],
+  "kb": 60,
+  "zona_segura": {
+   "px": [
+    310,
+    90,
+    1109,
+    269
+   ],
+   "pct": [
+    19.38,
+    19.57,
+    69.31,
+    58.48
+   ]
+  },
+  "nota": "navegación: destino y cota"
+ },
+ "flecha_rojo_der": {
+  "archivo": "flecha_rojo_der.webp",
+  "px": [
+   1600,
+   460
+  ],
+  "css_px": [
+   800,
+   230
+  ],
+  "kb": 51,
+  "zona_segura": {
+   "px": [
+    180,
+    90,
+    1109,
+    269
+   ],
+   "pct": [
+    11.25,
+    19.57,
+    69.31,
+    58.48
+   ]
+  },
+  "nota": "navegación: destino y cota"
+ },
+ "flecha_rojo_izq": {
+  "archivo": "flecha_rojo_izq.webp",
+  "px": [
+   1600,
+   460
+  ],
+  "css_px": [
+   800,
+   230
+  ],
+  "kb": 49,
+  "zona_segura": {
+   "px": [
+    310,
+    90,
+    1109,
+    269
+   ],
+   "pct": [
+    19.38,
+    19.57,
+    69.31,
+    58.48
+   ]
+  },
+  "nota": "navegación: destino y cota"
+ },
+ "friso_chorten": {
+  "archivo": "friso_chorten.webp",
+  "px": [
+   1600,
+   140
+  ],
+  "css_px": [
+   800,
+   70
+  ],
+  "kb": 15,
+  "periodo": 400,
+  "css": "background: url(friso_chorten.webp) repeat-x center / auto 100%;",
+  "repetir": "x"
+ },
+ "letrero_cal_chorten": {
+  "archivo": "letrero_cal_chorten.webp",
+  "px": [
+   1640,
+   1040
+  ],
+  "css_px": [
+   820,
+   520
+  ],
+  "kb": 154,
+  "zona_segura": {
+   "px": [
+    342,
+    325,
+    1132,
+    529
+   ],
+   "pct": [
+    20.85,
+    31.25,
+    69.02,
+    50.87
+   ]
+  },
+  "nota": "apertura de capítulo: campo, cota y lugar"
+ },
+ "letrero_cal_gastado": {
+  "archivo": "letrero_cal_gastado.webp",
+  "px": [
+   1640,
+   1040
+  ],
+  "css_px": [
+   820,
+   520
+  ],
+  "kb": 136,
+  "zona_segura": {
+   "px": [
+    165,
+    325,
+    1309,
+    529
+   ],
+   "pct": [
+    10.06,
+    31.25,
+    79.82,
+    50.87
+   ]
+  },
+  "nota": "apertura de capítulo: campo, cota y lugar"
+ },
+ "letrero_cal_nuevo": {
+  "archivo": "letrero_cal_nuevo.webp",
+  "px": [
+   1640,
+   1040
+  ],
+  "css_px": [
+   820,
+   520
+  ],
+  "kb": 124,
+  "zona_segura": {
+   "px": [
+    165,
+    325,
+    1309,
+    529
+   ],
+   "pct": [
+    10.06,
+    31.25,
+    79.82,
+    50.87
+   ]
+  },
+  "nota": "apertura de capítulo: campo, cota y lugar"
+ },
+ "letrero_madera_gastado": {
+  "archivo": "letrero_madera_gastado.webp",
+  "px": [
+   1640,
+   1040
+  ],
+  "css_px": [
+   820,
+   520
+  ],
+  "kb": 110,
+  "zona_segura": {
+   "px": [
+    165,
+    325,
+    1309,
+    529
+   ],
+   "pct": [
+    10.06,
+    31.25,
+    79.82,
+    50.87
+   ]
+  },
+  "nota": "apertura de capítulo: campo, cota y lugar"
+ },
+ "letrero_pizarra_chorten": {
+  "archivo": "letrero_pizarra_chorten.webp",
+  "px": [
+   1640,
+   1040
+  ],
+  "css_px": [
+   820,
+   520
+  ],
+  "kb": 100,
+  "zona_segura": {
+   "px": [
+    342,
+    325,
+    1132,
+    529
+   ],
+   "pct": [
+    20.85,
+    31.25,
+    69.02,
+    50.87
+   ]
+  },
+  "nota": "apertura de capítulo: campo, cota y lugar"
+ },
+ "letrero_pizarra_gastado": {
+  "archivo": "letrero_pizarra_gastado.webp",
+  "px": [
+   1640,
+   1040
+  ],
+  "css_px": [
+   820,
+   520
+  ],
+  "kb": 91,
+  "zona_segura": {
+   "px": [
+    165,
+    325,
+    1309,
+    529
+   ],
+   "pct": [
+    10.06,
+    31.25,
+    79.82,
+    50.87
+   ]
+  },
+  "nota": "apertura de capítulo: campo, cota y lugar"
+ },
+ "letrero_pizarra_nuevo": {
+  "archivo": "letrero_pizarra_nuevo.webp",
+  "px": [
+   1640,
+   1040
+  ],
+  "css_px": [
+   820,
+   520
+  ],
+  "kb": 75,
+  "zona_segura": {
+   "px": [
+    165,
+    325,
+    1309,
+    529
+   ],
+   "pct": [
+    10.06,
+    31.25,
+    79.82,
+    50.87
+   ]
+  },
+  "nota": "apertura de capítulo: campo, cota y lugar"
+ },
+ "letrero_rojo_gastado": {
+  "archivo": "letrero_rojo_gastado.webp",
+  "px": [
+   1640,
+   1040
+  ],
+  "css_px": [
+   820,
+   520
+  ],
+  "kb": 110,
+  "zona_segura": {
+   "px": [
+    165,
+    325,
+    1309,
+    529
+   ],
+   "pct": [
+    10.06,
+    31.25,
+    79.82,
+    50.87
+   ]
+  },
+  "nota": "apertura de capítulo: campo, cota y lugar"
+ },
+ "pizarra_menu": {
+  "archivo": "pizarra_menu.webp",
+  "px": [
+   1420,
+   1190
+  ],
+  "css_px": [
+   710,
+   595
+  ],
+  "kb": 106,
+  "zona_segura": {
+   "px": [
+    167,
+    277,
+    1085,
+    685
+   ],
+   "pct": [
+    11.76,
+    23.28,
+    76.41,
+    57.56
+   ]
+  },
+  "nota": "anécdotas en Kalam, a tiza"
+ },
+ "tablilla_cal": {
+  "archivo": "tablilla_cal.webp",
+  "px": [
+   720,
+   710
+  ],
+  "css_px": [
+   360,
+   355
+  ],
+  "kb": 47,
+  "zona_segura": {
+   "px": [
+    97,
+    227,
+    525,
+    355
+   ],
+   "pct": [
+    13.47,
+    31.97,
+    72.92,
+    50.0
+   ]
+  },
+  "nota": "una cifra con su rótulo"
+ },
+ "tablilla_pizarra": {
+  "archivo": "tablilla_pizarra.webp",
+  "px": [
+   720,
+   710
+  ],
+  "css_px": [
+   360,
+   355
+  ],
+  "kb": 33,
+  "zona_segura": {
+   "px": [
+    97,
+    227,
+    525,
+    355
+   ],
+   "pct": [
+    13.47,
+    31.97,
+    72.92,
+    50.0
+   ]
+  },
+  "nota": "una cifra con su rótulo"
+ },
+ "tablilla_rojo": {
+  "archivo": "tablilla_rojo.webp",
+  "px": [
+   720,
+   710
+  ],
+  "css_px": [
+   360,
+   355
+  ],
+  "kb": 38,
+  "zona_segura": {
+   "px": [
+    97,
+    227,
+    525,
+    355
+   ],
+   "pct": [
+    13.47,
+    31.97,
+    72.92,
+    50.0
+   ]
+  },
+  "nota": "una cifra con su rótulo"
+ },
+ "tablon_cal_9": {
+  "archivo": "tablon_cal_9.webp",
+  "px": [
+   532,
+   532
+  ],
+  "css_px": [
+   266,
+   266
+  ],
+  "kb": 27,
+  "zona_segura": {
+   "nota": "todo el contenido del bloque; el corte ya deja el marco fuera",
+   "padding_css_px": 46
+  },
+  "corte": 116,
+  "margen": 40,
+  "periodo": 300,
+  "css": "border-image: url(tablon_cal_9.webp) 116 fill / 58px round; border-image-outset: 20px;"
+ },
+ "tablon_madera_9": {
+  "archivo": "tablon_madera_9.webp",
+  "px": [
+   532,
+   532
+  ],
+  "css_px": [
+   266,
+   266
+  ],
+  "kb": 20,
+  "zona_segura": {
+   "nota": "todo el contenido del bloque; el corte ya deja el marco fuera",
+   "padding_css_px": 46
+  },
+  "corte": 116,
+  "margen": 40,
+  "periodo": 300,
+  "css": "border-image: url(tablon_madera_9.webp) 116 fill / 58px round; border-image-outset: 20px;"
+ },
+ "tablon_pizarra_9": {
+  "archivo": "tablon_pizarra_9.webp",
+  "px": [
+   532,
+   532
+  ],
+  "css_px": [
+   266,
+   266
+  ],
+  "kb": 18,
+  "zona_segura": {
+   "nota": "todo el contenido del bloque; el corte ya deja el marco fuera",
+   "padding_css_px": 46
+  },
+  "corte": 116,
+  "margen": 40,
+  "periodo": 300,
+  "css": "border-image: url(tablon_pizarra_9.webp) 116 fill / 58px round; border-image-outset: 20px;"
+ }
+}

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thak Khola · muestrario</title>
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="plantillas/letreros.css">
+<style>
+  /* Muestrario de la identidad «Thak Khola»: una columna; cada familia de letrero con texto real en su zona segura. */
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--color-humo); color: var(--color-cal); font: 400 var(--tamano-m) / var(--interlineado-texto) var(--fuente-texto); }
+  .pag { max-width: 1120px; margin: 0 auto; padding-block: 40px 96px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: grid; gap: 64px; }
+  h2 { font: 400 var(--tamano-xl) / var(--interlineado-titulo) var(--fuente-titulo); color: var(--color-cal); text-wrap: balance; }
+  h2 small { display: block; font: 400 var(--tamano-s) / 1.4 var(--fuente-mano); color: var(--color-yak); margin-top: 6px; }
+  .nota { color: var(--color-cal-sombra); max-width: 66ch; font-size: var(--tamano-s); }
+  .friso { height: 36px; background: url(plantillas/friso_chorten.webp) repeat-x center / auto 100%; }
+  .rejilla { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: end; }
+  .pie { font: 400 var(--tamano-xs) / 1.4 var(--fuente-texto); color: var(--color-yak); margin-top: 8px; text-align: center; }
+
+  /* texto dentro de los letreros: tamaños en cqw (relativos al ancho del letrero) */
+  .lt .sobre { font: 400 4.4cqw/1.1 var(--fuente-mano); }
+  .lt .nom { font: 400 9.6cqw/1 var(--fuente-titulo); }
+  .lt .cota { font: 400 5.6cqw/1.1 var(--fuente-titulo); margin-top: 1.2cqw; }
+  .lt .bajo { font: 400 2.9cqw/1.3 var(--fuente-texto); margin-top: 1.2cqw; }
+  .claro { color: var(--color-hollin); } .claro .nom { color: var(--color-rojo); } .claro .sobre, .claro .bajo { color: var(--color-pizarra); }
+  .oscuro { color: var(--color-cal); text-shadow: 0.25cqw 0.25cqw 0 rgba(0,0,0,.35); }
+  .oscuro .cota { color: #F2C9C4; }
+  .rojo-p { color: var(--color-cal); text-shadow: 0.25cqw 0.25cqw 0 rgba(0,0,0,.3); }
+
+  .portada .nom { font-size: 8.4cqw; white-space: nowrap; }
+  .portada .sobre { font-size: 3.0cqw; }
+  .portada .deva { font: 400 3.8cqw/1.25 var(--fuente-titulo); color: var(--color-rojo); }
+  .portada .bajo { font-size: 2.0cqw; }
+
+  .tablilla .nom { font-size: 17cqw; } .tablilla .bajo { font-size: 6.2cqw; }
+  .flecha .nom { font-size: 7.4cqw; } .flecha .bajo { font-size: 3.6cqw; margin-top: .3cqw; }
+  .menu { color: var(--color-tiza); text-align: left; align-items: flex-start; }
+  .menu .sobre { font-size: 3.6cqw; color: #F2C9C4; }
+  .menu p { font: 400 4.1cqw/1.42 var(--fuente-mano); margin-top: 1.4cqw; }
+
+  .tablon { padding: 4px 10px; color: var(--color-hollin); }
+  .tablon h3 { font: 400 var(--tamano-l) / 1.1 var(--fuente-titulo); color: var(--color-rojo); margin-bottom: 8px; }
+  .tablon p { max-width: 62ch; }
+  .tablon[data-p="tablon_pizarra_9"], .tablon[data-p="tablon_madera_9"] { color: var(--color-cal); }
+  .tablon[data-p="tablon_pizarra_9"] h3, .tablon[data-p="tablon_madera_9"] h3 { color: #F2C9C4; }
+
+  .paleta { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .chip { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; font-size: var(--tamano-xs); line-height: 1.35; }
+  .chip i { height: 40px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  .chip b { display: block; font-size: var(--tamano-s); }
+  .chip code { color: var(--color-yak); }
+  .tipos { display: grid; gap: 18px; }
+  .tipos div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; border-top: 1px solid var(--color-pizarra); padding-top: 12px; }
+  .tipos .m1 { font: 400 var(--tamano-xxl) / 1 var(--fuente-titulo); }
+  .tipos .m2 { font: 400 var(--tamano-l) / 1.6 var(--fuente-texto); }
+  .tipos .m3 { font: 400 var(--tamano-l) / 1.3 var(--fuente-mano); }
+  .tipos small { color: var(--color-yak); font-size: var(--tamano-xs); }
+  pre { background: var(--color-humo-2); padding: 16px; border-radius: 6px; overflow-x: auto; font-size: 13px; line-height: 1.5; color: var(--color-cal-sombra); }
+</style>
+</head>
+<body>
+<main class="pag">
+
+  <header>
+    <div class="lt portada claro" data-p="cartel_portada" role="img" aria-label="Cartel de entrada: Dhaulagiri I">
+      <div class="lt-zona">
+        <span class="sobre">bienvenidos a la montaña blanca</span>
+        <span class="nom">Dhaulagiri I</span>
+        <span class="deva" lang="ne">धौलागिरि</span>
+        <span class="bajo">8 167 m · Thak Khola · Myagdi · Mustang</span>
+      </div>
+    </div>
+    <p class="nota" style="margin-top:18px">Muestrario de la identidad <b>Thak Khola</b>: letreros de lodge pintados a mano, con la cal de Marpha, la pizarra de los tejados y el rojo de los chortens. Todas las piezas son WebP con transparencia a 2x; el texto va siempre en HTML, dentro de la zona segura de cada pieza (<code>plantillas/plantillas.json</code>).</p>
+  </header>
+
+  <div class="friso" role="presentation"></div>
+
+  <section>
+    <h2>Paleta<small>humo de enebro, cal, hollín, rojo de chorten, pizarra, manzano y lana de yak</small></h2>
+    <div class="paleta" style="margin-top:20px">
+      <div class="chip"><i style="background:var(--color-humo)"></i><div><b>Humo de enebro</b><code>#1E1917</code> · fondo</div></div>
+      <div class="chip"><i style="background:var(--color-cal)"></i><div><b>Cal de Marpha</b><code>#EEE8DD</code> · letreros, texto sobre oscuro</div></div>
+      <div class="chip"><i style="background:var(--color-hollin)"></i><div><b>Hollín</b><code>#2B2320</code> · texto sobre cal</div></div>
+      <div class="chip"><i style="background:var(--color-rojo)"></i><div><b>Rojo de chorten</b><code>#A8322C</code> · acento (tamaños grandes)</div></div>
+      <div class="chip"><i style="background:var(--color-rojo-texto)"></i><div><b>Rojo legible</b><code>#E08A80</code> · enlaces sobre humo</div></div>
+      <div class="chip"><i style="background:var(--color-pizarra)"></i><div><b>Pizarra de tejado</b><code>#45505C</code> · marcos, chorten</div></div>
+      <div class="chip"><i style="background:var(--color-manzano)"></i><div><b>Manzano</b><code>#86963F</code> · datos del valle</div></div>
+      <div class="chip"><i style="background:var(--color-yak)"></i><div><b>Lana de yak</b><code>#8A7B6E</code> · líneas y cuerdas</div></div>
+    </div>
+  </section>
+
+  <section class="tipos">
+    <h2>Tipografía<small>Yatra One, Martel y Kalam · SIL Open Font License 1.1</small></h2>
+    <div><span class="m1">Dhaulagiri <span lang="ne">धौलागिरि</span></span><small>Yatra One · títulos, nombres de campo y cifras grandes</small></div>
+    <div><span class="m2">Del campo base, la ruta sube por el glaciar Chhonbardan hasta el collado noreste, a 5 850 m.</span><small>Martel 400 y 700 · texto de lectura, con devanagari para los nombres</small></div>
+    <div><span class="m3">dal bhat · chiya caliente · tarta de manzana de Marpha</span><small>Kalam · notas a mano, menús y tiza</small></div>
+  </section>
+
+  <section>
+    <h2>Letreros de capítulo<small>tres tablones colgados con alambre · cal, pizarra, rojo y madera · nuevo, gastado y con chorten</small></h2>
+    <div class="rejilla" style="margin-top:22px">
+      <figure><div class="lt claro" data-p="letrero_cal_nuevo"><div class="lt-zona"><span class="sobre">capítulo II</span><span class="nom">Campo Base</span><span class="cota">4 700 m</span><span class="bajo">glaciar Chhonbardan</span></div></div><figcaption class="pie">letrero_cal_nuevo</figcaption></figure>
+      <figure><div class="lt claro" data-p="letrero_cal_gastado"><div class="lt-zona"><span class="sobre">capítulo III</span><span class="nom">Campo 1</span><span class="cota">5 850 m</span><span class="bajo">collado noreste</span></div></div><figcaption class="pie">letrero_cal_gastado</figcaption></figure>
+      <figure><div class="lt claro" data-p="letrero_cal_chorten"><div class="lt-zona"><span class="sobre">Marpha · 2 670 m</span><span class="nom">Thak Khola</span><span class="bajo">la ruta de la sal</span></div></div><figcaption class="pie">letrero_cal_chorten</figcaption></figure>
+      <figure><div class="lt oscuro" data-p="letrero_pizarra_nuevo"><div class="lt-zona"><span class="sobre">capítulo IV</span><span class="nom">Campo 2</span><span class="cota">6 500 m</span><span class="bajo">arista noreste</span></div></div><figcaption class="pie">letrero_pizarra_nuevo</figcaption></figure>
+      <figure><div class="lt oscuro" data-p="letrero_pizarra_gastado"><div class="lt-zona"><span class="sobre">capítulo V</span><span class="nom">Campo 3</span><span class="cota">7 300 m</span><span class="bajo">al pie de la pirámide</span></div></div><figcaption class="pie">letrero_pizarra_gastado</figcaption></figure>
+      <figure><div class="lt oscuro" data-p="letrero_pizarra_chorten"><div class="lt-zona"><span class="sobre">1808 · 1960</span><span class="nom">La montaña blanca</span><span class="bajo">historia</span></div></div><figcaption class="pie">letrero_pizarra_chorten</figcaption></figure>
+      <figure><div class="lt rojo-p" data-p="letrero_rojo_gastado"><div class="lt-zona"><span class="sobre">capítulo VI</span><span class="nom">Cumbre</span><span class="cota">8 167 m</span><span class="bajo">7.ª montaña del mundo</span></div></div><figcaption class="pie">letrero_rojo_gastado</figcaption></figure>
+      <figure><div class="lt oscuro" data-p="letrero_madera_gastado"><div class="lt-zona"><span class="sobre">Myagdi</span><span class="nom">Los magares</span><span class="bajo">porteadores y guías</span></div></div><figcaption class="pie">letrero_madera_gastado</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tablón de 9 cortes<small>bloques de texto de cualquier tamaño: el centro se repite tablón a tablón</small></h2>
+    <div style="display:grid;gap:40px;margin-top:30px">
+      <div class="tablon" data-p="tablon_cal_9">
+        <h3>La ruta normal</h3>
+        <p>Del campo base, la ruta sube por el glaciar Chhonbardan y por la cascada de hielo que baja del collado noreste, a 5 850 m. Allí arranca la arista: cuatro kilómetros de cresta y 2 300 m de desnivel hasta la cima. El Campo 2 ocupa una repisa a 6 500 m y el Campo 3, a 7 300 m, queda al pie de la pirámide cimera.</p>
+      </div>
+      <div class="rejilla">
+        <div class="tablon" data-p="tablon_pizarra_9"><h3>Los thakalis</h3><p>Comerciantes de sal del Kali Gandaki, con Tukuche y Marpha como casas grandes del valle.</p></div>
+        <div class="tablon" data-p="tablon_madera_9"><h3>Los magares</h3><p>Al otro lado de la montaña, en el Myagdi, cargan y guían las expediciones.</p></div>
+      </div>
+    </div>
+    <pre>&lt;div class="tablon" data-p="tablon_cal_9"&gt;…&lt;/div&gt;   /* letreros.css pone border-image y su margen exterior */</pre>
+  </section>
+
+  <section>
+    <h2>Tablillas, flechas y pizarra<small>cifras, navegación y anécdotas</small></h2>
+    <div class="rejilla" style="margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+      <figure><div class="lt tablilla claro" data-p="tablilla_cal"><div class="lt-zona"><span class="nom">8 167</span><span class="bajo">metros · 7.ª del mundo</span></div></div><figcaption class="pie">tablilla_cal</figcaption></figure>
+      <figure><div class="lt tablilla oscuro" data-p="tablilla_pizarra"><div class="lt-zona"><span class="nom">5 850</span><span class="bajo">collado noreste</span></div></div><figcaption class="pie">tablilla_pizarra</figcaption></figure>
+      <figure><div class="lt tablilla rojo-p" data-p="tablilla_rojo"><div class="lt-zona"><span class="nom">1960</span><span class="bajo">primera ascensión</span></div></div><figcaption class="pie">tablilla_rojo</figcaption></figure>
+    </div>
+    <div class="rejilla" style="margin-top:30px">
+      <figure><div class="lt flecha rojo-p" data-p="flecha_rojo_der"><div class="lt-zona"><span class="nom">Campo Base</span><span class="bajo">4 700 m · glaciar Chhonbardan</span></div></div><figcaption class="pie">flecha_rojo_der</figcaption></figure>
+      <figure><div class="lt flecha claro" data-p="flecha_cal_izq"><div class="lt-zona"><span class="nom">Marpha</span><span class="bajo">2 670 m · Kali Gandaki</span></div></div><figcaption class="pie">flecha_cal_izq</figcaption></figure>
+    </div>
+    <figure style="max-width:620px;margin:30px auto 0"><div class="lt" data-p="pizarra_menu"><div class="lt-zona menu"><span class="sobre">en el lodge se cuenta que…</span><p>En 1960 un avión suizo, el Pilatus Porter «Yeti», llevó cargas y hombres hasta el collado noreste. (por verificar)</p></div></div><figcaption class="pie">pizarra_menu</figcaption></figure>
+  </section>
+
+  <div class="friso" role="presentation"></div>
+</main>
+</body>
+</html>
