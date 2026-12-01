@@ -231,6 +231,15 @@ a { color: inherit; }
 }
 .cabecera.oculta { transform: translateY(-110%); opacity: 0; }
 .cabecera__marca { font: 400 clamp(20px, 1.7vw, 26px)/1 var(--f-inscripcion); letter-spacing: .1em; text-decoration: none; }
+.cabecera__grupo { display: flex; align-items: center; gap: 1.3rem; min-width: 0; }
+.volver-serie {
+  display: inline-flex; align-items: center; gap: .55em; flex: none; padding: .62em 1.05em .6em .8em;
+  border: 1px solid rgb(169 196 222 / .45); border-radius: 999px; background: rgb(var(--n) / .5);
+  font: 400 clamp(10px, .76vw, 12px)/1 var(--f-inscripcion); letter-spacing: .3em; text-transform: uppercase; text-decoration: none;
+  color: var(--escarcha); white-space: nowrap; transition: color .4s, border-color .4s, background .4s;
+}
+.volver-serie svg { width: 13px; height: 13px; flex: none; }
+.volver-serie:hover, .volver-serie:focus-visible { color: var(--nieve); border-color: var(--nieve); background: rgb(var(--n) / .8); }
 .cabecera__nav { display: flex; gap: clamp(1rem, 2.2vw, 2.4rem); }
 .cabecera__nav a {
   position: relative; padding: .5em 0;
@@ -517,6 +526,8 @@ main { position: relative; z-index: 2; }
 
 @media (max-width: 899px) {
   .cabecera__nav { display: none; }
+  .volver-serie { padding: .6em; }
+  .volver-serie span { display: none; }
   .cabecera { padding-bottom: 2.2rem; }
   /* el altímetro se pliega en una lectura, arriba a la derecha */
   .altimetro { top: calc(.95rem + env(safe-area-inset-top, 0px)); right: var(--gr); width: auto; height: auto; transform: none; z-index: 7; transition: opacity 1s, transform .6s var(--sale); }

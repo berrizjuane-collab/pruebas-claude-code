@@ -1,4 +1,4 @@
-// Cabecera: marca el capítulo en curso, se esconde al bajar y vuelve al subir.
+// Cabecera: marca el capítulo en curso y se queda siempre a mano, con la vuelta a la antesala.
 // Los enlaces internos no recorren diez pantallas de golpe: si el destino está lejos,
 // la página funde a Noche, salta y vuelve a abrir.
 
@@ -31,7 +31,7 @@ export function iniciarCabecera() {
     const dy = e.crudo - yPrevio;
     yPrevio = e.crudo;
     let nueva = oculta;
-    if (e.crudo < e.vh * 0.4 || dy < -3) nueva = false; else if (dy > 3 && !saltando) nueva = true;
+    if (e.crudo < e.vh * 0.4 || dy < -3 || dy > 3) nueva = false;
     if (cabecera.contains(document.activeElement)) nueva = false;
     if (nueva !== oculta) {
       oculta = nueva;

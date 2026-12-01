@@ -2,7 +2,7 @@
 // cuánto ha entrado la siguiente (--w) y dónde mira la cámara de cada lámina.
 
 import { estado, cadaCuadro, alMedir } from './reloj.js';
-import { acotar, mezclar, suave, entraYSale, sale, rampa, $$ } from './util.js';
+import { acotar, mezclar, suave, entraYSale, sale, rampa, $, $$ } from './util.js';
 
 /** Capítulos en orden de lectura; el resto de módulos los consulta. */
 export const capitulos = [];
@@ -41,6 +41,41 @@ const CAMARAS = {
                estrecha: [[0, 0.5, 0.5, 1.02], [1, 0.5, 0.5, 1.1]] },
 };
 
+// Encuadre dirigido (pantallas apaisadas): la caja de cada capítulo, en fracciones de su lámina, que la cámara
+// nunca saca de pantalla descontando la cabecera y el altímetro: carpas, porteadores, figuras, el memorial, las
+// cimas. Puede cambiar a lo largo del capítulo: fotogramas [avance, u0, v0, u1, v1]. La ruta y el macizo no la
+// llevan: la ruta sigue a la cabeza del trazo y se abre al final; el macizo es un paneo por la panorámica.
+const FOCO = {
+  portada:   [[0, 0.03, 0.06, 0.8, 0.9]],
+  nombre:    [[0, 0.03, 0.38, 0.68, 0.85]],
+  baltistan: [[0, 0.12, 0.1, 0.6, 0.88]],
+  piramide:  [[0, 0.08, 0.55, 0.85, 0.92], [0.34, 0.2, 0, 0.8, 0.5], [0.52, 0.2, 0, 0.8, 0.5], [1, 0.08, 0.02, 0.85, 0.9]],
+  noche:     [[0, 0.03, 0.6, 0.5, 0.9], [0.6, 0.03, 0.05, 0.9, 0.9]],
+  cuello:    [[0, 0.1, 0.45, 0.75, 0.9]],
+  cumbre:    [[0, 0.3, 0.4, 0.7, 0.86]],
+  memoria:   [[0, 0.3, 0.03, 0.98, 0.9]],
+  epilogo:   [[0, 0.03, 0.06, 0.8, 0.9]],
+};
+function focoDe(c) {
+  const k = FOCO[c.id];
+  if (!k) return null;
+  const p = c.p;
+  if (k.length === 1 || p <= k[0][0]) return k[0].slice(1);
+  const n = k.length - 1;
+  if (p >= k[n][0]) return k[n].slice(1);
+  let i = 1;
+  while (k[i][0] < p) i++;
+  const a = k[i - 1], b = k[i], t = suave((p - a[0]) / (b[0] - a[0]));
+  return a.slice(1).map((v, j) => mezclar(v, b[j + 1], t));
+}
+// márgenes [arriba, derecha, abajo, izquierda]: la cabecera (y aire para los rótulos) y el altímetro a la derecha
+let MG = [96, 16, 16, 16];
+function medirMargenes(e) {
+  const cab = $('.cabecera'), alt = $('.altimetro');
+  const ancho = window.innerWidth >= 900;
+  MG = [(cab ? cab.getBoundingClientRect().height : 70) + 20, ancho && alt ? e.sw - alt.getBoundingClientRect().left + 10 : 16, 16, 16];
+}
+
 /** ¿La ventana es más alta que ancha (o casi)? Entonces la cámara recorre la lámina. */
 export const esVertical = (e) => e.sw / e.sh < 1.15;
 
@@ -60,6 +95,7 @@ export function camaraPorDefecto(c, e) {
 
 // ── medidas ──────────────────────────────────────────────────────────────────
 function medir(e) {
+  medirMargenes(e);
   const base = window.scrollY;
   for (const c of capitulos) {
     const r = c.el.getBoundingClientRect();
@@ -103,6 +139,21 @@ function cargar(c, e) {
 
 // ── cuadro ───────────────────────────────────────────────────────────────────
 function aplicarCamara(c, cam, e) {
+  const f = esVertical(e) ? null : focoDe(c);
+  if (f) {
+    // el zoom no deja fuera la caja y el centro se mueve lo justo para meterla (o, si no cabe, para que la vista
+    // quede dentro de ella)
+    const fu = Math.max(0.35, 1 - (MG[1] + MG[3]) / e.sw), fv = Math.max(0.35, 1 - (MG[0] + MG[2]) / e.sh);
+    const zmax = Math.min(e.sw / c.pw * fu / Math.max(f[2] - f[0], 1e-3), e.sh / c.ph * fv / Math.max(f[3] - f[1], 1e-3));
+    const s0 = Math.min(cam.s, Math.max(1, zmax));
+    const fw = e.sw / (c.pw * s0), fh = e.sh / (c.ph * s0);
+    const eje = (o, s2, a, b, mA, mB) => { const lo = b + mB - s2, hi = a - mA; return lo <= hi ? acotar(o, lo, hi) : acotar(o, hi, lo); };
+    cam = {
+      s: s0,
+      x: eje(cam.x - fw / 2, fw, f[0], f[2], MG[3] / e.sw * fw, MG[1] / e.sw * fw) + fw / 2,
+      y: eje(cam.y - fh / 2, fh, f[1], f[3], MG[0] / e.sh * fh, MG[2] / e.sh * fh) + fh / 2,
+    };
+  }
   const s = cam.s;
   const ancho = c.pw * s, alto = c.ph * s;
   const mx = (ancho - e.sw) / 2, my = (alto - e.sh) / 2;
