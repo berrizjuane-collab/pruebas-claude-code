@@ -10,7 +10,9 @@
     { "source": "/gosainthan", "destination": "/shishapangma/", "permanent": false },
     { "source": "/chooyu", "destination": "/cho-oyu/", "permanent": false },
     { "source": "/cho-you", "destination": "/cho-oyu/", "permanent": false },
-    { "source": "/qowowuyag", "destination": "/cho-oyu/", "permanent": false }
+    { "source": "/qowowuyag", "destination": "/cho-oyu/", "permanent": false },
+    { "source": "/g2", "destination": "/gasherbrum-ii/", "permanent": false },
+    { "source": "/gasherbrum-2", "destination": "/gasherbrum-ii/", "permanent": false }
   ],
   "headers": [
     {

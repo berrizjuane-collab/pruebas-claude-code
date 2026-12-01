@@ -12,7 +12,7 @@ ochomiles-web/
 ├── assets/                 el mapa en 1600, 2560 y 3840 px (webp) y mapa.json
 ├── k2/  kangchenjunga/  lhotse/  makalu/  cho-oyu/  dhaulagiri/  manaslu/
 │   nanga-parbat/  annapurna/  broad-peak/  shishapangma/
-│                           las once webs ya hechas, tal como se sirven
+│                           las doce webs ya hechas, tal como se sirven
 ├── herramientas/
 │   └── pintar_mapa.py      el pintor del mapa (no se despliega)
 ├── vercel.json             caché de imágenes, barra final en las rutas y atajos (/xixabangma, /qowowuyag…)
@@ -84,7 +84,7 @@ copiadas en `PICOS` y `GEO`. Si se cambia la extensión, hay que copiarlas de nu
 
 El círculo punteado pasa a ser un vértice, el contador sube y el índice lo enlaza.
 
-## Procedencia de las once webs
+## Procedencia de las doce webs
 
 | Carpeta | Rama de origen | Notas |
 |---|---|---|
@@ -99,6 +99,7 @@ El círculo punteado pasa a ser un vértice, el contador sube y el índice lo en
 | `shishapangma/` | `web/shishapangma` (`shishapangma/`) | sin `codigo/`, `identidad/`, `vista_previa/` ni los zips; relieve Copernicus DEM GLO-30/GLO-90; se regenera con `bash codigo/herramientas/copiar_ochomiles.sh` |
 | `cho-oyu/` | `web/cho-oyu` (`cho-oyu/`) | sin `codigo/`, `identidad/`, `vista_previa/` ni los zips; de `datos/` solo los JSON; relieve Copernicus DEM GLO-30/GLO-90; se regenera con `bash codigo/herramientas/copiar_ochomiles.sh` |
 | `broad-peak/` | `claude/awesome-cori-0zu6a9` (`broad-peak/`) | `index.html`, `img/` y `plantillas/`; sin `src/` ni `herramientas/` |
+| `gasherbrum-ii/` | `claude/wizardly-mayer-ug3sbg` (`gasherbrum-ii/`) | `index.html`, `laminas/`, `plantillas/` y `datos/`; sin `src/`, `herramientas/` ni `artifact.html` |
 
 Solo se copian los archivos que la web necesita en el navegador; el código que genera
 las láminas sigue en cada rama.
