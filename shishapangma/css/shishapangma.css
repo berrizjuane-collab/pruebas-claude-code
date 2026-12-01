@@ -205,7 +205,7 @@ main { position: relative; z-index: 5; }
 .dos-cimas span { font: 500 3.3cqw/1.2 var(--fuente-datos); letter-spacing: .1em; text-transform: uppercase; color: var(--color-lungta-texto); }
 
 /* cifras: una cuerda de banderas lungta */
-.cifras { justify-content: center; }
+.cifras { justify-content: center; overflow-x: clip; }   /* el cordel de banderas asoma un 2 % por los lados: que no desborde la página */
 .rotulo-seccion { font: 400 var(--tamano-xl) / 1 var(--fuente-titulo); color: var(--color-khata); text-shadow: var(--sombra-texto-sobre-lamina); margin-top: 4vh; }
 .cordel-lungta { list-style: none; padding: 26px 0 0; margin: 4vh 0 0; position: relative; width: min(1180px, 100%);
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 clamp(4px, 1vw, 14px); }
