@@ -4,15 +4,16 @@ Web que reúne la serie de los ochomiles. La portada es un mapa del Himalaya y e
 Karakórum, pintado a pincel seco y de noche, con las catorce cumbres de más de ocho mil
 metros. Al pulsar una sale, al lado de su nombre, una tarjeta: «¿Desea explorar el
 Lhotse?». Con **Sí**, el mapa se acerca a la cumbre y entra en la web de ese pico.
-Las cumbres que aún no tienen web aparecen como círculos punteados («sin levantar»).
+Las cumbres que aún no tienen web aparecen como círculos punteados («sin levantar»); con la serie completa,
+14 de 14, ya no queda ninguna.
 
 ```
 ochomiles-web/
 ├── index.html              la antesala (HTML + CSS + JS en un archivo, sin dependencias)
 ├── assets/                 el mapa en 1600, 2560 y 3840 px (webp) y mapa.json
-├── k2/  kangchenjunga/  lhotse/  makalu/  cho-oyu/  dhaulagiri/  manaslu/
-│   nanga-parbat/  annapurna/  broad-peak/  shishapangma/
-│                           las trece webs ya hechas, tal como se sirven
+├── everest/  k2/  kangchenjunga/  lhotse/  makalu/  cho-oyu/  dhaulagiri/
+│   manaslu/  nanga-parbat/  annapurna/  gasherbrum-i/  broad-peak/  gasherbrum-ii/  shishapangma/
+│                           las catorce webs ya hechas, tal como se sirven
 ├── herramientas/
 │   └── pintar_mapa.py      el pintor del mapa (no se despliega)
 ├── vercel.json             caché de imágenes, barra final en las rutas y atajos (/xixabangma, /qowowuyag…)
@@ -84,7 +85,7 @@ copiadas en `PICOS` y `GEO`. Si se cambia la extensión, hay que copiarlas de nu
 
 El círculo punteado pasa a ser un vértice, el contador sube y el índice lo enlaza.
 
-## Procedencia de las trece webs
+## Procedencia de las catorce webs
 
 | Carpeta | Rama de origen | Notas |
 |---|---|---|
@@ -101,6 +102,7 @@ El círculo punteado pasa a ser un vértice, el contador sube y el índice lo en
 | `broad-peak/` | `claude/awesome-cori-0zu6a9` (`broad-peak/`) | `index.html`, `img/` y `plantillas/`; sin `src/` ni `herramientas/` |
 | `gasherbrum-ii/` | `claude/wizardly-mayer-ug3sbg` (`gasherbrum-ii/`) | `index.html`, `laminas/`, `plantillas/` y `datos/`; sin `src/`, `herramientas/` ni `artifact.html` |
 | `gasherbrum-i/` | `claude/nifty-hypatia-qdhuow` (`gasherbrum-i/`) | `index.html`, `laminas/`, `plantillas/` y `datos/`; sin `herramientas/` ni `artifact.html`; en el colofón se añade el enlace a la antesala |
+| `everest/` | `claude/dreamy-archimedes-nvmtb7` (`everest/`) | `index.html` e `img/`; sin `src/`, `tools/` ni `analisis/`; se le añade la cabecera `<!doctype>` que ponía la plataforma de artifacts y, en el pie, el enlace a la antesala; Lenis 1.1.20 (MIT) va en `js/` en vez de por CDN |
 
 Solo se copian los archivos que la web necesita en el navegador; el código que genera
 las láminas sigue en cada rama.
@@ -114,6 +116,8 @@ las láminas sigue en cada rama.
   (rama `claude/tender-hopper-1yq8ag`). No se dibujan fronteras.
 - Fuentes: Bodoni Moda, Archivo, IBM Plex Mono (SIL Open Font License 1.1), servidas por
   Google Fonts.
-- Relieve de las láminas del Dhaulagiri, el Shishapangma y el Cho Oyu: Copernicus DEM GLO-30 y GLO-90,
-  © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión
-  Europea y la ESA (la atribución va también en el colofón de cada web).
+- Relieve de las láminas del Dhaulagiri, el Shishapangma, el Cho Oyu, el Broad Peak y los Gasherbrum I y II:
+  Copernicus DEM GLO-30 y GLO-90, © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto
+  bajo COPERNICUS por la Unión Europea y la ESA. Las del Everest: DEM Pléiades del Khumbu (Berthier, 2022,
+  CC BY 4.0), SRTM3 de la NASA y la ruta del Collado Sur de OpenStreetMap (© colaboradores, ODbL). La
+  atribución va también en el colofón de cada web.

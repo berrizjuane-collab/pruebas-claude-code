@@ -238,7 +238,7 @@ button{font:inherit;color:inherit}
     Ochomiles
   </a>
   <div class="barra-der">
-    <span class="contador" id="contador"><b>13</b>/14 exploradas</span>
+    <span class="contador" id="contador"><b>14</b>/14 exploradas</span>
     <a class="enlace-indice" href="#indice">Índice</a>
   </div>
 </header>
@@ -259,8 +259,8 @@ button{font:inherit;color:inherit}
       <h1 id="titulo-principal">Los <span class="cifra">14</span><em>ochomiles</em></h1>
       <p class="entrada">Catorce cumbres por encima de los ocho mil metros, en un solo arco de mil quinientos kilómetros. Elige una en el mapa y sube.</p>
       <ul class="leyenda" aria-label="Leyenda">
-        <li><svg viewBox="0 0 16 14" aria-hidden="true"><path d="M8 .8 15.2 13.2H.8z" fill="#D4A64A"/><circle cx="8" cy="9" r="1.5" fill="#0E1020"/></svg><span><span id="n-exploradas">13</span> exploradas</span></li>
-        <li><svg viewBox="0 0 16 14" aria-hidden="true"><circle cx="8" cy="7" r="5.6" fill="none" stroke="#9AA0B4" stroke-width="1.3" stroke-dasharray="2.2 2.4"/></svg><span><span id="n-pendientes">1</span> sin levantar</span></li>
+        <li><svg viewBox="0 0 16 14" aria-hidden="true"><path d="M8 .8 15.2 13.2H.8z" fill="#D4A64A"/><circle cx="8" cy="9" r="1.5" fill="#0E1020"/></svg><span><span id="n-exploradas">14</span> exploradas</span></li>
+        <li><svg viewBox="0 0 16 14" aria-hidden="true"><circle cx="8" cy="7" r="5.6" fill="none" stroke="#9AA0B4" stroke-width="1.3" stroke-dasharray="2.2 2.4"/></svg><span><span id="n-pendientes">0</span> sin levantar</span></li>
       </ul>
     </div>
     <p class="pista" aria-hidden="true"><span class="solo-normal">Pulsa un vértice</span><span class="solo-panoramico">Desliza para recorrer el arco</span><i></i></p>
@@ -273,6 +273,7 @@ button{font:inherit;color:inherit}
     </div>
     <ol class="lista" id="lista">
       <noscript>
+        <li class="fila"><a href="everest/"><span class="f-nombre"><b>Everest</b></span></a></li>
         <li class="fila"><a href="k2/"><span class="f-nombre"><b>K2</b></span></a></li>
         <li class="fila"><a href="kangchenjunga/"><span class="f-nombre"><b>Kangchenjunga</b></span></a></li>
         <li class="fila"><a href="lhotse/"><span class="f-nombre"><b>Lhotse</b></span></a></li>
@@ -318,7 +319,7 @@ var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
    u, v: posición de la cumbre en el cuadro (0–1), de assets/mapa.json (misma proyección que el pintor).
    r: rótulo — desplazamiento [dx, dy] en px desde la cumbre y lado del texto ('d' a la derecha, 'i' a la izquierda). */
 var PICOS=[
-  {id:'everest',n:'Everest',art:'el',alt:8849,c:'Himalaya',p:'Nepal–China',lat:27.98904,lon:86.92555,u:.76761,v:.82067,web:null,r:[30,-128,'d']},
+  {id:'everest',n:'Everest',art:'el',alt:8849,c:'Himalaya',p:'Nepal–China',lat:27.98904,lon:86.92555,u:.76761,v:.82067,web:'everest/',lema:'La diosa madre del mundo',r:[30,-128,'d']},
   {id:'k2',n:'K2',art:'el',alt:8611,c:'Karakórum',p:'Pakistán–China',lat:35.88072,lon:76.5125,u:.2618,v:.15537,web:'k2/',lema:'La montaña sin nombre',r:[74,-30,'d']},
   {id:'kangchenjunga',n:'Kangchenjunga',art:'el',alt:8586,c:'Himalaya',p:'Nepal–India',lat:27.70277,lon:88.14758,u:.83014,v:.83941,web:'kangchenjunga/',lema:'Los cinco tesoros de la gran nieve',r:[46,48,'d']},
   {id:'lhotse',n:'Lhotse',art:'el',alt:8516,c:'Himalaya',p:'Nepal–China',lat:27.96178,lon:86.93243,u:.76804,v:.82296,web:'lhotse/',lema:'La cumbre al sur',r:[14,72,'d']},

@@ -15,7 +15,11 @@
     { "source": "/gasherbrum-2", "destination": "/gasherbrum-ii/", "permanent": false },
     { "source": "/g1", "destination": "/gasherbrum-i/", "permanent": false },
     { "source": "/gasherbrum-1", "destination": "/gasherbrum-i/", "permanent": false },
-    { "source": "/hidden-peak", "destination": "/gasherbrum-i/", "permanent": false }
+    { "source": "/hidden-peak", "destination": "/gasherbrum-i/", "permanent": false },
+    { "source": "/chomolungma", "destination": "/everest/", "permanent": false },
+    { "source": "/sagarmatha", "destination": "/everest/", "permanent": false },
+    { "source": "/qomolangma", "destination": "/everest/", "permanent": false },
+    { "source": "/broadpeak", "destination": "/broad-peak/", "permanent": false }
   ],
   "headers": [
     {
