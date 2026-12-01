@@ -64,6 +64,12 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .barra{position:fixed; top:env(safe-area-inset-top,0px); left:0; right:0; z-index:8; display:flex; align-items:center; justify-content:space-between; gap:24px;
   padding:18px var(--lado-d) 0 var(--lado-i); pointer-events:none}
 .barra > *{pointer-events:auto; position:relative}
+.marca-grupo{display:flex; align-items:center; gap:14px; min-width:0}
+.volver-serie{display:inline-flex; align-items:center; gap:6px; flex:none; padding:7px 12px 7px 9px; border-radius:999px; border:1px solid rgba(255,255,255,.4);
+  background:rgba(28,29,33,.55); color:#fff; text-decoration:none; font-family:var(--display); font-stretch:125%; font-weight:600; font-size:11px; line-height:1; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap}
+.volver-serie svg{width:13px; height:13px}
+.volver-serie:hover,.volver-serie:focus-visible{background:rgba(28,29,33,.9); border-color:#fff}
+@media (max-width:760px){ .volver-serie span{display:none} .volver-serie{padding:8px} }
 .barra::before{content:""; position:absolute; left:0; right:0; top:calc(-1 * env(safe-area-inset-top,0px)); height:calc(118px + env(safe-area-inset-top,0px)); background:var(--grava); opacity:1; pointer-events:none;
   -webkit-mask:url(img/pincelada-banda.webp) center top / 100% 100% no-repeat; mask:url(img/pincelada-banda.webp) center top / 100% 100% no-repeat}
 @media (max-width:899px){ .barra::before{height:calc(92px + env(safe-area-inset-top,0px))} }
@@ -317,7 +323,8 @@ main{position:relative; z-index:3}
 <div class="cotas" id="cotas" aria-hidden="true"></div>
 
 <header class="barra">
-  <a class="marca" href="#portada" data-ir="portada"><b>Broad Peak</b><span>8&nbsp;051&nbsp;m</span></a>
+  <div class="marca-grupo"><a class="volver-serie" href="../" aria-label="Volver a la antesala de los 14 ochomiles"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>14 ochomiles</span></a>
+  <a class="marca" href="#portada" data-ir="portada"><b>Broad Peak</b><span>8&nbsp;051&nbsp;m</span></a></div>
   <nav class="indice etiqueta" aria-label="Capítulos">
     <a href="#nombre" data-ir="nombre">Nombre</a>
     <a href="#cumbres" data-ir="cumbres">Cumbres</a>
@@ -740,6 +747,19 @@ const CAM = {
   cumbre:    [[0, .3, .52, 1.5], [.7, .3, .48, 1.66], [1, .3, .5, 1.6]],
   creditos:  [[0, .3, .5, 1.6], [1, .45, .5, 1.15]],
 };
+/* encuadre dirigido: caja de cada capítulo (en fracciones de la lámina) que la cámara nunca saca de pantalla,
+   descontando la barra: tiendas, figuras, banderas, cimas y ruta. En vertical, la lámina se recorre con un paneo
+   por esa caja a lo largo del capítulo. */
+const FOCO = {
+  portada:   [.04, .08, .96, .9],
+  nombre:    [.48, .05, .78, .36],
+  cultura:   [0, .3, 1, .96],
+  historia:  [.08, .3, .9, .92],
+  hazanas:   [0, .35, .82, .98],
+  anecdotas: [.15, .1, .8, .92],
+  cumbre:    [.2, .25, .8, .8],
+  creditos:  [.2, .25, .8, .8],
+};
 const camKeys = (keys, p) => {
   if (p <= keys[0][0]) return { x: keys[0][1], y: keys[0][2], z: keys[0][3] };
   for (let i = 1; i < keys.length; i++) {
@@ -802,6 +822,16 @@ function rutaEn(s) { // punto interpolado en la distancia s
   const a = RP[lo], b = RP[hi], t = b[4] > a[4] ? clamp((s - a[4]) / (b[4] - a[4]), 0, 1) : 0;
   return { x: lerp(a[0], b[0], t), y: lerp(a[1], b[1], t), p: lerp(a[2], b[2], t), z: lerp(a[5], b[5], t), i: lo, t };
 }
+let cajaRuta = null;
+function finRuta() {
+  if (!cajaRuta) {
+    const d = RP.filter(q => q[0] >= 0 && q[0] <= 1 && q[1] >= 0 && q[1] <= 1);
+    const xs = d.map(q => q[0]), ys2 = d.map(q => q[1]);
+    cajaRuta = [Math.min(...xs) - .05, Math.min(...ys2) - .07, Math.max(...xs) + .05, Math.max(...ys2) + .03].map(v => clamp(v, 0, 1));
+  }
+  const c = cajaRuta;
+  return { x: (c[0] + c[2]) / 2, y: (c[1] + c[3]) / 2, z: 1.05, foco: c };
+}
 function camRuta(p) {
   const vista = { x: .5, y: .52, z: 1.06 };
   if (p < R0) return vista;
@@ -811,16 +841,18 @@ function camRuta(p) {
   const z = lerp(vista.z, 1.65, entra);
   const d = desplaza(), o = entra * (1 - sale);
   const c = { x: lerp(vista.x, h.x, entra), y: lerp(vista.y, h.y, entra), z };
-  const fin = { x: .56, y: .45, z: 1.14 };
-  return { x: lerp(c.x, fin.x, sale), y: lerp(c.y, fin.y, sale), z: lerp(c.z, fin.z, sale), ox: d.ox * o, oy: d.oy * o };
+  const fin = finRuta();
+  return { x: lerp(c.x, fin.x, sale), y: lerp(c.y, fin.y, sale), z: lerp(c.z, fin.z, sale), ox: d.ox * o, oy: d.oy * o, foco: sale > .5 ? fin.foco : null };
 }
 
 /* ------------------------------------------------------------ capítulos */
 const CAP = $$('main > section').map(el => ({ el, id: el.id, esc: el.dataset.escena, fijo: el.classList.contains('fijo'), top: 0, h: 1 }));
 let VW = innerWidth, VH = innerHeight;
+let barraH = 64;
 function medir() {
   VW = innerWidth; VH = innerHeight;
   for (const c of CAP) { const r = c.el.getBoundingClientRect(); c.top = r.top + scrollY; c.h = r.height; }
+  const b = $('.barra'); if (b) barraH = b.getBoundingClientRect().bottom;
 }
 function camCap(c, p) {
   if (c.id === 'cumbres') {
@@ -832,7 +864,13 @@ function camCap(c, p) {
     const l = PANO[PANO.length - 1]; return { x: l.x, y: l.y, z: l.z };
   }
   if (c.id === 'ruta') return camRuta(p);
-  return camKeys(CAM[c.id] || [[0, .5, .5, 1.07], [1, .5, .5, 1.12]], p);
+  const cam = camKeys(CAM[c.id] || [[0, .5, .5, 1.07], [1, .5, .5, 1.12]], p);
+  const f = FOCO[c.id];
+  if (f) {
+    cam.foco = f;
+    if (VW / VH < .8) { cam.x = lerp(f[0], f[2], reduce ? .5 : suave(p)); cam.y = (f[1] + f[3]) / 2; cam.z = 1.05; }
+  }
+  return cam;
 }
 function progreso(c, y) {
   if (c.fijo) return clamp((y - c.top) / Math.max(1, c.h - VH), 0, 1);
@@ -862,12 +900,22 @@ function encuadre(esc, cam) {
   const a = LAM[esc].asp, s = VW / VH;
   let fw, fh;
   if (s > a) { fw = 1; fh = a / s; } else { fh = 1; fw = s / a; }
-  const z = Math.max(cam.z, 1.05);
+  let z = Math.max(cam.z, 1.05);
+  const f = cam.foco, mg = [barraH + 6, 8, 8, 8];
+  if (f) {           // el zoom no puede dejar fuera la caja de foco, descontando la barra
+    const fu = Math.max(.35, 1 - (mg[1] + mg[3]) / VW), fv = Math.max(.35, 1 - (mg[0] + mg[2]) / VH);
+    z = Math.max(1.05, Math.min(z, fw * fu / Math.max(f[2] - f[0], 1e-3), fh * fv / Math.max(f[3] - f[1], 1e-3)));
+  }
   fw /= z; fh /= z;
-  const x0 = cam.x - (cam.ox || 0) * fw, y0 = cam.y - (cam.oy || 0) * fh;
+  let x0 = cam.x - (cam.ox || 0) * fw, y0 = cam.y - (cam.oy || 0) * fh;
+  if (f) {           // y el centro se mueve lo justo para que la caja quede dentro (o la vista dentro de la caja)
+    const eje = (c, s2, a, b, mA, mB) => { const lo = b + mB - s2 / 2, hi = a - mA + s2 / 2; return lo <= hi ? clamp(c, lo, hi) : clamp(c, hi, lo); };
+    x0 = eje(x0, fw, f[0], f[2], mg[3] / VW * fw, mg[1] / VW * fw);
+    y0 = eje(y0, fh, f[1], f[3], mg[0] / VH * fh, mg[2] / VH * fh);
+  }
   const cx = fw / 2 + MARGEN >= 1 - fw / 2 - MARGEN ? .5 : clamp(x0, fw / 2 + MARGEN, 1 - fw / 2 - MARGEN);
   const cy = fh / 2 + MARGEN >= 1 - fh / 2 - MARGEN ? .5 : clamp(y0, fh / 2 + MARGEN, 1 - fh / 2 - MARGEN);
-  return { cx, cy, fw, fh };
+  return { cx, cy, fw, fh, z };
 }
 function proyecta(E, par, pt) {
   const bx = pt.x + par[0] * E.fw * (pt.p - par[2]);
@@ -1377,7 +1425,7 @@ function fotograma(t) {
       const i = escs.findIndex(s => s.esc === esc);
       const img = DOMI[esc];
       if (i < 0) { img.style.opacity = 0; continue; }
-      const e = E[i], z = Math.max(1.05, escs[i].cam.z);
+      const e = E[i], z = e.z;
       img.style.opacity = pesos[i];
       img.style.transform = `translate3d(${(-(e.cx - .5) / e.fw * VW).toFixed(1)}px,${(-(e.cy - .5) / e.fh * VH).toFixed(1)}px,0) scale(${z.toFixed(3)})`;
     }
