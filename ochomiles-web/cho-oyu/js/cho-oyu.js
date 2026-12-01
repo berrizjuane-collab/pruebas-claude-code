@@ -24,7 +24,6 @@
   // ------------------------------------------------------------------ datos
   const PRE = window.CHO_DATOS || {};
   let proy = PRE.proyecciones || null, hzDatos = PRE.horizonte || null;
-  let recorte = { tingri: .7, nangpa_la: .62, campo_base: .52, campo_1: .5, campo_2: .6, campo_3: .6, cumbre: .58, ruta: .62 };
   const cargarJSON = (u, ya) => ya ? Promise.resolve(ya) : fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
 
   // ------------------------------------------------------------------ capítulos
@@ -33,8 +32,10 @@
   const caps = $$('main > section.cap').map(el => ({
     el, id: el.id, lam: el.dataset.lamina, alt: +el.dataset.alt || 0, nombre: el.dataset.capitulo || '',
     kb: (el.dataset.kb || '1 .5 .5 1 .5 .5').trim().split(/\s+/).map(Number),
+    foco: (el.dataset.foco || '0 0 1 1').trim().split(/\s+/).map(Number),
+    panV: (el.dataset.panV || el.dataset.foco || '.3 .7').trim().split(/\s+/).map(Number).filter((v, i, a) => a.length === 2 || i === 0 || i === 2),
     trans: el.dataset.trans || 'viento', dim: +(el.dataset.dim || .2), ruta: el.dataset.ruta === '1',
-    cab: $('.cab-cap', el), top: 0, alto: 0, sale: -1
+    cab: $('.cab-cap', el), top: 0, alto: 0, sale: -1, obst: $$('.bloques > *, .cab-cap', el)
   }));
   const conRuta = new Set(caps.filter(c => c.ruta).map(c => c.lam));
   let W = innerWidth, H = innerHeight, vert = W / H < .85, docAlto = 1;
@@ -43,6 +44,8 @@
     W = innerWidth; H = innerHeight;
     const v = W / H < .85;
     if (v !== vert) { vert = v; for (const k in pinesDe) for (const p of pinesDe[k]) p.w = 0; }
+    const rb = $('.barra').getBoundingClientRect(), rn = nav ? nav.getBoundingClientRect() : { height: 0 };
+    mgTop = Math.max(40, rb.bottom + 4); mgBot = Math.max(24, (vert ? .6 : .7) * rn.height);
     for (const c of caps) { const r = c.el.getBoundingClientRect(); c.top = r.top + scrollY; c.alto = r.height; }
     docAlto = Math.max(1, R.scrollHeight - H);
     redimGL(); medirHorizonte(); dibujarPerfil(); sucio = true;
@@ -61,20 +64,83 @@
     return clamp((y - a) / Math.max(1, b - a));
   }
 
-  // ------------------------------------------------------------------ ventana de la lámina en pantalla
-  const ASP = { h: 16 / 9, v: .5 };
-  const aV = (u, lam) => (u * 5120 - ((recorte[lam] ?? .5) * 5120 - 720)) / 1440;   // apaisada → recorte 1:2
+  // ------------------------------------------------------------------ encuadre dirigido
+  // Cada capítulo declara la caja de su lámina que debe verse entera (data-foco «u0 v0 u1 v1», en fracciones de la
+  // lámina apaisada): campos, figuras, cimas y ruta. La cámara nunca acerca ni se desplaza tanto que la saque de
+  // pantalla, descontando la barra de arriba, el horizonte de abajo y el aire que piden los rótulos. Si la caja no
+  // cabe (pantallas muy anchas), la vista se queda dentro de ella. En vertical no hay recortes: la misma lámina
+  // apaisada se recorre con un paneo a lo largo del capítulo (data-pan-v «u0 u1»).
+  const IA = 16 / 9;
+  let mgTop = 64, mgBot = 40;
   const ptr = { x: 0, y: 0, tx: 0, ty: 0, cx: .5, cy: .45, movido: false };
+  const SIN_PINES = new Set(['portada', 'laminas', 'colofon']);
+  const margenes = c => [mgTop + (c && !SIN_PINES.has(c.id) ? (vert ? 40 : 62) : 0), 8, mgBot, 8];
+  function encuadre(z, fx, fy, caja, mg, out) {
+    const rs = W / H;
+    let sx0 = 1, sy0 = 1;
+    if (rs > IA) sy0 = IA / rs; else sx0 = rs / IA;
+    const [u0, v0, u1, v1] = caja;
+    const fu = Math.max(.35, 1 - (mg[1] + mg[3]) / W), fv = Math.max(.35, 1 - (mg[0] + mg[2]) / H);
+    const zmax = Math.min(sx0 * fu / Math.max(u1 - u0, 1e-3), sy0 * fv / Math.max(v1 - v0, 1e-3));
+    z = clamp(z, 1, Math.max(1, zmax));
+    const sx = sx0 / z, sy = sy0 / z, px = sx / W, py = sy / H;
+    const eje = (f, s2, a, b, mA, mB) => {
+      const lo = b + mB - s2, hi = a - mA;
+      const x = f - s2 / 2;
+      return clamp(lo <= hi ? clamp(x, lo, hi) : clamp(x, hi, lo), 0, 1 - s2);
+    };
+    out[0] = eje(fx, sx, u0, u1, mg[3] * px, mg[1] * px); out[1] = eje(fy, sy, v0, v1, mg[0] * py, mg[2] * py);
+    out[2] = sx; out[3] = sy;
+    return out;
+  }
   function ventana(c, k, out) {
     const kb = c.kb, e = reduce ? 0 : suave(k);
-    const s = lerp(kb[0], kb[3], e);
-    let cx = lerp(kb[1], kb[4], e), cy = lerp(kb[2], kb[5], e);
-    const asp = vert ? ASP.v : ASP.h, A = W / H;
-    const fw = (A > asp ? 1 : A / asp) / s, fh = (A > asp ? asp / A : 1) / s;
-    if (vert) cx = aV(cx, c.lam);
-    if (!reduce) { cx += ptr.x * .008 * fw; cy += ptr.y * .006 * fh; }
-    out[0] = clamp(cx - fw / 2, 0, 1 - fw); out[1] = clamp(cy - fh / 2, 0, 1 - fh); out[2] = fw; out[3] = fh;
-    return out;
+    let z, fx, fy, caja = c.foco;
+    if (vert) {
+      z = 1; fx = lerp(c.panV[0], c.panV[1], reduce ? .5 : e); fy = (c.foco[1] + c.foco[3]) / 2;
+      caja = [fx - .005, c.foco[1], fx + .005, c.foco[3]];
+    } else { z = lerp(kb[0], kb[3], e); fx = lerp(kb[1], kb[4], e); fy = lerp(kb[2], kb[5], e); }
+    if (!reduce) { fx += ptr.x * .006 / z; fy += ptr.y * .004 / z; }
+    return encuadre(z, fx, fy, caja, margenes(c), out);
+  }
+
+  // la ruta, campo a campo: la cámara se acerca al campo base, viaja de un campo al siguiente con curva suave
+  // mientras el trazo avanza, y al final se abre a la ruta entera
+  const rutaInfo = {};
+  function infoRuta(lam) {
+    if (lam in rutaInfo) return rutaInfo[lam];
+    const L = proy && proy.laminas && proy.laminas[lam], pts = L && L.ruta;
+    if (!pts || !pts.length) return null;
+    const n = pts.length - 1, dentro = pts.map((q, i) => [i / n, q[0], q[1]]).filter(q => q[1] >= 0 && q[1] <= 1 && q[2] >= 0 && q[2] <= 1);
+    const claves = [dentro[0]];
+    for (const c of L.campos || []) {
+      const [u, v] = c.h; if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+      let mejor = 0, d0 = 1e9;
+      pts.forEach((q, i) => { const d = (q[0] - u) ** 2 + (q[1] - v) ** 2; if (d < d0) { d0 = d; mejor = i; } });
+      claves.push([mejor / n, u, v]);
+    }
+    claves.sort((a, b) => a[0] - b[0]);
+    const fin = dentro[dentro.length - 1];
+    if (claves[claves.length - 1][0] < fin[0] - .02) claves.push(fin);
+    const us = dentro.map(q => q[1]), vs = dentro.map(q => q[2]);
+    const caja = [Math.min(...us) - .05, Math.min(...vs) - .06, Math.max(...us) + .05, Math.max(...vs) + .02].map(v => clamp(v));
+    return (rutaInfo[lam] = { claves: claves.filter((q, i) => !i || q[0] > claves[i - 1][0] + .01), caja });
+  }
+  const rF = [0, 0, 1, 1], rT = [0, 0, 1, 1];
+  function camaraRuta(c, rp, r) {
+    const R = infoRuta(c.lam); if (!R || rp <= 0) return r;
+    const K = R.claves, h = clamp(rp / .8);
+    let u = K[0][1], v = K[0][2];
+    for (let j = 0; j < K.length - 1; j++) if (h <= K[j + 1][0] || j === K.length - 2) {
+      const f = suave(clamp((h - K[j][0]) / Math.max(1e-3, K[j + 1][0] - K[j][0])));
+      u = lerp(K[j][1], K[j + 1][1], f); v = lerp(K[j][2], K[j + 1][2], f); break;
+    }
+    const zf = vert ? 1.3 : 1.75;
+    encuadre(zf, u, v, [u - .02, v - .03, u + .02, v + .02], margenes(c), rF);
+    encuadre(1, (R.caja[0] + R.caja[2]) / 2, (R.caja[1] + R.caja[3]) / 2, R.caja, margenes(c), rT);
+    const ent = reduce ? 1 : suave(clamp(rp / .07)), sal = suave(clamp((rp - .84) / .12));
+    for (let k = 0; k < 4; k++) r[k] = lerp(lerp(r[k], rF[k], ent), rT[k], sal);
+    return r;
   }
 
   // ------------------------------------------------------------------ WebGL
@@ -225,7 +291,7 @@ void main(){
   // texturas: se piden la del capítulo, sus vecinas y, luego, todas; se suben de una en una por fotograma
   const texs = {}, cola = [];
   function textura(lam) {
-    const k = lam + '-' + (vert ? 'v' : 'h');
+    const k = lam + '-h';
     let e = texs[k];
     if (!e) {
       e = texs[k] = { k, img: new Image(), tex: null, listo: false, t0: 0 };
@@ -260,7 +326,7 @@ void main(){
   // sin WebGL: dos imágenes colocadas igual que la ventana, que se funden
   const rl = $$('#respaldo .rl');
   function colocarImg(img, lam, r, op) {
-    const src = `laminas/${lam}-${vert ? 'v' : 'h'}.webp`;
+    const src = `laminas/${lam}-h.webp`;
     if (img.dataset.src !== src) { img.src = src; img.dataset.src = src; }
     const w = W / r[2], h = H / r[3];
     img.style.width = w + 'px'; img.style.height = h + 'px';
@@ -289,29 +355,51 @@ void main(){
     return (pinesDe[lam] = lista);
   }
   let lamPines = null;
-  function colocarPines(lam, r, visible) {
+  // obstáculos de los rótulos: los bloques del capítulo y su título mientras se ven
+  function obstaculos(c) {
+    const o = [];
+    for (const el of c.obst) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > H || r.width < 2) continue;
+      if (el.classList.contains('cab-cap') && c.sale > .6) continue;
+      o.push([r.left - 6, r.top - 6, r.right + 6, r.bottom + 6]);
+    }
+    return o;
+  }
+  // los rótulos buscan hueco: colgados encima de su punto, más arriba si chocan, y si no caben, debajo; nunca se salen
+  // de pantalla ni pisan la barra, el horizonte, los bloques u otros rótulos
+  function colocarPines(c, r, visible) {
+    const lam = c.lam;
     if (lamPines && lamPines !== lam) for (const p of pinesDe[lamPines] || []) if (p.on) { p.on = false; p.el.classList.remove('on'); }
     lamPines = lam;
     const lista = pines(lam); if (!lista) return;
-    const o = vert ? 'v' : 'h', cajas = [];
-    const orden = lista.map(p => {
-      const [u, v] = p.o[o];
-      return { p, x: (u - r[0]) / r[2] * W, y: (v - r[1]) / r[3] * H };
-    }).sort((a, b) => b.y - a.y);
+    const cajas = visible ? obstaculos(c) : [], top = mgTop + 4, bot = H - mgBot - 4;
+    const orden = lista.map(p => ({ p, x: (p.o.h[0] - r[0]) / r[2] * W, y: (p.o.h[1] - r[1]) / r[3] * H })).sort((a, b) => b.y - a.y);
+    const libre = (x0, y0, x1, y1) => x0 >= 6 && x1 <= W - 6 && y0 >= top && y1 <= bot && !cajas.some(k => x0 < k[2] && x1 > k[0] && y0 < k[3] && y1 > k[1]);
     for (const { p, x, y } of orden) {
-      const on = visible && x > W * .05 && x < W * .95 && y > H * .14 && y < H * .82;
+      let on = visible && x > 4 && x < W - 4 && y > top && y < bot;
+      let sitio = null;
+      if (on) {
+        if (!p.w) { p.w = p.rot.offsetWidth; p.h = p.rot.offsetHeight; }
+        const dx = clamp(x, 8 + p.w / 2, W - 8 - p.w / 2) - x;
+        const tapado = cajas.some(k => x - 5 < k[2] && x + 5 > k[0] && y - 5 < k[3] && y + 5 > k[1]);
+        for (const abajo of [false, true]) {
+          for (let n = 0; n < 4 && !sitio && !tapado; n++) {
+            const alza = 18 + n * (p.h + 6), x0 = x + dx - p.w / 2, x1 = x + dx + p.w / 2;
+            const y0 = abajo ? y + alza : y - alza - p.h, y1 = y0 + p.h;
+            if (libre(x0, y0, x1, y1)) sitio = { abajo, alza, dx, caja: [x0 - 4, y0 - 3, x1 + 4, y1 + 3] };
+          }
+          if (sitio) break;
+        }
+        if (!sitio) on = false;
+      }
       if (on !== p.on) { p.on = on; p.el.classList.toggle('on', on); }
       if (!on) continue;
-      if (!p.w) { p.w = p.rot.offsetWidth; p.h = p.rot.offsetHeight; }
-      let alza = 18;
-      for (let n = 0; n < 5; n++) {
-        const y1 = y - alza - p.h, x0 = x - p.w / 2, x1 = x + p.w / 2;
-        if (!cajas.some(c => x0 < c[2] && x1 > c[0] && y1 < c[3] && y - alza > c[1])) break;
-        alza += p.h + 6;
-      }
-      cajas.push([x - p.w / 2 - 4, y - alza - p.h - 3, x + p.w / 2 + 4, y - alza + 3]);
-      if (alza !== p.alza) { p.alza = alza; p.asta.style.height = alza + 'px'; }
-      p.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+      cajas.push(sitio.caja);
+      if (sitio.abajo !== p.abajo) { p.abajo = sitio.abajo; p.el.classList.toggle('abajo', sitio.abajo); }
+      if (sitio.alza !== p.alza) { p.alza = sitio.alza; p.asta.style.height = sitio.alza + 'px'; }
+      if (sitio.dx !== p.dx) { p.dx = sitio.dx; p.rot.style.transform = sitio.dx ? `translateX(${sitio.dx.toFixed(0)}px)` : ''; }
+      p.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${sitio.abajo ? '-4.5px' : '-100%'})`;
     }
   }
 
@@ -327,7 +415,7 @@ void main(){
     if (trazo.getAttribute('width') != W || trazo.getAttribute('height') != H) {
       trazo.setAttribute('width', W); trazo.setAttribute('height', H); trazo.setAttribute('viewBox', `0 0 ${W} ${H}`);
     }
-    const ui = vert ? 2 : 0, n = pts.length, fin = clamp(prog) * (n - 1), k = Math.floor(fin), f = fin - k;
+    const ui = 0, n = pts.length, fin = clamp(prog) * (n - 1), k = Math.floor(fin), f = fin - k;
     const P = i => [(pts[i][ui] - r[0]) / r[2] * W, (pts[i][1] - r[1]) / r[3] * H];
     let dv = '', doc = '', ultV = -2, ultO = -2, px = 0, py = 0;
     for (let i = 1; i <= Math.min(k + 1, n - 1); i++) {
@@ -364,6 +452,12 @@ void main(){
         `<line x1="${x}" y1="${y}" x2="${x}" y2="${h - 18}"/><circle cx="${x}" cy="${y}" r="3"/><text x="${der || abajo ? x - 7 : x + 7}" y="${abajo ? y + 17 : y - 9}" text-anchor="${der || abajo ? 'end' : 'start'}">${id === 'Cima' ? 'cima' : id} · ${miles(m)}</text>`);
     }
     pfUltimo = -1;
+  }
+  function altDeKm(k) {
+    const pts = proy.perfil.puntos;
+    let j = 1; while (j < pts.length - 1 && pts[j][0] < k) j++;
+    const a = pts[j - 1], b = pts[j];
+    return lerp(a[1], b[1], clamp((k - a[0]) / Math.max(1e-6, b[0] - a[0])));
   }
   function moverPerfil(prog) {
     if (!pfEsc) return;
@@ -577,7 +671,7 @@ void main(){
 
   // ------------------------------------------------------------------ el fotograma
   let sucio = true, ys = scrollY, yAnt = scrollY, vel = 0, tAnt = 0, intro = reduce ? 1 : 0, introT0 = 0;
-  let transIdx = -1, origen = [.5, .45];
+  let transIdx = -1, origen = [.5, .45], rpCab = 0;
   const rA = [0, 0, 1, 1], rB = [0, 0, 1, 1];
 
   function fotograma(ahora) {
@@ -603,6 +697,10 @@ void main(){
     const eB = textura(B.lam), eA = textura(A.lam);
     let fA = fundidoTex(eA, ahora), fB = fundidoTex(eB, ahora);
     ventana(A, avanceKB(Math.max(0, i - 1), ys), rA); ventana(B, avanceKB(i, ys), rB);
+    // la ruta manda la cámara de su capítulo: rp es el avance del scroll por él, y la cabeza llega a la cima al 80 %
+    const rp = B.ruta ? clamp((ys - (B.top - .1 * H)) / (B.alto * .78)) : 0;
+    rpCab = clamp(rp / .8);
+    if (B.ruta && t > .5) camaraRuta(B, rp, rB);
 
     // la entrada: el primer viento descubre Tingri
     let texA = eA, rAx = rA;
@@ -633,14 +731,14 @@ void main(){
 
     // marcas y ruta: solo con la lámina asentada
     const asentada = t > .97 && intro >= 1;
-    colocarPines(B.lam, rB, asentada && (B.sale > .22 || !B.cab) && B.id !== 'laminas' && B.id !== 'colofon' && B.id !== 'portada');
-    const rp = B.ruta ? clamp((ys - (B.top - .05 * H)) / (B.alto * .55)) : 0;
-    dibujarRuta(B.lam, rB, rp, B.ruta ? clamp((t - .9) * 10) : 0);
-    if (B.id === 'ruta') moverPerfil(rp);
+    colocarPines(B, rB, asentada && (B.sale > .22 || !B.cab) && !SIN_PINES.has(B.id));
+    dibujarRuta(B.lam, rB, rpCab, B.ruta ? clamp((t - .9) * 10) : 0);
+    if (B.id === 'ruta') moverPerfil(rpCab);
     if (luzRasante) { const c2 = caps.find(c => c.id === 'c2'); if (c2) luzRasante((ys - (c2.top - .5 * H)) / (c2.alto * .9)); }
 
     // barra
-    const alt = lerp(A.alt, B.alt, suave(t));
+    let alt = lerp(A.alt, B.alt, suave(t));
+    if (B.ruta && t > .97 && rpCab > 0 && rpCab < 1 && proy && proy.perfil) alt = altDeKm(rpCab * (proy.perfil.campos.Cima || 8.071));   // la cota sigue a la cabeza del trazo
     if (Math.round(alt) !== cotaUlt) { cotaUlt = Math.round(alt); cotaNum.textContent = miles(cotaUlt); }
     const nombre = t > .5 ? B.nombre : A.nombre;
     if (nombre !== capUlt) { capUlt = nombre; barraCap.textContent = nombre; }
@@ -664,7 +762,7 @@ void main(){
   if (D.fonts && D.fonts.ready) D.fonts.ready.then(medir);
   D.addEventListener('visibilitychange', () => { sucio = true; });
   Promise.all([cargarJSON('datos/proyecciones.json', proy), cargarJSON('datos/horizonte.json', hzDatos)]).then(([p, h]) => {
-    if (p) { proy = p; if (p.recorte_v) recorte = p.recorte_v; }
+    if (p) proy = p;
     if (h) { hzDatos = h; prepararHorizonte(); }
     dibujarPerfil(); sucio = true;
   });
