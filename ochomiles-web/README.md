@@ -102,7 +102,7 @@ El círculo punteado pasa a ser un vértice, el contador sube y el índice lo en
 | `broad-peak/` | `claude/awesome-cori-0zu6a9` (`broad-peak/`) | `index.html`, `img/` y `plantillas/`; sin `src/` ni `herramientas/` |
 | `gasherbrum-ii/` | `claude/wizardly-mayer-ug3sbg` (`gasherbrum-ii/`) | `index.html`, `laminas/`, `plantillas/` y `datos/`; sin `src/`, `herramientas/` ni `artifact.html` |
 | `gasherbrum-i/` | `claude/nifty-hypatia-qdhuow` (`gasherbrum-i/`) | `index.html`, `laminas/`, `plantillas/` y `datos/`; sin `herramientas/` ni `artifact.html` |
-| `everest/` | `claude/dreamy-archimedes-nvmtb7` (`everest/`) | `index.html` e `img/`; sin `src/`, `tools/` ni `analisis/`; se le añade la cabecera `<!doctype>` que ponía la plataforma de artifacts y, en el pie, el enlace a la antesala; Lenis 1.1.20 (MIT) va en `js/` en vez de por CDN |
+| `everest/` | `claude/dreamy-archimedes-nvmtb7` (`everest/`) | `index.html` e `img/`; sin `src/`, `tools/` ni `analisis/`; se le añade la cabecera `<!doctype>` que ponía la plataforma de artifacts y el enlace a la antesala en la cabecera (siempre visible) y en el pie; Lenis 1.1.20 (MIT) va en `js/` en vez de por CDN |
 
 Solo se copian los archivos que la web necesita en el navegador; el código que genera
 las láminas sigue en cada rama.

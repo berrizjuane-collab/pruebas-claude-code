@@ -181,6 +181,14 @@ html:not(.js) .velo-carga { display: none; }
 .cabecera { transition: transform .6s var(--ease), opacity .6s ease; }
 .cabecera.escondida { transform: translateY(calc(-100% - env(safe-area-inset-top, 0px))); opacity: 0; }
 .marca { display: flex; align-items: baseline; gap: .6rem; color: var(--khata); text-decoration: none; }
+.marca-grupo { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.volver-serie { display: inline-flex; align-items: center; gap: .4rem; flex: none; padding: .42rem .8rem .42rem .55rem; border-radius: 999px; color: var(--khata);
+  text-decoration: none; font: 600 .7rem/1 var(--f-txt); letter-spacing: .12em; text-transform: uppercase; background: rgba(20, 28, 63, .6);
+  border: 1px solid rgba(227, 168, 62, .55); white-space: nowrap; }
+.volver-serie svg { width: 14px; height: 14px; color: var(--lampara); }
+.volver-serie:hover, .volver-serie:focus-visible { background: var(--lampara); color: var(--tinta); }
+.volver-serie:hover svg, .volver-serie:focus-visible svg { color: var(--tinta); }
+@media (max-width: 560px) { .volver-serie span { display: none; } .volver-serie { padding: .45rem; } .marca .tib { display: none; } }
 .marca b { font-family: var(--f-tit); font-weight: 400; font-size: 1.35rem; letter-spacing: .01em; }
 .marca .tib { font-size: .95rem; }
 .menu { display: none; gap: clamp(.9rem, 1.6vw, 1.6rem); list-style: none; margin: 0; padding: 0; }
@@ -577,7 +585,8 @@ html.js .macizo:not(.visto) .barra-m { transform: scaleX(0); }
 <div class="rotulos" id="rotulos" aria-hidden="true"></div>
 
 <header class="cabecera" id="cabecera">
-  <a class="marca" href="#inicio" aria-label="Everest, inicio"><b>Everest</b><span class="tib" lang="bo">ཇོ་མོ་གླང་མ</span></a>
+  <div class="marca-grupo"><a class="volver-serie" href="../" aria-label="Volver a la antesala de los 14 ochomiles"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>14 ochomiles</span></a>
+  <a class="marca" href="#inicio" aria-label="Everest, inicio"><b>Everest</b><span class="tib" lang="bo">ཇོ་མོ་གླང་མ</span></a></div>
   <button class="boton-menu" id="boton-menu" type="button" aria-expanded="false" aria-controls="menu"><span></span>Índice</button>
   <ul class="menu" id="menu">
     <li><a href="#montana" data-cap="montana">La montaña</a></li>
@@ -1507,6 +1516,20 @@ html.js .macizo:not(.visto) .barra-m { transform: scaleX(0); }
     if (k.ruta !== null) { prevR = k.ruta; }
     if (k.mu === undefined) { k.mu = k.u; k.mv = k.v; k.mz = k.z; }
   });
+  // Encuadre dirigido: cada paso tiene una caja (fracciones de la lámina) que la cámara nunca saca de pantalla:
+  // la de sus rótulos o, si no tiene, la de las tiendas, figuras y cimas de su lámina; en la ruta, el tramo recién
+  // recorrido. Así ningún acercamiento se come campos, ruta, figuras ni rótulos.
+  var FOCO_ESC = { norte: [.02, .08, .98, .95], campo_base: [.05, .03, .98, .9], ruta: [.05, .15, .95, .85], campo1: [.05, .08, .99, .92],
+    campo2: [.05, .15, .95, .88], campo3: [.4, .2, .95, .98], campo4: [0, .08, .95, .98], cumbre: [.08, .3, .95, .98] };
+  pasos.forEach(function (k) {
+    var pts = [];
+    (D.etiquetas[k.escena] || []).forEach(function (e) { if (k.rot.indexOf(e.id) >= 0) { pts.push(e.uv); } });
+    if (k.hito) { pts.push([k.u - .06, k.v - .06], [k.u + .06, k.v + .06]); }
+    if (pts.length) {
+      var xs = pts.map(function (q) { return q[0]; }), ys = pts.map(function (q) { return q[1]; });
+      k.caja = [Math.min.apply(null, xs) - .05, Math.min.apply(null, ys) - .05, Math.max.apply(null, xs) + .05, Math.max.apply(null, ys) + .06].map(function (v) { return clamp(v, 0, 1); });
+    } else { k.caja = FOCO_ESC[k.escena] || [0, 0, 1, 1]; }
+  });
   var grupos = [];
   pasos.forEach(function (k) {
     var g = grupos[grupos.length - 1];
@@ -1536,7 +1559,8 @@ html.js .macizo:not(.visto) .barra-m { transform: scaleX(0); }
     return {
       u: lerp(m ? a.mu : a.u, m ? b.mu : b.u, e), v: lerp(m ? a.mv : a.v, m ? b.mv : b.v, e), z: Math.exp(lerp(Math.log(m ? a.mz : a.z), Math.log(m ? b.mz : b.z), e)),
       px: lerp(a.px, b.px, e), py: lerp(a.py, b.py, e), alt: lerp(a.alt, b.alt, e), ruta: lerp(a.ruta || 0, b.ruta || 0, e),
-      lamp: lerp(a.lamp, b.lamp, e), ama: lerp(a.ama, b.ama, e), activo: t < .5 ? a : b, t: t
+      lamp: lerp(a.lamp, b.lamp, e), ama: lerp(a.ama, b.ama, e), activo: t < .5 ? a : b, t: t,
+      caja: a.caja.map(function (v, i) { return lerp(v, b.caja[i], e); })
     };
   }
 
@@ -1550,7 +1574,21 @@ html.js .macizo:not(.visto) .barra-m { transform: scaleX(0); }
     z = Math.max(z, bw / (1 - 2 * m), bh / (1 - 2 * m));
     var fw = bw / z, fh = bh / z;
     var px = ancho ? cam.px : .5, py = ancho ? cam.py : .34;
-    var u0 = clamp(cam.u - px * fw, m, 1 - m - fw), v0 = clamp(cam.v - py * fh, m, 1 - m - fh);
+    var u0 = cam.u - px * fw, v0 = cam.v - py * fh;
+    var f = cam.caja;
+    if (f) {
+      // la caja cabe entera descontando la cabecera, el altímetro (a la izquierda en escritorio) y el aire de los rótulos
+      var cabH = (document.getElementById('cabecera') || {}).offsetHeight || 64;
+      var mg = [cabH + 46, 10, 10, ancho ? 118 : 10];
+      var fu = Math.max(.35, 1 - (mg[1] + mg[3]) / VW), fv = Math.max(.35, 1 - (mg[0] + mg[2]) / VH);
+      var zmax = Math.min(bw * fu / Math.max(f[2] - f[0], 1e-3), bh * fv / Math.max(f[3] - f[1], 1e-3));
+      var zmin = Math.max(bw / (1 - 2 * m), bh / (1 - 2 * m));
+      if (z > zmax) { z = Math.max(zmin, zmax); fw = bw / z; fh = bh / z; u0 = cam.u - px * fw; v0 = cam.v - py * fh; }
+      var eje = function (x, s2, a, b, mA, mB) { var lo = b + mB - s2, hi = a - mA; return lo <= hi ? clamp(x, lo, hi) : clamp(x, hi, lo); };
+      u0 = eje(u0, fw, f[0], f[2], mg[3] / VW * fw, mg[1] / VW * fw);
+      v0 = eje(v0, fh, f[1], f[3], mg[0] / VH * fh, mg[2] / VH * fh);
+    }
+    u0 = clamp(u0, m, 1 - m - fw); v0 = clamp(v0, m, 1 - m - fh);
     return [u0, v0, fw, fh];
   }
 
@@ -1855,7 +1893,7 @@ html.js .macizo:not(.visto) .barra-m { transform: scaleX(0); }
 
     // cabecera: se aparta al bajar y vuelve al subir
     if (!cab.classList.contains('abierta')) {
-      if (y > yCab + 6 && y > VH * .6) { cab.classList.add('escondida'); yCab = y; }
+      if (y > yCab + 6 && y > VH * .6) { yCab = y; }
       else if (y < yCab - 6 || y < VH * .6) { cab.classList.remove('escondida'); yCab = y; }
       else if (Math.abs(y - yCab) > 400) { yCab = y; }
     }
