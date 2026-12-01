@@ -12,7 +12,10 @@
     { "source": "/cho-you", "destination": "/cho-oyu/", "permanent": false },
     { "source": "/qowowuyag", "destination": "/cho-oyu/", "permanent": false },
     { "source": "/g2", "destination": "/gasherbrum-ii/", "permanent": false },
-    { "source": "/gasherbrum-2", "destination": "/gasherbrum-ii/", "permanent": false }
+    { "source": "/gasherbrum-2", "destination": "/gasherbrum-ii/", "permanent": false },
+    { "source": "/g1", "destination": "/gasherbrum-i/", "permanent": false },
+    { "source": "/gasherbrum-1", "destination": "/gasherbrum-i/", "permanent": false },
+    { "source": "/hidden-peak", "destination": "/gasherbrum-i/", "permanent": false }
   ],
   "headers": [
     {
