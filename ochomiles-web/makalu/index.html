@@ -97,6 +97,7 @@ a:hover { color: var(--mk-oro-claro); }
 .peak, .camp { position: absolute; left: 0; top: 0; will-change: transform; }
 .peak { opacity: 0; transition: opacity .7s ease; }
 .peak.is-on { opacity: 1; }
+.peak.is-on.is-tapado { opacity: 0; }
 .peak__dot { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--mk-oro); box-shadow: 0 0 0 3px rgb(var(--noche-rgb) / .5); }
 .peak__line { position: absolute; left: -.5px; bottom: 5px; width: 1px; height: var(--h, 56px); transform-origin: 50% 100%; transform: scaleY(0);
   background: linear-gradient(to top, var(--mk-oro), rgb(var(--oro-rgb) / .25)); transition: transform .9s var(--ease); }
@@ -125,6 +126,11 @@ a:hover { color: var(--mk-oro-claro); }
 .top > * { pointer-events: auto; }
 .brand { font-family: var(--mk-font-display); font-size: 1.5rem; line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: var(--mk-hueso); text-decoration: none; display: flex; align-items: baseline; gap: .5em; }
 .brand:hover { color: var(--mk-hueso); }
+.volver-serie { display: inline-flex; align-items: center; gap: 7px; flex: none; margin-right: -10px; padding: 7px 12px 7px 9px; border: 1px solid rgb(var(--hueso-rgb) / .3);
+  border-radius: 999px; background: rgb(var(--noche-rgb) / .55); color: var(--mk-hueso-70); text-decoration: none;
+  font: 700 11px/1 var(--mk-font-text); letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; transition: color .3s, border-color .3s; }
+.volver-serie svg { width: 13px; height: 13px; color: var(--mk-oro); }
+.volver-serie:hover, .volver-serie:focus-visible { color: var(--mk-hueso); border-color: var(--mk-oro); }
 .brand i { font-style: normal; color: var(--mk-oro); }
 .nav { margin-left: auto; display: flex; gap: 22px; }
 .nav a { font: 700 12px/1 var(--mk-font-text); letter-spacing: .16em; text-transform: uppercase; color: var(--mk-hueso-70); text-decoration: none; padding: 8px 0; position: relative; transition: color .3s; }
@@ -337,6 +343,8 @@ main { position: relative; z-index: 10; }
   .nota::before { inset: -70px -60px; }
   .foot__in { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .peak__tag { font-size: 11px; }
+  .volver-serie { padding: 8px; margin-right: -14px; }
+  .volver-serie span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
@@ -361,6 +369,7 @@ main { position: relative; z-index: 10; }
 </div>
 
 <header class="top">
+  <a class="volver-serie" href="../" aria-label="Volver a la antesala de los 14 ochomiles"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>14 ochomiles</span></a>
   <a class="brand" href="#inicio">Makalu <i>महाकाल</i></a>
   <nav class="nav" id="nav" aria-label="Capítulos">
     <a href="#significado">Significado</a>
@@ -403,7 +412,7 @@ main { position: relative; z-index: 10; }
 <main id="contenido">
 
   <!-- ————————————————————————————— PORTADA -->
-  <section class="chapter" id="inicio" data-scene="0" data-side="hero" data-name="Campo base">
+  <section class="chapter" id="inicio" data-foco=".02,.2,.68,.9" data-scene="0" data-side="hero" data-name="Campo base">
     <div class="col">
       <div class="step hero" data-cam="0.4935,0.2659,1" data-at="0.62,0.3" data-alt="4870">
         <p class="lbl">Valle del Barun · Nepal<span class="hide-s"> · 27.89° N 87.09° E</span></p>
@@ -419,7 +428,7 @@ main { position: relative; z-index: 10; }
   </section>
 
   <!-- ————————————————————————————— I · SIGNIFICADO -->
-  <section class="chapter" id="significado" data-scene="0" data-side="left" data-name="Significado">
+  <section class="chapter" id="significado" data-foco=".03,.18,.72,.88" data-scene="0" data-side="left" data-name="Significado">
     <div class="col">
       <div class="step step--tight" data-cam="0.4935,0.2659,1.08" data-at="0.66,0.3" data-alt="4870">
         <header class="piedra piedra--cuarteada">
@@ -460,7 +469,7 @@ main { position: relative; z-index: 10; }
   </section>
 
   <!-- ————————————————————————————— II · CULTURA -->
-  <section class="chapter" id="cultura" data-scene="0" data-side="right" data-name="Cultura">
+  <section class="chapter" id="cultura" data-foco=".02,.7,.62,.9" data-scene="0" data-side="right" data-name="Cultura">
     <div class="col">
       <div class="step step--tight" data-cam="0.3,0.62,1.15" data-at="0.34,0.52" data-alt="4870">
         <header class="piedra piedra--cuarteada">
@@ -488,7 +497,7 @@ main { position: relative; z-index: 10; }
   </section>
 
   <!-- ————————————————————————————— III · RUTA -->
-  <section class="chapter" id="ruta" data-scene="6" data-side="left" data-name="La ruta">
+  <section class="chapter" id="ruta" data-foco=".28,.36,.66,.95" data-scene="6" data-side="left" data-name="La ruta">
     <div class="col">
       <div class="step step--tight" data-cam="0.5,0.52,1" data-at="0.5,0.5" data-alt="4870">
         <header class="piedra piedra--cuarteada">
@@ -575,7 +584,7 @@ main { position: relative; z-index: 10; }
   </section>
 
   <!-- ————————————————————————————— IV · CUMBRE PRINCIPAL -->
-  <section class="chapter" id="cumbre-principal" data-scene="1" data-side="left" data-name="Cumbre principal">
+  <section class="chapter" id="cumbre-principal" data-foco=".06,.12,.75,.92" data-scene="1" data-side="left" data-name="Cumbre principal">
     <div class="col">
       <div class="step step--tight" data-cam="0.5635,0.25,1.04" data-at="0.64,0.3" data-alt="6200">
         <header class="piedra piedra--cuarteada">
@@ -617,7 +626,7 @@ main { position: relative; z-index: 10; }
   </section>
 
   <!-- ————————————————————————————— V · HISTORIA -->
-  <section class="chapter" id="historia" data-scene="2" data-side="left" data-name="Historia">
+  <section class="chapter" id="historia" data-foco=".03,.33,.96,.8" data-scene="2" data-side="left" data-name="Historia">
     <div class="col">
       <div class="step step--tight" data-cam="0.56,0.42,1.02" data-at="0.62,0.42" data-alt="6650">
         <header class="piedra piedra--cuarteada">
@@ -652,7 +661,7 @@ main { position: relative; z-index: 10; }
   </section>
 
   <!-- ————————————————————————————— VI · HAZAÑAS -->
-  <section class="chapter" id="hazanas" data-scene="3" data-side="right" data-name="Hazañas">
+  <section class="chapter" id="hazanas" data-foco=".04,.16,.98,.92" data-scene="3" data-side="right" data-name="Hazañas">
     <div class="col">
       <div class="step step--tight" data-cam="0.44,0.25,1.04" data-at="0.36,0.3" data-alt="7400">
         <header class="piedra piedra--cuarteada">
@@ -717,7 +726,7 @@ main { position: relative; z-index: 10; }
   </section>
 
   <!-- ————————————————————————————— VII · PICOS -->
-  <section class="chapter" id="picos" data-scene="4" data-side="center" data-name="Picos">
+  <section class="chapter" id="picos" data-foco=".08,.44,.88,.88" data-scene="4" data-side="center" data-name="Picos">
     <div class="col">
       <div class="step step--tight" data-cam="0.45,0.5,1" data-at="0.5,0.5" data-alt="7650">
         <header class="piedra piedra--cuarteada">
@@ -752,7 +761,7 @@ main { position: relative; z-index: 10; }
   </section>
 
   <!-- ————————————————————————————— VIII · CUMBRE -->
-  <section class="chapter" id="cumbre" data-scene="5" data-side="left" data-name="Cumbre">
+  <section class="chapter" id="cumbre" data-foco=".3,.29,.75,.94" data-scene="5" data-side="left" data-name="Cumbre">
     <div class="col">
       <div class="step step--tight" data-cam="0.55,0.42,1" data-at="0.6,0.42" data-alt="8485">
         <header class="piedra piedra--cuarteada">
@@ -864,7 +873,8 @@ SCENES[6].peaks.push(['Kangchungtse', '7 678 m', ROUTE.peaks.kangchungtse[0] / R
 /* ———————————————————————————— modelo de scroll */
 const stage = $('#stage');
 let VW = innerWidth, VH = innerHeight, NARROW = VW <= 1000;
-const chapters = $$('.chapter').map(el => ({ el, id: el.id, scene: +el.dataset.scene, side: el.dataset.side, name: el.dataset.name, top: 0, h: 0 }));
+const chapters = $$('.chapter').map(el => ({ el, id: el.id, scene: +el.dataset.scene, side: el.dataset.side, name: el.dataset.name, top: 0, h: 0,
+  foco: el.dataset.foco ? el.dataset.foco.split(',').map(Number) : null }));
 const steps = $$('.step').map(el => {
   const ch = chapters.find(c => c.el.contains(el));
   const cam = (el.dataset.cam || '0.5,0.5,1').split(',').map(Number);
@@ -873,8 +883,15 @@ const steps = $$('.step').map(el => {
     camp: el.dataset.camp != null ? +el.dataset.camp : null, all: !!el.dataset.routeAll, top: 0, h: 0 };
 });
 
+let PORT = VW / VH < .8, MG = [120, 16, 64, 156];
 function measure() {
-  VW = innerWidth; VH = innerHeight; NARROW = VW <= 1000;
+  VW = innerWidth; VH = innerHeight; NARROW = VW <= 1000; PORT = VW / VH < .8;
+  // márgenes de la caja de foco [arriba, derecha, abajo, izquierda]: la barra (y aire para las etiquetas de las cimas),
+  // el altímetro a la izquierda y la placa de la lámina abajo, cuando se ven
+  const top = $('.top'), alti = $('#alti');
+  const tb = top ? top.getBoundingClientRect().bottom : 64;
+  const ar = alti && getComputedStyle(alti).display !== 'none' ? alti.getBoundingClientRect().right : 0;
+  MG = [tb + (NARROW ? 18 : 46), 16, NARROW ? 16 : 64, ar ? ar + 10 : 16];
   const sy = scrollY;
   for (const c of chapters) { const r = c.el.getBoundingClientRect(); c.top = r.top + sy; c.h = r.height; }
   for (const s of steps) { const r = s.el.getBoundingClientRect(); s.top = r.top + sy; s.h = r.height; }
@@ -890,14 +907,39 @@ function visible(z) {
   let sx = sr > IR ? 1 : sr / IR, sy = sr > IR ? IR / sr : 1;
   return [sx / z, sy / z];
 }
+/* encuadre dirigido: la caja de foco f [u0, v0, u1, v1] del capítulo (tiendas, figuras, cimas rotuladas, la ruta)
+   nunca sale de la pantalla, descontando la barra, el altímetro y la placa: el zoom se limita a lo que deja verla
+   entera y el centro se mueve lo justo para meterla (o, si no cabe ni sin zoom, para que la vista quede dentro de ella) */
+function encuadre(cx, cy, z, f) {
+  const [sx1, sy1] = visible(1), mg = MG;
+  const fu = Math.max(.35, 1 - (mg[1] + mg[3]) / VW), fv = Math.max(.35, 1 - (mg[0] + mg[2]) / VH);
+  const zmax = Math.min(sx1 * fu / Math.max(f[2] - f[0], 1e-3), sy1 * fv / Math.max(f[3] - f[1], 1e-3));
+  z = clamp(z, 1, Math.max(1, zmax));
+  const [sx, sy] = visible(z);
+  const eje = (c, s2, a, b, mA, mB) => { const lo = b + mB - s2 / 2, hi = a - mA + s2 / 2; return lo <= hi ? clamp(c, lo, hi) : clamp(c, hi, lo); };
+  cx = eje(cx, sx, f[0], f[2], mg[3] / VW * sx, mg[1] / VW * sx);
+  cy = eje(cy, sy, f[1], f[3], mg[0] / VH * sy, mg[2] / VH * sy);
+  return { cx: clamp(cx, sx / 2, 1 - sx / 2), cy: clamp(cy, sy / 2, 1 - sy / 2), z, f };
+}
 function solveCam(s) {
   let u, v, z, ax, ay;
+  const f = s.camp == null ? s.ch.foco : null;
   if (s.camp != null) {
     const c = ROUTE.camps[s.camp];
     u = c.u; v = c.v; z = NARROW ? 1.15 : 1.85; ax = .68; ay = .5;
   } else { [u, v, z] = s.cam; [ax, ay] = s.at; }
+  if (f && PORT) {
+    // en vertical la lámina apaisada no se recorta: se ve de arriba abajo y la cámara la recorre en horizontal,
+    // paso a paso, por la caja de foco del capítulo
+    const lista = steps.filter(q => q.ch === s.ch && q.camp == null), i = lista.indexOf(s), n = lista.length;
+    const t = s.all ? .5 : n > 1 ? i / (n - 1) : .5;
+    const [sx] = visible(1), w = f[2] - f[0];
+    const cx = w > sx ? lerp(f[0] + sx / 2, f[2] - sx / 2, t) : (f[0] + f[2]) / 2;
+    return encuadre(cx, .5, 1, [cx - .001, f[1], cx + .001, f[3]]);
+  }
   if (NARROW) { z = 1 + (z - 1) * .55; ax = .5; ay = s.ch.side === 'hero' ? .3 : .3; }
   const [sx, sy] = visible(z);
+  if (f) return encuadre(u - (ax - .5) * sx, v - (ay - .5) * sy, z, f);
   return { cx: clamp(u - (ax - .5) * sx, sx / 2, 1 - sx / 2), cy: clamp(v - (ay - .5) * sy, sy / 2, 1 - sy / 2), z };
 }
 
@@ -1116,7 +1158,7 @@ const peakEls = SCENES.map(s => s.peaks.map(([name, sub, u, v, h, tx]) => {
   el.style.setProperty('--h', h + 'px'); if (tx) el.style.setProperty('--tx', tx);
   el.innerHTML = `<i class="peak__dot"></i><i class="peak__line"></i><span class="peak__tag">${name}<small>${sub}</small></span>`;
   marks.appendChild(el);
-  return { el, u, v, tx, on: false, edge: null };
+  return { el, u, v, tx, on: false, edge: null, tapado: false, tag: el.querySelector('.peak__tag') };
 }));
 const CAMP_TAGS = ['CB', 'CBA', 'C1', 'C2', 'C3', 'C4', 'Cima'];
 const campEls = ROUTE.camps.map((c, i) => {
@@ -1342,10 +1384,11 @@ function frame(now) {
     const i = +key, tg = targets[key];
     // leve acercamiento continuo a lo largo del capítulo
     const kb = (s.scene === i && st.ch.scene === i && !REDUCE) ? 1 + .035 * (1 - st.chP) : 1;
-    const tz = tg.z * kb;
-    if (!camNow[i]) { camNow[i] = { cx: tg.cx, cy: tg.cy, z: tz }; dirty = true; continue; }
+    const g = tg.f && kb !== 1 ? encuadre(tg.cx, tg.cy, tg.z * kb, tg.f) : { cx: tg.cx, cy: tg.cy, z: tg.z * kb };
+    const tz = g.z;
+    if (!camNow[i]) { camNow[i] = { cx: g.cx, cy: g.cy, z: tz }; dirty = true; continue; }
     const c = camNow[i];
-    const dx = tg.cx - c.cx, dy = tg.cy - c.cy, dz = tz - c.z;
+    const dx = g.cx - c.cx, dy = g.cy - c.cy, dz = tz - c.z;
     if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 1e-5) { c.cx += dx * k; c.cy += dy * k; c.z += dz * k; dirty = true; }
   }
   // paralaje con el puntero
@@ -1360,8 +1403,11 @@ function frame(now) {
   const t = tSm;
   if (dirty) {
     if (gl) drawGL(st.from, st.to, t); else if (FALLBACK) drawFallback(st.from, st.to, t);
-    // cimas: las de la lámina dominante, cuando está casi entera
+    // cimas: las de la lámina dominante, cuando está casi entera; si una piedra o un tablón tapa la etiqueta, se funde
     const domW = [[st.from, 1 - t], [st.to, t]];
+    const tapas = [];
+    for (let k = Math.max(0, st.si - 1); k <= Math.min(steps.length - 1, st.si + 1); k++)
+      for (const e of steps[k].el.children) { const q = e.getBoundingClientRect(); if (q.bottom > 0 && q.top < VH && q.width) tapas.push(q); }
     SCENES.forEach((sc, i) => {
       const wgt = domW.reduce((acc, [j, w]) => acc + (j === i ? w : 0), 0);
       const on = wgt > .9 && !(i === 6 && st.walk > 0 && NARROW);
@@ -1375,6 +1421,11 @@ function frame(now) {
           if (edge !== p.edge) { p.edge = edge; p.el.style.setProperty('--tx', edge || p.tx || '-50%'); }
           const want = on && inside;
           if (want !== p.on) { p.on = want; p.el.classList.toggle('is-on', want); }
+          if (want) {
+            const q = p.tag.getBoundingClientRect();
+            const tapado = tapas.some(b => q.left < b.right - 6 && q.right > b.left + 6 && q.top < b.bottom - 6 && q.bottom > b.top + 6);
+            if (tapado !== p.tapado) { p.tapado = tapado; p.el.classList.toggle('is-tapado', tapado); }
+          }
         }
       });
     });
