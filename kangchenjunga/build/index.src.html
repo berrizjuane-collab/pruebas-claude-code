@@ -127,6 +127,13 @@ main{position:relative;z-index:5;overflow-x:clip}
 .kicker .alt{font:500 1rem/1 var(--f-texto);letter-spacing:.12em;color:var(--cebada);font-variant-numeric:tabular-nums}
 .respiro{height:46svh;pointer-events:none}
 .slot{display:flex;justify-content:center;width:100%;max-width:none}
+.marca-grupo{display:flex;align-items:center;gap:14px;min-width:0}
+.volver-serie{display:inline-flex;align-items:center;gap:6px;flex:none;padding:7px 12px 7px 9px;border-radius:999px;border:1px solid rgb(201 162 74 / .6);
+  color:var(--hueso);text-decoration:none;font:500 .72rem/1 var(--f-texto);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;background:var(--velo)}
+.volver-serie svg{width:13px;height:13px;color:var(--oro)}
+.volver-serie:hover,.volver-serie:focus-visible{background:var(--oro);color:var(--tinta)}
+.volver-serie:hover svg,.volver-serie:focus-visible svg{color:var(--tinta)}
+@media (max-width:560px){.volver-serie span{display:none}.volver-serie{padding:8px}}
 .placa{max-width:720px;background:var(--velo);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid rgb(201 162 74 / .55);padding:22px 26px 24px;border-radius:2px}
 .placa p+p{margin-top:.8em}
 .placa .dato{color:var(--cebada);margin-bottom:10px}
@@ -278,6 +285,20 @@ main{position:relative;z-index:5;overflow-x:clip}
 .tapa-slot .tapa{transform:rotateX(calc(var(--e,0) * 34deg)) translateY(calc(var(--e,0) * 26px));transform-origin:50% 100%}
 
 /* ───────── móvil y tableta ───────── */
+/* En escritorio las pechas grandes ya no tapan el centro de la lámina: van en su versión vertical, en una columna
+   lateral que alterna izquierda y derecha; los títulos (tapas) se estrechan. Las ilustraciones quedan a la vista. */
+@media (min-width:1180px){
+  .folio{--i1:url("img/pechas/folio_v.webp");--i2:url("img/pechas/folio_v@2x.webp");--nw:480;--nh:840;--sx:48;--sy:124;--sw:264;--sh:472;--fs:16;--paper:min(31vw,440px)}
+  .folio.largo{--i1:url("img/pechas/folio_v2.webp");--i2:url("img/pechas/folio_v2@2x.webp");--nh:1020;--sh:652}
+  .fardo{--i1:url("img/pechas/fardo_v.webp");--i2:url("img/pechas/fardo_v@2x.webp");--nw:500;--nh:740;--sx:68;--sy:146;--sw:244;--sh:402;--fs:15;--paper:min(30vw,420px)}
+  .brocado{--i1:url("img/pechas/brocado_v.webp");--i2:url("img/pechas/brocado_v@2x.webp");--nw:500;--nh:680;--sx:74;--sy:65;--sw:232;--sh:410;--fs:24;--paper:min(30vw,420px)}
+  .gastado{--i1:url("img/pechas/gastado_v.webp");--i2:url("img/pechas/gastado_v@2x.webp");--nw:480;--nh:720;--sx:50;--sy:54;--sw:230;--sh:492;--fs:15;--paper:min(30vw,420px)}
+  .tapa{--paper:min(700px,54vw)}
+  .cap>.slot.rise:nth-child(odd of .slot.rise){justify-content:flex-start}
+  .cap>.slot.rise:nth-child(even of .slot.rise){justify-content:flex-end}
+  .cap>.slot.rise{max-width:min(1320px,100%)}
+  .pila{align-items:flex-end}
+}
 @media (max-width:1179px){
   .folio{--i1:url("img/pechas/folio_v.webp");--i2:url("img/pechas/folio_v@2x.webp");--nw:480;--nh:840;--sx:48;--sy:124;--sw:264;--sh:472;--fs:16;--paper:min(100vw - 32px,440px)}
   .folio.largo{--i1:url("img/pechas/folio_v2.webp");--i2:url("img/pechas/folio_v2@2x.webp");--nh:1020;--sh:652}
@@ -356,7 +377,8 @@ main{position:relative;z-index:5;overflow-x:clip}
 <div class="capas" aria-hidden="true" id="capas"></div>
 
 <header class="barra">
-  <a class="marca" href="#inicio"><span lang="bo">གངས་ཆེན་མཛོད་ལྔ</span><strong>Kangchenjunga</strong></a>
+  <div class="marca-grupo"><a class="volver-serie" href="../" aria-label="Volver a la antesala de los 14 ochomiles"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>14 ochomiles</span></a>
+  <a class="marca" href="#inicio"><span lang="bo">གངས་ཆེན་མཛོད་ལྔ</span><strong>Kangchenjunga</strong></a></div>
   <nav class="nav" aria-label="Capítulos">
     <a href="#nombre">Nombre</a><a href="#sagrada">Cultura</a><a href="#cimas">Cimas</a><a href="#historia">Historia</a><a href="#hazanas">Hazañas</a><a href="#anecdotas">Anécdotas</a><a href="#ruta">Ruta</a><a href="#cumbre">Cumbre</a>
   </nav>
@@ -895,10 +917,15 @@ function rectFor(k, p, dt, focus) {
   const s = SC[k]; const portrait = W / H < .95;
   let fx = portrait ? lerp(s.mx[0], s.mx[1], p) : s.fx;
   if (focus != null) fx = portrait ? focus : lerp(s.fx, focus, .25);
-  const z = REDUCED ? 1.02 : lerp(s.z[0], s.z[1], p);
-  const v = view[k] || (view[k] = { z, fx, fy: s.fy });
+  let z = REDUCED ? 1.02 : lerp(s.z[0], s.z[1], p), fy = s.fy;
+  if (k === 'ruta' && rutaL > 0 && rutaL < ROUTE.L - .5) {
+    // la ruta, campo a campo: la cámara se acerca a la cabeza del trazo y viaja con ella; al llegar a la cima se abre
+    const [hx, hy] = ptAt(rutaL);
+    fx = hx / 1600; fy = hy / 900; z = portrait ? 1.35 : 1.6;
+  }
+  const v = view[k] || (view[k] = { z, fx, fy });
   const kk = 1 - Math.exp(-dt * (REDUCED ? 30 : 4.5));
-  v.z += (z - v.z) * kk; v.fx += (fx - v.fx) * kk; v.fy += (s.fy - v.fy) * kk;
+  v.z += (z - v.z) * kk; v.fx += (fx - v.fx) * kk; v.fy += (fy - v.fy) * kk;
   const ia = 16 / 9; const h = Math.max(W / ia, H) * v.z, w = h * ia;
   let x = W * .5 - v.fx * w, yy = H * .5 - v.fy * h;
   x = clamp(x + par.x, W - w, 0); yy = clamp(yy + par.y, H - h, 0);
