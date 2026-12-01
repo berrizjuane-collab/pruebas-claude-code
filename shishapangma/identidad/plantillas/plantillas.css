@@ -1,0 +1,23 @@
+/* Plantillas de la identidad «Paiku» (Shishapangma). Generado por codigo/web.py a partir de plantillas.json. */
+.pz { position: relative; container-type: inline-size; background: center / 100% 100% no-repeat; }
+.pz-zona { position: absolute; left: var(--zx); top: var(--zy); width: var(--zw); height: var(--zh);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.bloque { border-style: solid; }
+.friso-pangden { height: 20px; background: url(friso_pangden.webp) repeat-x left center / auto 100%; }
+.bloque[data-p="hielo_9"] { border-width: 48px; border-image: url(hielo_9.webp) 96 fill / 48px round; }
+.pz[data-p="hielo_burbujas"] { aspect-ratio: 1408 / 948; background-image: url(hielo_burbujas.webp); --zx: 10.91%; --zy: 14.54%; --zw: 78.18%; --zh: 70.93%; }
+.pz[data-p="hielo_escarcha"] { aspect-ratio: 1328 / 1008; background-image: url(hielo_escarcha.webp); --zx: 17.47%; --zy: 20.32%; --zw: 65.06%; --zh: 59.37%; }
+.pz[data-p="hielo_grietas"] { aspect-ratio: 1408 / 948; background-image: url(hielo_grietas.webp); --zx: 10.91%; --zy: 14.54%; --zw: 78.18%; --zh: 70.93%; }
+.bloque[data-p="khata_9"] { border-width: 48px; border-image: url(khata_9.webp) 96 fill / 48px round; }
+.pz[data-p="khata_azul"] { aspect-ratio: 1528 / 768; background-image: url(khata_azul.webp); --zx: 15.65%; --zy: 19.17%; --zw: 68.69%; --zh: 61.67%; }
+.pz[data-p="khata_cuerda"] { aspect-ratio: 1368 / 1188; background-image: url(khata_cuerda.webp); --zx: 13.74%; --zy: 23.57%; --zw: 72.51%; --zh: 59.26%; }
+.pz[data-p="khata_seda"] { aspect-ratio: 1528 / 768; background-image: url(khata_seda.webp); --zx: 15.65%; --zy: 19.17%; --zw: 68.69%; --zh: 61.67%; }
+.pz[data-p="lungta_amarilla"] { aspect-ratio: 488 / 558; background-image: url(lungta_amarilla.webp); --zx: 21.97%; --zy: 23.8%; --zw: 56.07%; --zh: 49.32%; }
+.pz[data-p="lungta_azul"] { aspect-ratio: 488 / 558; background-image: url(lungta_azul.webp); --zx: 21.97%; --zy: 23.8%; --zw: 56.07%; --zh: 49.32%; }
+.pz[data-p="lungta_blanca"] { aspect-ratio: 488 / 558; background-image: url(lungta_blanca.webp); --zx: 21.97%; --zy: 23.8%; --zw: 56.07%; --zh: 49.32%; }
+.pz[data-p="lungta_roja"] { aspect-ratio: 488 / 558; background-image: url(lungta_roja.webp); --zx: 21.97%; --zy: 23.8%; --zw: 56.07%; --zh: 49.32%; }
+.pz[data-p="lungta_verde"] { aspect-ratio: 488 / 558; background-image: url(lungta_verde.webp); --zx: 21.97%; --zy: 23.8%; --zw: 56.07%; --zh: 49.32%; }
+.bloque[data-p="tienda_9"] { border-width: 48px; border-image: url(tienda_9.webp) 96 fill / 48px round; }
+.pz[data-p="tienda_faldon"] { aspect-ratio: 1168 / 1368; background-image: url(tienda_faldon.webp); --zx: 14.38%; --zy: 16.77%; --zw: 71.23%; --zh: 68.08%; }
+.pz[data-p="tienda_pano"] { aspect-ratio: 1408 / 928; background-image: url(tienda_pano.webp); --zx: 11.82%; --zy: 15.52%; --zw: 76.36%; --zh: 68.97%; }
+.pz[data-p="tienda_remiendo"] { aspect-ratio: 1408 / 988; background-image: url(tienda_remiendo.webp); --zx: 11.82%; --zy: 15.18%; --zw: 52.73%; --zh: 69.64%; }

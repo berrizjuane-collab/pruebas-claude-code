@@ -1,0 +1,18 @@
+/* Generado por codigo/manual_imagenes.py: las piezas del manual en JPEG sobre el azul del lago. */
+.bloque[data-p="hielo_9"], .corte[data-p="hielo_9"] { border-image-source: url(img/pz_hielo_9.jpg); }
+.pz[data-p="hielo_burbujas"] { background-image: url(img/pz_hielo_burbujas.jpg); }
+.pz[data-p="hielo_escarcha"] { background-image: url(img/pz_hielo_escarcha.jpg); }
+.pz[data-p="hielo_grietas"] { background-image: url(img/pz_hielo_grietas.jpg); }
+.bloque[data-p="khata_9"], .corte[data-p="khata_9"] { border-image-source: url(img/pz_khata_9.jpg); }
+.pz[data-p="khata_azul"] { background-image: url(img/pz_khata_azul.jpg); }
+.pz[data-p="khata_cuerda"] { background-image: url(img/pz_khata_cuerda.jpg); }
+.pz[data-p="khata_seda"] { background-image: url(img/pz_khata_seda.jpg); }
+.pz[data-p="lungta_amarilla"] { background-image: url(img/pz_lungta_amarilla.jpg); }
+.pz[data-p="lungta_azul"] { background-image: url(img/pz_lungta_azul.jpg); }
+.pz[data-p="lungta_blanca"] { background-image: url(img/pz_lungta_blanca.jpg); }
+.pz[data-p="lungta_roja"] { background-image: url(img/pz_lungta_roja.jpg); }
+.pz[data-p="lungta_verde"] { background-image: url(img/pz_lungta_verde.jpg); }
+.bloque[data-p="tienda_9"], .corte[data-p="tienda_9"] { border-image-source: url(img/pz_tienda_9.jpg); }
+.pz[data-p="tienda_faldon"] { background-image: url(img/pz_tienda_faldon.jpg); }
+.pz[data-p="tienda_pano"] { background-image: url(img/pz_tienda_pano.jpg); }
+.pz[data-p="tienda_remiendo"] { background-image: url(img/pz_tienda_remiendo.jpg); }

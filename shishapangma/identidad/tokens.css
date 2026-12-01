@@ -1,0 +1,49 @@
+/* Tokens de la identidad «Paiku» (Shishapangma). Generado por codigo/tokens.py: no editar a mano. */
+:root {
+  color-scheme: dark;
+  --color-lago: #0E2A5C;  /* fondo: el Paiku Tso hondo */
+  --color-lago-2: #12336D;  /* superficies y bandas sobre el lago */
+  --color-noche: #091833;  /* noche sobre el lago: barra, pies de lámina, bloques */
+  --color-hielo: #071A40;  /* fondo de las losas de hielo (fichas y datos) */
+  --color-khata: #F2F0EA;  /* la seda de las ofrendas: texto sobre oscuro y fondo de las citas */
+  --color-khata-sombra: #C9CCD6;  /* texto secundario sobre oscuro */
+  --color-tinta: #13254D;  /* texto sobre khata */
+  --color-pangden: #C23B7C;  /* magenta del pangden: capitulares, el campo actual, la ruta (tamaños grandes) */
+  --color-pangden-texto: #F08DBB;  /* magenta legible sobre el lago: enlaces y rótulos pequeños */
+  --color-lungta: #5C8FE0;  /* azul de las banderas: cotas, reflejos, líneas */
+  --color-lungta-texto: #A4C2F4;  /* azul legible sobre el lago: datos en DM Mono */
+  --color-yak: #2B2321;  /* pelo de yak: el fondo de la tienda negra */
+  --color-lana: #D8CAB4;  /* lana cruda: puntadas, cuerdas, líneas cálidas */
+  --color-estepa: #B4AA80;  /* la meseta seca: datos de la meseta, acento secundario */
+  --fuente-titulo: 'Gloock', 'Piazzolla', Georgia, serif;  /* títulos y cifras grandes: corte de piedra mani */
+  --fuente-texto: 'Piazzolla', Georgia, 'Times New Roman', serif;  /* texto de lectura: 400, 600 y cursiva 400 */
+  --fuente-datos: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;  /* cotas, coordenadas, fichas, rótulos */
+  --tamano-xs: clamp(0.74rem, 0.70rem + 0.15vw, 0.82rem);
+  --tamano-s: clamp(0.88rem, 0.84rem + 0.2vw, 0.97rem);
+  --tamano-m: clamp(1.02rem, 0.96rem + 0.3vw, 1.15rem);
+  --tamano-l: clamp(1.35rem, 1.12rem + 1.0vw, 1.80rem);
+  --tamano-xl: clamp(1.90rem, 1.35rem + 2.6vw, 3.20rem);
+  --tamano-xxl: clamp(2.80rem, 1.60rem + 5.6vw, 6.20rem);
+  --tamano-cifra: clamp(2.20rem, 1.40rem + 4.0vw, 4.40rem);
+  --interlineado-texto: 1.72;
+  --interlineado-titulo: 1.02;
+  --interlineado-datos: 1.45;
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+  --espacio-7: 48px;
+  --espacio-8: 64px;
+  --espacio-9: 96px;
+  --radio-chip: 999px;
+  --radio-rotulo: 3px;
+  --sombra-bloque: 0 24px 36px -14px rgba(2,8,26,.65);
+  --sombra-texto-sobre-lamina: 0 1px 2px rgba(2,8,26,.7), 0 0 18px rgba(2,8,26,.45);
+  --movimiento-suave: cubic-bezier(.22,.7,.2,1);
+  --movimiento-ola: cubic-bezier(.45,.05,.25,1);
+  --movimiento-corto: 240ms;
+  --movimiento-medio: 600ms;
+  --movimiento-largo: 1400ms;
+}

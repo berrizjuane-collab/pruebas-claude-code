@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paiku · muestrario de piezas</title>
+<meta name="description" content="Las dieciocho piezas de la identidad «Paiku» del Shishapangma con texto real en su zona segura.">
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="plantillas/plantillas.css">
+<link rel="stylesheet" href="piezas.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--color-lago); }
+  body { margin: 0; color: var(--color-khata); font: 400 var(--tamano-m)/var(--interlineado-texto) var(--fuente-texto);
+    background: radial-gradient(120% 80% at 50% 0%, #163A7A 0%, var(--color-lago) 46%, var(--color-noche) 100%) fixed; }
+  .friso-pangden { position: sticky; top: 0; z-index: 3; }
+  header, section { width: min(1180px, 100% - 32px); margin-inline: auto; }
+  header { padding: 72px 0 40px; display: grid; gap: 18px; }
+  header .sobre { font: 500 var(--tamano-xs)/1.2 var(--fuente-datos); letter-spacing: .16em; text-transform: uppercase; color: var(--color-lungta-texto); }
+  h1 { margin: 0; font: 400 var(--tamano-xxl)/var(--interlineado-titulo) var(--fuente-titulo); }
+  h1 + .espejo { margin-top: -.3em; font: 400 var(--tamano-xxl)/var(--interlineado-titulo) var(--fuente-titulo); transform: scaleY(-1);
+    color: var(--color-lungta-texto); opacity: .35; -webkit-mask-image: linear-gradient(to top, #000, transparent 70%); mask-image: linear-gradient(to top, #000, transparent 70%);
+    user-select: none; }
+  header p { margin: 0; max-width: 44em; color: var(--color-khata-sombra); }
+  .interruptor { justify-self: start; display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: var(--radio-chip);
+    border: 1px solid rgba(164,194,244,.45); background: rgba(9,24,51,.6); color: var(--color-khata);
+    font: 500 var(--tamano-xs)/1 var(--fuente-datos); letter-spacing: .06em; cursor: pointer; }
+  .interruptor i { width: 28px; height: 14px; border-radius: 7px; background: #2A3F70; position: relative; transition: background .3s; }
+  .interruptor i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-khata); transition: translate .3s var(--movimiento-suave); }
+  .ver-zonas .interruptor i { background: var(--color-pangden); }
+  .ver-zonas .interruptor i::after { translate: 14px 0; }
+  .interruptor:focus-visible { outline: 2px solid var(--color-pangden-texto); outline-offset: 3px; }
+  section { padding: 56px 0 24px; border-top: 1px solid rgba(164,194,244,.16); }
+  section > h2 { margin: 0 0 6px; font: 400 var(--tamano-xl)/1.05 var(--fuente-titulo); }
+  section > .uso { margin: 0 0 30px; max-width: 46em; color: var(--color-khata-sombra); }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 40px 32px; align-items: start; }
+  figure { margin: 0; display: grid; gap: 12px; justify-items: start; }
+  figcaption { font: 400 var(--tamano-xs)/1.5 var(--fuente-datos); color: var(--color-lungta-texto); }
+  figcaption b { color: var(--color-khata); font-weight: 500; }
+  .pz { width: 100%; filter: none; }
+  .ancho-704 { max-width: 704px; } .ancho-664 { max-width: 664px; } .ancho-584 { max-width: 420px; } .ancho-764 { max-width: 764px; }
+  .ancho-684 { max-width: 560px; } .ancho-244 { max-width: 244px; }
+  .doble { grid-column: 1 / -1; }
+  .cordel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; position: relative; padding-top: 22px; width: 100%; }
+  .cordel::before { content: ''; position: absolute; left: -1%; right: -1%; top: 14px; height: 4px; border-radius: 2px;
+    background: repeating-linear-gradient(110deg, #B49C78 0 5px, #7E6A50 5px 8px); box-shadow: 0 3px 4px rgba(0,0,0,.45); }
+  .bloques { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .bloques .bloque { flex: 1 1 280px; }
+  .bloques .bloque.estrecho { flex: 0 1 300px; }
+  footer { width: min(1180px, 100% - 32px); margin: 40px auto 0; padding: 26px 0 56px; border-top: 1px solid rgba(164,194,244,.16);
+    font: 400 var(--tamano-xs)/1.6 var(--fuente-datos); color: var(--color-khata-sombra); }
+  @media (max-width: 640px) { .cordel { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; } .cordel::before { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="friso-pangden" aria-hidden="true"></div>
+
+<header>
+  <span class="sobre">Shishapangma · 8 027 m · identidad «Paiku»</span>
+  <h1>Muestrario</h1>
+  <div class="espejo" aria-hidden="true">Muestrario</div>
+  <p>Las dieciocho piezas de la identidad, cada una con texto real dentro de su zona segura: la tienda negra para el
+    relato, el hielo del Paiku Tso para los datos y la khata para las citas y la memoria, con las banderas lungta y
+    el friso pangden como acentos. Las piezas están a 2x; aquí se muestran a su tamaño de uso o menos.</p>
+  <button class="interruptor" type="button" aria-pressed="false" id="zonas"><i aria-hidden="true"></i>Ver las zonas seguras</button>
+</header>
+
+<section aria-labelledby="t-tienda">
+  <h2 id="t-tienda">Tienda negra · el relato</h2>
+  <p class="uso">Paño de pelo de yak tejido en franjas y cosido a mano, con dobladillo hilvanado, esquinas de fieltro y
+    algún remiendo. Abre capítulos (el faldón de la puerta, colgado de su vara) y lleva el relato y las anécdotas.</p>
+  <div class="rejilla">
+    <figure>
+      <div class="pz faldon ancho-584" data-p="tienda_faldon"><div class="pz-zona">
+        <span class="sobre">capítulo III</span><span class="nom">Campo Base Avanzado</span><span class="cota">5 620 m</span><span class="bajo">glaciar Yebokangjal</span>
+      </div></div>
+      <figcaption><b>tienda_faldon</b> · 584 × 684 · apertura de capítulo; zona bajo la vara y dentro del dobladillo</figcaption>
+    </figure>
+    <figure>
+      <div class="pz pano ancho-704" data-p="tienda_pano"><div class="pz-zona">
+        <h3>La cresta sobre los pastos</h3>
+        <p class="capitular">En tibetano, el geólogo suizo Toni Hagen leyó Shishapangma como <i>pangma</i>, «pradera», y <i>shisha</i>, «cresta» o «peine»: la cresta sobre los pastos.</p>
+        <p>Desde la orilla del Paiku Tso, a 62 km, se ve así: una muralla de hielo encima de la estepa.</p>
+      </div></div>
+      <figcaption><b>tienda_pano</b> · 704 × 464 · relato; capitular en magenta pangden</figcaption>
+    </figure>
+    <figure>
+      <div class="pz remiendo ancho-704" data-p="tienda_remiendo"><div class="pz-zona">
+        <span class="sobre">se cuenta en el campo base que…</span>
+        <p>…el 18 de septiembre de 1987, Jerzy Kukuczka y Artur Hajzer abrieron una ruta nueva por la arista oeste. Era el decimocuarto ochomil de Kukuczka.</p>
+      </div></div>
+      <figcaption><b>tienda_remiendo</b> · 704 × 494 · anécdotas; el texto queda a la izquierda del remiendo</figcaption>
+    </figure>
+    <figure>
+      <div class="bloques" style="width:100%">
+        <div class="bloque" data-p="tienda_9"><p>Los yaks son también los que suben las cargas de las expediciones: del campo base chino, a unos 5 000 m, al Campo Base Avanzado, a 5 600 m.</p></div>
+        <div class="bloque estrecho" data-p="tienda_9"><p>Se sale de madrugada, con frontal.</p></div>
+      </div>
+      <figcaption><b>tienda_9</b> · 9 cortes (96 px a 2x) · bloque de relato de cualquier tamaño; borde 30 px CSS</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="t-hielo">
+  <h2 id="t-hielo">Hielo del Paiku Tso · los datos</h2>
+  <p class="uso">Losas del lago helado, biseladas, con burbujas atrapadas, grietas o escarcha en los bordes y el reflejo del
+    cielo en diagonal. Llevan cotas, coordenadas y fichas en DM Mono, avisos de fidelidad y una cifra en la ventana.</p>
+  <div class="rejilla">
+    <figure>
+      <div class="pz losa ancho-704" data-p="hielo_burbujas"><div class="pz-zona">
+        <h3>Campo Base Avanzado</h3>
+        <table>
+          <tr><th>Cota</th><td>5 618 m</td></tr>
+          <tr><th>Posición</th><td>28.437 N · 85.775 E</td></tr>
+          <tr><th>A la cima</th><td>9,5 km · +2 409 m</td></tr>
+          <tr><th>Glaciar</th><td>Yebokangjal</td></tr>
+        </table>
+        <p class="pie">Medido sobre el Copernicus GLO-30.</p>
+      </div></div>
+      <figcaption><b>hielo_burbujas</b> · 704 × 474 · fichas y tablas de datos</figcaption>
+    </figure>
+    <figure>
+      <div class="pz aviso ancho-704" data-p="hielo_grietas"><div class="pz-zona">
+        <span class="sobre">fidelidad</span>
+        <p>Los campos 1, 2 y 3 no tienen coordenadas publicadas: van en su cota habitual sobre la ruta, con un margen de 200 a 300 m.</p>
+      </div></div>
+      <figcaption><b>hielo_grietas</b> · 704 × 474 · notas de fidelidad y avisos</figcaption>
+    </figure>
+    <figure>
+      <div class="pz escarcha ancho-664" data-p="hielo_escarcha"><div class="pz-zona">
+        <div class="dos-cimas"><div><b>8 008</b><span>cima central</span></div><div><b>8 027</b><span>cima principal</span></div></div>
+      </div></div>
+      <figcaption><b>hielo_escarcha</b> · 664 × 504 · una cifra o una cita breve en la ventana</figcaption>
+    </figure>
+    <figure>
+      <div class="bloques" style="width:100%">
+        <div class="bloque" data-p="hielo_9"><h3>Campo 2 · <span class="dm">7 000 m</span></h3><p>Un rellano de la cara noroeste. Las crónicas lo sitúan entre 6 900 y 7 100 m.</p></div>
+        <div class="bloque estrecho" data-p="hielo_9"><h3>Campo 3 · <span class="dm">7 420 m</span></h3></div>
+      </div>
+      <figcaption><b>hielo_9</b> · 9 cortes · fichas de cualquier tamaño; borde 26 px CSS</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="t-khata">
+  <h2 id="t-khata">Khata · las citas y la memoria</h2>
+  <p class="uso">La bufanda de seda que se ofrece al llegar y al partir, con su damasco, los flecos y las bandas tejidas de los
+    extremos. Lleva las citas, los testimonios y los memoriales, en Piazzolla cursiva sobre tinta azul.</p>
+  <div class="rejilla">
+    <figure class="doble">
+      <div class="pz seda ancho-764" data-p="khata_seda"><div class="pz-zona">
+        <span class="sobre">en memoria</span>
+        <p>de Alex Lowe y David Bridges, de Anna Gutu, Mingmar Sherpa, Gina Marie Rzucidlo y Tenjen Lama Sherpa, y de todos los que no volvieron del Shishapangma.</p>
+      </div></div>
+      <figcaption><b>khata_seda</b> · 764 × 384 · citas, testimonios y memoria</figcaption>
+    </figure>
+    <figure class="doble">
+      <div class="pz seda ancho-764" data-p="khata_azul"><div class="pz-zona">
+        <span class="sobre">la khata</span>
+        <p>Se ofrece al llegar y al partir, y se ata a las banderas de los pasos y de las cumbres.</p>
+      </div></div>
+      <figcaption><b>khata_azul</b> · 764 × 384 · la variante azul, para bienvenidas y despedidas</figcaption>
+    </figure>
+    <figure>
+      <div class="pz cuerda ancho-684" data-p="khata_cuerda"><div class="pz-zona">
+        <span class="sobre">en memoria · 7 de octubre de 2023</span>
+        <p>Dos aludes barrieron la ruta entre los 7 600 y los 8 000 m. Murieron <b>Anna Gutu</b> y <b>Mingmar Sherpa</b>, y <b>Gina Marie Rzucidlo</b> y <b>Tenjen Lama Sherpa</b>.</p>
+      </div></div>
+      <figcaption><b>khata_cuerda</b> · 684 × 594 · memoriales; la khata echada sobre la cuerda</figcaption>
+    </figure>
+    <figure>
+      <div class="bloques" style="width:100%">
+        <div class="bloque cita" data-p="khata_9"><p>Las banderas de oración se tienden donde sopla el viento: cada sacudida, dicen, lleva la oración impresa.</p></div>
+        <div class="bloque cita estrecho" data-p="khata_9"><p>La khata se ofrece al llegar y al partir.</p></div>
+      </div>
+      <figcaption><b>khata_9</b> · 9 cortes · citas de cualquier tamaño; borde 26 px arriba y abajo, 34 px a los lados</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="t-acentos">
+  <h2 id="t-acentos">Lungta y pangden · los acentos</h2>
+  <p class="uso">Las banderas de oración en sus cinco colores (azul, blanco, rojo, verde y amarillo) llevan una cifra con su
+    rótulo, colgadas de su cuerda. El friso pangden, el delantal a rayas de las mujeres tibetanas, separa y marca la lectura.</p>
+  <div class="cordel">
+    <div class="pz bandera" data-p="lungta_azul"><div class="pz-zona"><b class="cifra">8 027</b><span>m · cima principal</span></div></div>
+    <div class="pz bandera clara" data-p="lungta_blanca"><div class="pz-zona"><b class="cifra">8 008</b><span>m · cima central</span></div></div>
+    <div class="pz bandera" data-p="lungta_roja"><div class="pz-zona"><b class="cifra">1964</b><span>primera ascensión</span></div></div>
+    <div class="pz bandera" data-p="lungta_verde"><div class="pz-zona"><b class="cifra">2005</b><span>primera invernal</span></div></div>
+    <div class="pz bandera clara" data-p="lungta_amarilla"><div class="pz-zona"><b class="cifra">62</b><span>km del Paiku Tso</span></div></div>
+  </div>
+  <p class="uso" style="margin-top:22px">lungta_{azul, blanca, roja, verde, amarilla} · 244 × 279 · tinta clara sobre blanca y amarilla, khata sobre las demás</p>
+  <div class="friso-pangden" style="position:relative; margin-top:28px" aria-hidden="true"></div>
+  <p class="uso" style="margin-top:12px">friso_pangden · 288 × 20, se repite en x (periodo 576 px a 2x) · separadores y barra de lectura</p>
+</section>
+
+<footer>Identidad «Paiku» · Shishapangma · Gloock, Piazzolla y DM Mono (SIL Open Font License 1.1) · piezas generadas por
+  código en <code>codigo/plantillas.py</code> · <code>python3 -m http.server</code> en esta carpeta para verlo.</footer>
+
+<script>
+  const b = document.getElementById('zonas');
+  b.addEventListener('click', () => {
+    const on = document.body.classList.toggle('ver-zonas');
+    b.setAttribute('aria-pressed', on);
+    b.lastChild.textContent = on ? 'Ocultar las zonas seguras' : 'Ver las zonas seguras';
+  });
+</script>
+</body>
+</html>

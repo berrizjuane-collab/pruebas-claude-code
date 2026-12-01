@@ -1,0 +1,610 @@
+<title>Plantillas de Paiku</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Piazzolla:ital,opsz,wght@0,8..30,400;0,8..30,600;1,8..30,400&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: la página vive ya en la identidad Paiku (azul hondo del lago). Cada familia es una sección con
+   su ficha a la izquierda y la muestra dibujada a todo el ancho; al final, el sistema recomendado en un
+   móvil de prueba. Las texturas se dibujan en canvas, de forma determinista (semilla fija). */
+:root {
+  color-scheme: dark;
+  --lago: #0E2A5C; --noche: #091833; --khata: #F2F0EA; --pangden: #C23B7C; --lungta: #5C8FE0;
+  --lago-2: #12336D; --tenue: #A9B6D3; --filo: rgba(242,240,234,0.14);
+  --tit: "Gloock", Georgia, serif; --txt: "Piazzolla", Georgia, serif; --mono: "DM Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { background: var(--lago); color: var(--khata); font-family: var(--txt); line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 4rem; }
+.marco { max-width: 1160px; margin: 0 auto; display: grid; gap: 4rem; }
+.cabecera { padding-block: 3rem 0; display: grid; gap: 1rem; max-width: 780px; }
+.eyebrow, .rot { font: 500 0.74rem/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--tenue); }
+.cabecera h1 { margin: 0; font: 400 clamp(2.2rem, 5.5vw, 3.8rem)/1 var(--tit); text-wrap: balance; }
+.cabecera p { margin: 0; max-width: 66ch; color: #DAD9D3; font-size: 1.05rem; }
+.indice { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.indice a { color: var(--khata); text-decoration: none; font: 500 0.8rem/1 var(--mono); border: 1px solid var(--filo); border-radius: 999px; padding: 0.45rem 0.85rem; }
+.indice a:hover, .indice a:focus-visible { border-color: var(--lungta); outline: none; }
+
+.familia { display: grid; gap: 1.3rem; scroll-margin-top: 1rem; }
+.ficha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1rem 2.5rem; align-items: end; }
+.ficha > * { min-width: 0; }
+.ficha h2 { margin: 0.35rem 0 0; font: 400 clamp(1.9rem, 4vw, 2.8rem)/1 var(--tit); }
+.ficha .material { margin: 0.5rem 0 0; color: var(--tenue); font-style: italic; }
+.usos { display: grid; gap: 0.55rem; }
+.usos p { margin: 0; color: #DAD9D3; }
+.usos b { color: var(--khata); font-weight: 600; }
+.chip { justify-self: start; display: inline-block; font: 500 0.7rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 0.6rem; border-radius: 3px; }
+.chip.si { background: var(--pangden); color: var(--khata); }
+.chip.no { border: 1px solid var(--filo); color: var(--tenue); }
+.notas { margin: 0; font-size: 0.86rem; color: var(--tenue); max-width: 92ch; }
+
+/* ---------- muestras dibujadas ---------- */
+.bloque { position: relative; isolation: isolate; }
+.bloque > canvas.fondo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
+.contenido { position: relative; display: grid; gap: 0.9rem; }
+.contenido h3 { margin: 0; font: 400 clamp(1.6rem, 3.4vw, 2.4rem)/1.05 var(--tit); text-wrap: balance; }
+.contenido p { margin: 0; font-size: 1.08rem; max-width: 64ch; }
+.contenido .rot { color: inherit; opacity: 0.72; }
+
+/* tienda negra */
+.tienda { padding: clamp(2rem, 5vw, 3.6rem) clamp(1.4rem, 6vw, 4.5rem); color: var(--khata); }
+.tienda .contenido { max-width: 70ch; }
+.tienda p { text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+.tienda .capitular::first-letter { font: 400 3.6em/0.78 var(--tit); float: left; color: var(--pangden); margin: 0.1em 0.12em 0 0; text-shadow: none; }
+
+/* hielo */
+.hielo { padding: clamp(1.8rem, 4.5vw, 3rem) clamp(1.2rem, 5vw, 3.4rem); color: var(--khata); }
+.tabla { width: 100%; border-collapse: collapse; font: 400 clamp(0.74rem, 1.6vw, 0.92rem)/1.35 var(--mono); font-variant-numeric: tabular-nums; }
+.tabla th { text-align: left; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.72em; color: #BFD3F2; padding: 0 0.8rem 0.5rem 0; }
+.tabla td { padding: 0.42rem 0.8rem 0.42rem 0; border-top: 1px solid rgba(191,211,242,0.22); white-space: nowrap; }
+.tabla td.cota { color: #FFFFFF; font-weight: 500; }
+.tabla tr.cima td { color: #FFD6E7; }
+.envoltura-tabla { overflow-x: auto; }
+.hielo .nota { font: 400 0.78rem/1.45 var(--mono); color: #BFD3F2; }
+
+/* khata */
+.khata { padding: clamp(2.2rem, 5vw, 3.6rem) clamp(2.4rem, 8vw, 6rem); color: var(--lago); }
+.khata blockquote { margin: 0; font: italic 400 clamp(1.15rem, 2.4vw, 1.5rem)/1.5 var(--txt); max-width: 52ch; }
+.khata .firma { font: 500 0.78rem/1.4 var(--mono); letter-spacing: 0.08em; color: #3D4F78; }
+
+/* lungta */
+.cordel { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2.2rem 0; padding: 1.6rem 0 0.6rem; }
+.bandera { position: relative; isolation: isolate; aspect-ratio: 5 / 6; max-width: 100%; margin: 0 6px; padding: 18% 12% 22%;
+  display: grid; align-content: center; justify-items: center; text-align: center; gap: 0.35rem; transform-origin: 50% 0; }
+.bandera::before { content: ""; position: absolute; left: -14px; right: -14px; top: -2px; height: 3px; background: #2B2522; border-radius: 2px; z-index: 1; }
+.bandera > canvas.fondo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
+.bandera b { font: 400 clamp(1.35rem, 3vw, 1.9rem)/1 var(--tit); }
+.bandera span { font: 500 0.72rem/1.3 var(--mono); letter-spacing: 0.06em; }
+.bandera.clara { color: #1A2236; } .bandera.oscura { color: #F7F5EE; }
+@media (prefers-reduced-motion: no-preference) {
+  .bandera { animation: viento 5.5s ease-in-out infinite alternate; }
+  .bandera:nth-child(2n) { animation-duration: 6.4s; animation-delay: -1.7s; }
+  .bandera:nth-child(3n) { animation-duration: 4.9s; animation-delay: -3.1s; }
+}
+@keyframes viento { from { transform: rotate(-1.4deg) skewX(-1deg); } to { transform: rotate(1.6deg) skewX(1.5deg); } }
+
+/* mani */
+.mani { padding: clamp(2.4rem, 6vw, 4rem) clamp(2rem, 8vw, 5.5rem); color: #E9E5DA; text-align: center; }
+.mani .contenido { justify-items: center; }
+.mani h3, .mani p { color: #E7E2D5; text-shadow: -1px -1px 0 rgba(0,0,0,0.75), 1px 1px 0 rgba(255,255,255,0.14); }
+.mani h3 { font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: 0.04em; }
+.mani p { font-size: clamp(1.02rem, 2vw, 1.22rem); max-width: 46ch; }
+
+/* ---------- sistema ---------- */
+.sistema { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 2.5rem; align-items: start; padding: 2.2rem clamp(1rem, 3vw, 2rem); background: var(--noche); border-radius: 8px; }
+.sistema > * { min-width: 0; }
+.sistema h2 { margin: 0.35rem 0 1rem; font: 400 clamp(1.8rem, 3.6vw, 2.6rem)/1.05 var(--tit); text-wrap: balance; }
+.sistema p { margin: 0 0 0.9rem; color: #DAD9D3; max-width: 62ch; }
+.reglas { display: grid; gap: 0.7rem; margin: 1.2rem 0 0; padding: 0; list-style: none; }
+.reglas li { display: grid; grid-template-columns: 7.4rem minmax(0, 1fr); gap: 0.9rem; align-items: baseline; font-size: 0.95rem; color: #DAD9D3; }
+.reglas li span { font: 500 0.72rem/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--khata); }
+.movil { border-radius: 26px; padding: 10px; background: #050C1C; box-shadow: 0 0 0 1px rgba(242,240,234,0.12), 0 24px 60px rgba(0,0,0,0.45); }
+.pantalla { border-radius: 18px; overflow: hidden; background: var(--lago); display: grid; }
+.pantalla img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.pantalla .tienda { padding: 1.4rem 1.2rem; }
+.pantalla .tienda p { font-size: 0.92rem; }
+.pantalla .tienda h3 { font-size: 1.45rem; }
+.pantalla .hielo { padding: 1.2rem 1rem; }
+.pantalla .tabla { font-size: 0.72rem; }
+.pantalla .khata { padding: 1.5rem 1.7rem; }
+.pantalla .khata blockquote { font-size: 1rem; }
+
+.avisos { display: grid; gap: 0.6rem; }
+.avisos ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.45rem; color: #DAD9D3; max-width: 86ch; }
+
+@media (max-width: 860px) {
+  .ficha { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .sistema { grid-template-columns: minmax(0, 1fr); }
+  .movil { max-width: 400px; width: 100%; justify-self: center; }
+  .reglas li { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+}
+</style>
+
+<main class="marco">
+  <header class="cabecera">
+    <span class="eyebrow">Shishapangma · identidad Paiku · plantillas de texto</span>
+    <h1>Cinco materiales de la meseta para los bloques de texto</h1>
+    <p>Cada familia sale de un material que se toca en la orilla del Paiku Tso o en el camino al Campo Base Avanzado. Todas llevan encima texto real de la web y están dibujadas, no fotografiadas: el tejido, el hielo, la seda, el algodón estampado y la pizarra se generan en el navegador, con la paleta Paiku, Gloock, Piazzolla y DM Mono.</p>
+    <nav class="indice" aria-label="Familias">
+      <a href="#tienda">Tienda negra</a><a href="#hielo">Hielo del Paiku</a><a href="#khata">Khata</a><a href="#lungta">Lungta</a><a href="#mani">Mani</a><a href="#sistema">Sistema recomendado</a>
+    </nav>
+  </header>
+
+  <!-- ============ TIENDA NEGRA ============ -->
+  <section class="familia" id="tienda" aria-labelledby="h-tienda">
+    <div class="ficha">
+      <div>
+        <span class="rot">Familia I · narrativa</span>
+        <h2 id="h-tienda">Tienda negra</h2>
+        <p class="material">El ba de los drokpa: pelo de yak tejido en tiras estrechas y cosidas a mano.</p>
+      </div>
+      <div class="usos">
+        <span class="chip si">En el sistema</span>
+        <p><b>Sirve para</b> el texto largo de cada capítulo: el relato de la ruta, la historia, el contexto. Es la superficie de lectura de la web: oscura, cálida y con textura, sin competir con la lámina de arriba.</p>
+      </div>
+    </div>
+    <div class="bloque tienda" data-material="tienda" data-semilla="11">
+      <canvas class="fondo" aria-hidden="true"></canvas>
+      <div class="contenido">
+        <span class="rot">Capítulo II · Campo Base Avanzado · 5 618 m</span>
+        <h3>Del campo base chino a la morrena</h3>
+        <p class="capitular">Desde el campo base chino, a unos 5 000 m, donde termina la pista, las cargas siguen a lomo de yak. Es un día de marcha, unos 18 km, hasta el Campo Base Avanzado, a 5 600 m, en la morrena del glaciar Yebokangjal.</p>
+        <p>Allí se quedan los yaks y empieza la montaña: el glaciar, el campo de seracs, la pala de nieve del Campo 1 y, arriba, la cara noroeste que lleva a la arista norte.</p>
+      </div>
+    </div>
+    <p class="notas">Dibujo: tiras de tejido en sarga con su tono propio, pelo suelto en miles de fibras cortas, costuras oscuras con puntadas de lana clara y una viñeta que asienta el texto. Las capitulares van en magenta de pangden.</p>
+  </section>
+
+  <!-- ============ HIELO ============ -->
+  <section class="familia" id="hielo" aria-labelledby="h-hielo">
+    <div class="ficha">
+      <div>
+        <span class="rot">Familia II · datos</span>
+        <h2 id="h-hielo">Hielo del Paiku</h2>
+        <p class="material">El lago helado del invierno: hielo negro y transparente, con columnas de burbujas atrapadas y grietas que cantan.</p>
+      </div>
+      <div class="usos">
+        <span class="chip si">En el sistema</span>
+        <p><b>Sirve para</b> fichas técnicas, tablas de cotas y coordenadas, la ruta campo a campo y las notas de fidelidad. Es transparente como los datos: todo en DM Mono, alineado en columnas.</p>
+      </div>
+    </div>
+    <div class="bloque hielo" data-material="hielo" data-semilla="23">
+      <canvas class="fondo" aria-hidden="true"></canvas>
+      <div class="contenido">
+        <span class="rot">Ficha · la ruta normal medida sobre el relieve</span>
+        <h3>Del glaciar a las dos cimas</h3>
+        <div class="envoltura-tabla">
+          <table class="tabla">
+            <thead><tr><th>Punto</th><th>Cota</th><th>Latitud</th><th>Longitud</th></tr></thead>
+            <tbody>
+              <tr><td>Campo Base Avanzado</td><td class="cota">5 618 m</td><td>28.437 N</td><td>85.775 E</td></tr>
+              <tr><td>Campo 1</td><td class="cota">6 364 m</td><td>28.381 N</td><td>85.754 E</td></tr>
+              <tr><td>Campo 2</td><td class="cota">6 995 m</td><td>28.367 N</td><td>85.766 E</td></tr>
+              <tr><td>Campo 3</td><td class="cota">7 423 m</td><td>28.363 N</td><td>85.782 E</td></tr>
+              <tr class="cima"><td>Cima central</td><td class="cota">8 008 m</td><td>28.355 N</td><td>85.778 E</td></tr>
+              <tr class="cima"><td>Cima principal</td><td class="cota">8 027 m</td><td>28.352 N</td><td>85.781 E</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="nota">Relieve Copernicus GLO-30. Los campos no tienen coordenadas publicadas: van a su cota habitual, con un margen de 200 a 300 m.</p>
+      </div>
+    </div>
+    <p class="notas">Dibujo: degradado de profundidad, nubes de luz bajo el hielo, columnas de burbujas aplastadas que se achican hacia arriba, grietas ramificadas con brillo frío y escarcha en los bordes.</p>
+  </section>
+
+  <!-- ============ KHATA ============ -->
+  <section class="familia" id="khata" aria-labelledby="h-khata">
+    <div class="ficha">
+      <div>
+        <span class="rot">Familia III · citas y memoria</span>
+        <h2 id="h-khata">Khata</h2>
+        <p class="material">La seda blanca que se ofrece en la puja del campo base y se ata a los mástiles de banderas: damasco tono sobre tono y flecos en los extremos.</p>
+      </div>
+      <div class="usos">
+        <span class="chip si">En el sistema</span>
+        <p><b>Sirve para</b> citas, testimonios y memoriales: lo que hay que leer despacio. Es el único bloque claro de la web, y por eso se reserva para pocas cosas.</p>
+      </div>
+    </div>
+    <div class="bloque khata" data-material="khata" data-semilla="37">
+      <canvas class="fondo" aria-hidden="true"></canvas>
+      <div class="contenido">
+        <span class="rot" style="color:#3D4F78;opacity:1">En memoria · octubre de 1999</span>
+        <blockquote>El 5 de octubre de 1999, un alud sepultó a Alex Lowe y a David Bridges al pie del Shishapangma; Conrad Anker sobrevivió. Dieciséis años después, en 2016, David Göttler y Ueli Steck encontraron sus cuerpos, que el glaciar había devuelto.</blockquote>
+        <span class="firma">Shishapangma · vertiente sur · 1999 – 2016</span>
+      </div>
+    </div>
+    <p class="notas">Dibujo: seda con pliegues de luz a lo largo, damasco de nudos sin fin apenas visible, bandas tejidas cerca de los extremos y flecos sueltos a cada lado.</p>
+  </section>
+
+  <!-- ============ LUNGTA ============ -->
+  <section class="familia" id="lungta" aria-labelledby="h-lungta">
+    <div class="ficha">
+      <div>
+        <span class="rot">Familia IV · cifras</span>
+        <h2 id="h-lungta">Lungta</h2>
+        <p class="material">Los caballos de viento: algodón estampado con bloques de madera, en el orden azul, blanco, rojo, verde y amarillo, que el viento deshilacha.</p>
+      </div>
+      <div class="usos">
+        <span class="chip no">Acento, fuera del sistema</span>
+        <p><b>Sirve para</b> cifras clave y rótulos de capítulo: un dato por bandera, nunca un párrafo. Sale de los cinco colores tradicionales, no de la paleta Paiku, así que conviene usarlo poco: una cuerda por capítulo como mucho.</p>
+      </div>
+    </div>
+    <div class="cordel" data-material="cordel">
+      <div class="bandera oscura" data-material="bandera" data-color="#3F6FC2" data-semilla="41"><canvas class="fondo" aria-hidden="true"></canvas><b>8 027 m</b><span>cima principal</span></div>
+      <div class="bandera clara" data-material="bandera" data-color="#ECE8DE" data-semilla="42"><canvas class="fondo" aria-hidden="true"></canvas><b>8 008 m</b><span>cima central</span></div>
+      <div class="bandera oscura" data-material="bandera" data-color="#B3343C" data-semilla="43"><canvas class="fondo" aria-hidden="true"></canvas><b>1964</b><span>primera ascensión, el último ochomil</span></div>
+      <div class="bandera oscura" data-material="bandera" data-color="#3E7A57" data-semilla="44"><canvas class="fondo" aria-hidden="true"></canvas><b>2005</b><span>primera invernal: Moro y Morawski</span></div>
+      <div class="bandera clara" data-material="bandera" data-color="#D4B44C" data-semilla="45"><canvas class="fondo" aria-hidden="true"></canvas><b>4 580 m</b><span>el Paiku Tso</span></div>
+    </div>
+    <p class="notas">Dibujo: algodón con pliegue de sombra, estampa de bloque (marco, joya central con llamas y renglones de oración, sin escritura real), tinta con grano, desgaste y el borde inferior deshilachado. Las banderas se mecen si el sistema no pide reducir el movimiento.</p>
+  </section>
+
+  <!-- ============ MANI ============ -->
+  <section class="familia" id="mani" aria-labelledby="h-mani">
+    <div class="ficha">
+      <div>
+        <span class="rot">Familia V · epígrafes</span>
+        <h2 id="h-mani">Mani</h2>
+        <p class="material">Las piedras de los muros mani: pizarra foliada, grabada a cincel y pintada en el surco.</p>
+      </div>
+      <div class="usos">
+        <span class="chip no">Fuera del sistema</span>
+        <p><b>Sirve para</b> epígrafes y nombres: una frase grabada al abrir un capítulo. La dejo fuera porque, aunque sea pizarra grabada, sigue siendo piedra, y se acerca demasiado a la piedra cuarteada del Makalu y a la laja del Lhotse.</p>
+      </div>
+    </div>
+    <div class="bloque mani" data-material="mani" data-semilla="53">
+      <canvas class="fondo" aria-hidden="true"></canvas>
+      <div class="contenido">
+        <h3>Gosainthan</h3>
+        <p>Su nombre sánscrito significa «la morada del santo». En el Tíbet, la montaña se llama Shishapangma.</p>
+      </div>
+    </div>
+    <p class="notas">Dibujo: losa de contorno irregular con lascas en los bordes, foliación de la pizarra, cartela con doble surco y letras talladas con luz y sombra.</p>
+  </section>
+
+  <!-- ============ SISTEMA ============ -->
+  <section class="sistema" id="sistema" aria-labelledby="h-sistema">
+    <div>
+      <span class="rot">Recomendación</span>
+      <h2 id="h-sistema">Tienda negra, hielo y khata</h2>
+      <p>Tres familias, una por tipo de contenido, con un orden de lectura claro. La tienda negra lleva el relato, oscura y cálida, debajo de cada lámina. El hielo lleva los datos y deja ver el azul del lago, con la DM Mono que pediste para cotas y coordenadas. El khata es el único bloque claro: se reserva para citas y memoria, así que cada vez que aparece la web baja la voz.</p>
+      <p>Las tres salen de la vida en la orilla del Paiku Tso y en el campo base, no de la montaña de piedra, así que no repiten ningún material de la serie.</p>
+      <ul class="reglas">
+        <li><span>Tienda negra</span>relato de cada capítulo; capitulares en magenta.</li>
+        <li><span>Hielo</span>fichas, tablas de cotas, la ruta, notas de fidelidad.</li>
+        <li><span>Khata</span>citas, testimonios, memoriales; como mucho uno por capítulo.</li>
+        <li><span>Lungta</span>opcional: una cuerda de cifras al abrir un capítulo.</li>
+      </ul>
+    </div>
+    <div class="movil" aria-label="Ejemplo de capítulo en el móvil">
+      <div class="pantalla">
+        <img src="recursos/paiku.jpg" alt="Lámina I: el macizo reflejado en el Paiku Tso" width="1600" height="900">
+        <div class="bloque tienda" data-material="tienda" data-semilla="61">
+          <canvas class="fondo" aria-hidden="true"></canvas>
+          <div class="contenido">
+            <span class="rot">Capítulo I · 4 760 m</span>
+            <h3>El lago del revés</h3>
+            <p class="capitular">A 4 580 m, el Paiku Tso devuelve del revés el macizo del Shishapangma, a 62 km. En sus orillas pastan los yaks de los drokpa.</p>
+          </div>
+        </div>
+        <div class="bloque hielo" data-material="hielo" data-semilla="62">
+          <canvas class="fondo" aria-hidden="true"></canvas>
+          <div class="contenido">
+            <div class="envoltura-tabla">
+              <table class="tabla">
+                <tbody>
+                  <tr><td>Paiku Tso</td><td class="cota">4 580 m</td><td>293 km²</td></tr>
+                  <tr><td>Mirador</td><td class="cota">4 760 m</td><td>28.880 N</td></tr>
+                  <tr class="cima"><td>Cima</td><td class="cota">8 027 m</td><td>a 62 km</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="bloque khata" data-material="khata" data-semilla="63">
+          <canvas class="fondo" aria-hidden="true"></canvas>
+          <div class="contenido">
+            <blockquote>El único ochomil enteramente tibetano, y el último de los catorce en ser escalado: 1964.</blockquote>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="avisos" aria-labelledby="h-avisos">
+    <span class="rot" id="h-avisos">Datos de los textos y por verificar</span>
+    <ul>
+      <li><b>Cotas y coordenadas</b> de la ficha: medidas sobre el Copernicus GLO-30 (rama web/shishapangma, herramientas/campos.py); las dos cimas, a su altura oficial.</li>
+      <li><b>Campo base chino a unos 5 000 m, 18 km y un día hasta el avanzado a 5 600 m:</b> crónicas de Explorersweb y Alan Arnette. Que las cargas suban a lomo de yak es la logística habitual por el norte; conviene confirmarlo para las temporadas recientes.</li>
+      <li><b>Alex Lowe y David Bridges (1999), hallazgo de 2016 por Göttler y Steck:</b> hechos muy documentados, pero para un memorial conviene citar la fuente y repasar la fecha exacta del hallazgo.</li>
+      <li><b>Primera invernal, 14 de enero de 2005, Simone Moro y Piotr Morawski</b>, y <b>Gosainthan, «la morada del santo»</b>: de fuentes secundarias; por verificar.</li>
+      <li><b>Lungta:</b> la estampa es un dibujo sin escritura. Las banderas reales llevan oraciones en tibetano, que no conviene imitar.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function hex(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function rgba(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')'; }
+
+  /* ---- tienda negra: tiras de pelo de yak cosidas ---- */
+  function tienda(g, w, h, R) {
+    var franjas = Math.max(3, Math.round(h / 92)), sh = h / franjas, i, j, x, y;
+    for (i = 0; i < franjas; i++) {
+      var y0 = i * sh, k = R() * 12 - 6;
+      g.fillStyle = 'rgb(' + (37 + k | 0) + ',' + (30 + k | 0) + ',' + (29 + k * 0.8 | 0) + ')';
+      g.fillRect(0, y0, w, sh + 1);
+      g.save(); g.beginPath(); g.rect(0, y0, w, sh); g.clip();
+      // sarga: diagonales finas alternas
+      g.lineWidth = 1;
+      var paso = 3.1 + R() * 0.6, inc = sh * (0.55 + R() * 0.15);
+      for (x = -sh; x < w + sh; x += paso) {
+        g.strokeStyle = R() < 0.5 ? 'rgba(255,236,214,' + (0.03 + R() * 0.05) + ')' : 'rgba(0,0,0,' + (0.08 + R() * 0.1) + ')';
+        g.beginPath(); g.moveTo(x, y0); g.lineTo(x + inc, y0 + sh); g.stroke();
+      }
+      // fibras sueltas
+      var n = Math.min(9000, (w * sh) / 70);
+      for (j = 0; j < n; j++) {
+        x = R() * w; y = y0 + R() * sh;
+        var L = 3 + R() * 15, a = (R() - 0.5) * 1.1 + (R() < 0.2 ? 1.57 : 0);
+        var c = 150 + R() * 80;
+        g.strokeStyle = 'rgba(' + (c | 0) + ',' + (c * 0.88 | 0) + ',' + (c * 0.78 | 0) + ',' + (0.04 + R() * 0.12) + ')';
+        g.lineWidth = 0.5 + R() * 0.6;
+        g.beginPath(); g.moveTo(x, y);
+        g.quadraticCurveTo(x + L * 0.5 * Math.cos(a) + (R() - 0.5) * 5, y + L * 0.5 * Math.sin(a) + (R() - 0.5) * 5, x + L * Math.cos(a), y + L * Math.sin(a));
+        g.stroke();
+      }
+      // luz rasante de cada tira (abombada)
+      var lg = g.createLinearGradient(0, y0, 0, y0 + sh);
+      lg.addColorStop(0, 'rgba(255,230,200,0.05)'); lg.addColorStop(0.45, 'rgba(255,230,200,0)'); lg.addColorStop(1, 'rgba(0,0,0,0.28)');
+      g.fillStyle = lg; g.fillRect(0, y0, w, sh);
+      g.restore();
+      // costura y puntadas
+      if (i > 0) {
+        g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(0, y0 - 1.6, w, 3.2);
+        for (x = 3 + R() * 6; x < w; x += 10 + R() * 4) {
+          g.strokeStyle = 'rgba(222,206,184,' + (0.35 + R() * 0.35) + ')'; g.lineWidth = 1.2 + R() * 0.5;
+          var d = (R() - 0.5) * 2;
+          g.beginPath(); g.moveTo(x, y0 - 5 + d); g.lineTo(x + 4.5, y0 + 5 + d); g.stroke();
+        }
+      }
+    }
+    // pelo que sobresale arriba y abajo
+    for (j = 0; j < w / 2.2; j++) {
+      x = R() * w; var top = R() < 0.5, L2 = 2 + R() * 7;
+      g.strokeStyle = 'rgba(120,104,94,' + (0.25 + R() * 0.35) + ')'; g.lineWidth = 0.6;
+      g.beginPath(); g.moveTo(x, top ? 0 : h); g.lineTo(x + (R() - 0.5) * 4, top ? L2 : h - L2); g.stroke();
+    }
+    var v = g.createRadialGradient(w * 0.45, h * 0.45, Math.min(w, h) * 0.15, w / 2, h / 2, Math.max(w, h) * 0.8);
+    v.addColorStop(0, 'rgba(0,0,0,0.12)'); v.addColorStop(1, 'rgba(0,0,0,0.5)');
+    g.fillStyle = v; g.fillRect(0, 0, w, h);
+  }
+
+  /* ---- hielo del Paiku ---- */
+  function grieta(g, R, x, y, ang, len, ancho, prof) {
+    var pts = [[x, y]], t = 0;
+    while (t < len) { var s = 6 + R() * 12; ang += (R() - 0.5) * 0.7; x += Math.cos(ang) * s; y += Math.sin(ang) * s; t += s; pts.push([x, y]);
+      if (prof < 3 && R() < 0.09) grieta(g, R, x, y, ang + (R() < 0.5 ? -1 : 1) * (0.6 + R() * 0.7), len * (0.25 + R() * 0.3), ancho * 0.55, prof + 1); }
+    g.save();
+    g.shadowColor = 'rgba(170,215,255,0.7)'; g.shadowBlur = 6 * ancho;
+    g.strokeStyle = 'rgba(232,244,255,' + (0.38 + 0.2 / (prof + 1)) + ')'; g.lineWidth = ancho; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.stroke();
+    g.shadowBlur = 0; g.strokeStyle = 'rgba(4,16,44,0.5)'; g.lineWidth = ancho * 0.6;
+    g.beginPath(); g.moveTo(pts[0][0] + 1.2, pts[0][1] + 1.2); for (i = 1; i < pts.length; i++) g.lineTo(pts[i][0] + 1.2, pts[i][1] + 1.2); g.stroke();
+    g.restore();
+  }
+  function hielo(g, w, h, R) {
+    var gr = g.createLinearGradient(0, 0, w * 0.35, h);
+    gr.addColorStop(0, '#16418A'); gr.addColorStop(0.5, '#0E2C64'); gr.addColorStop(1, '#071A40');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    var i, j, x, y;
+    for (i = 0; i < 18; i++) {
+      x = R() * w; y = R() * h; var r = (0.15 + R() * 0.35) * Math.max(w, h), clara = R() < 0.55;
+      var rg = g.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, clara ? 'rgba(110,165,235,0.12)' : 'rgba(2,8,26,0.28)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    }
+    // columnas de burbujas
+    var cols = Math.round(w * h / 16000);
+    for (i = 0; i < cols; i++) {
+      x = R() * w; y = R() * h; var n = 3 + (R() * 10 | 0), r0 = 1.6 + R() * R() * 9;
+      for (j = 0; j < n; j++) {
+        var rr = r0 * (1 - j / n * 0.65) * (0.7 + R() * 0.6), yy = y - j * r0 * 1.8, xx = x + (R() - 0.5) * 2.5;
+        g.beginPath(); g.ellipse(xx, yy, rr, rr * 0.55, 0, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(226,240,255,' + (0.10 + R() * 0.22) + ')'; g.fill();
+        g.lineWidth = 0.8; g.strokeStyle = 'rgba(255,255,255,' + (0.25 + R() * 0.3) + ')'; g.stroke();
+        g.beginPath(); g.ellipse(xx - rr * 0.35, yy - rr * 0.18, rr * 0.28, rr * 0.13, 0, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(255,255,255,0.55)'; g.fill();
+      }
+    }
+    // grietas
+    var ng = 2 + Math.round(w / 480);
+    g.save(); g.globalAlpha = 0.7;
+    for (i = 0; i < ng; i++) grieta(g, R, R() * w, R() < 0.5 ? -10 : R() * h, R() * Math.PI, (0.35 + R() * 0.45) * Math.max(w, h), 1.1 + R() * 0.7, 0);
+    g.restore();
+    // escarcha en los bordes
+    for (i = 0; i < w * h / 260; i++) {
+      x = R() * w; y = R() * h;
+      var bd = Math.min(x, y, w - x, h - y) / Math.min(w, h);
+      if (R() > Math.exp(-bd * 9)) continue;
+      g.fillStyle = 'rgba(235,245,255,' + (0.05 + R() * 0.2) + ')'; g.fillRect(x, y, 1 + R() * 1.6, 1 + R() * 1.6);
+    }
+    var br = g.createLinearGradient(0, 0, w, h * 0.6);
+    br.addColorStop(0, 'rgba(255,255,255,0)'); br.addColorStop(0.42, 'rgba(255,255,255,0)'); br.addColorStop(0.5, 'rgba(255,255,255,0.06)'); br.addColorStop(0.58, 'rgba(255,255,255,0)');
+    g.fillStyle = br; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(200,228,255,0.25)'; g.lineWidth = 1; g.strokeRect(0.5, 0.5, w - 1, h - 1);
+  }
+
+  /* ---- khata: seda blanca con damasco y flecos ---- */
+  function nudo(g, x, y, s) {
+    g.beginPath();
+    g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x - s, y); g.closePath();
+    g.moveTo(x - s * 0.5, y - s * 0.5); g.lineTo(x + s * 0.5, y + s * 0.5);
+    g.moveTo(x + s * 0.5, y - s * 0.5); g.lineTo(x - s * 0.5, y + s * 0.5);
+    g.moveTo(x - s * 0.25, y - s * 0.75); g.lineTo(x + s * 0.75, y + s * 0.25);
+    g.moveTo(x + s * 0.25, y - s * 0.75); g.lineTo(x - s * 0.75, y + s * 0.25);
+    g.moveTo(x - s * 0.75, y - s * 0.25); g.lineTo(x + s * 0.25, y + s * 0.75);
+    g.moveTo(x + s * 0.75, y - s * 0.25); g.lineTo(x - s * 0.25, y + s * 0.75);
+    g.stroke();
+    g.beginPath(); g.arc(x - s, y, s * 0.22, 0, Math.PI * 2); g.arc(x + s, y, s * 0.22, 0, Math.PI * 2); g.stroke();
+  }
+  function khata(g, w, h, R) {
+    var m = Math.min(26, w * 0.05), x0 = m, x1 = w - m, i, x, y;
+    // flecos
+    for (i = 0; i < 2; i++) {
+      var borde = i === 0 ? x0 : x1, dir = i === 0 ? -1 : 1;
+      for (y = 4; y < h - 4; y += 2.2 + R() * 1.4) {
+        var L = m * (0.55 + R() * 0.45);
+        g.strokeStyle = 'rgba(242,240,234,' + (0.55 + R() * 0.4) + ')'; g.lineWidth = 0.7 + R() * 0.5;
+        g.beginPath(); g.moveTo(borde, y);
+        g.quadraticCurveTo(borde + dir * L * 0.5, y + (R() - 0.5) * 4, borde + dir * L, y + (R() - 0.5) * 7); g.stroke();
+      }
+    }
+    // tela
+    g.save(); g.beginPath(); g.rect(x0, 0, x1 - x0, h); g.clip();
+    g.fillStyle = '#F2F0EA'; g.fillRect(x0, 0, x1 - x0, h);
+    // pliegues de luz a lo largo
+    for (i = 0; i < 6; i++) {
+      var yc = R() * h, an = (0.08 + R() * 0.2) * h, lg = g.createLinearGradient(0, yc - an, 0, yc + an), osc = R() < 0.5;
+      lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(0.5, osc ? 'rgba(70,80,110,0.07)' : 'rgba(255,255,255,0.7)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = lg; g.fillRect(x0, yc - an, x1 - x0, 2 * an);
+    }
+    // damasco: nudos sin fin tono sobre tono
+    var cel = Math.max(34, Math.min(54, h / 4)), s = cel * 0.3;
+    g.lineWidth = 1.1;
+    for (y = cel * 0.5; y < h + cel; y += cel) {
+      for (x = x0 + cel * 0.5 + ((y / cel | 0) % 2) * cel * 0.5; x < x1 + cel; x += cel) {
+        g.strokeStyle = 'rgba(255,255,255,0.5)'; nudo(g, x - 0.6, y - 0.6, s);
+        g.strokeStyle = 'rgba(80,90,120,0.05)'; nudo(g, x, y, s);
+      }
+    }
+    // bandas tejidas cerca de los extremos
+    [x0 + (x1 - x0) * 0.035, x1 - (x1 - x0) * 0.035 - 14].forEach(function (bx) {
+      for (var k = 0; k < 14; k += 2) { g.fillStyle = 'rgba(80,90,120,' + (0.05 + (k % 4 === 0 ? 0.04 : 0)) + ')'; g.fillRect(bx + k, 0, 1.2, h); }
+    });
+    // grano de la seda
+    for (i = 0; i < w * h / 40; i++) { g.fillStyle = 'rgba(' + (R() < 0.5 ? '255,255,255,0.35' : '60,70,100,0.05') + ')'; g.fillRect(x0 + R() * (x1 - x0), R() * h, 1.6 + R() * 3, 0.7); }
+    var sombra = g.createLinearGradient(0, 0, 0, h);
+    sombra.addColorStop(0, 'rgba(30,40,70,0.06)'); sombra.addColorStop(0.5, 'rgba(0,0,0,0)'); sombra.addColorStop(1, 'rgba(30,40,70,0.12)');
+    g.fillStyle = sombra; g.fillRect(x0, 0, x1 - x0, h);
+    g.restore();
+  }
+
+  /* ---- bandera lungta ---- */
+  function bandera(g, w, h, R, colorHex) {
+    var c = hex(colorHex), clara = (c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114) > 150, i, x, y;
+    var tinta = clara ? [40, 34, 44] : [20, 18, 26];
+    // contorno con borde inferior deshilachado
+    var fondo = h * 0.9;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, fondo);
+    for (x = w; x > 0; x -= 3 + R() * 4) g.lineTo(x, fondo + (R() * h * 0.06));
+    g.lineTo(0, fondo); g.closePath();
+    g.save(); g.clip();
+    g.fillStyle = rgba(c, 1); g.fillRect(0, 0, w, h);
+    // pliegues
+    for (i = 0; i < 3; i++) {
+      var xc = R() * w, an = w * (0.1 + R() * 0.2), lg = g.createLinearGradient(xc - an, 0, xc + an, 0);
+      lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(0.5, R() < 0.5 ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.16)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = lg; g.fillRect(0, 0, w, h);
+    }
+    // trama del algodón
+    for (y = 0; y < h; y += 2) { g.fillStyle = 'rgba(0,0,0,' + (0.03 + R() * 0.03) + ')'; g.fillRect(0, y, w, 1); }
+    for (x = 0; x < w; x += 2) { g.fillStyle = 'rgba(255,255,255,' + (0.02 + R() * 0.03) + ')'; g.fillRect(x, 0, 1, h); }
+    // estampa de bloque: marco, renglones y joya con llamas
+    g.globalAlpha = 0.85;
+    g.strokeStyle = rgba(tinta, clara ? 0.55 : 0.5); g.lineWidth = 2.2;
+    g.strokeRect(w * 0.07, h * 0.06, w * 0.86, fondo - h * 0.12);
+    g.lineWidth = 1; g.strokeRect(w * 0.1, h * 0.085, w * 0.8, fondo - h * 0.17);
+    for (y = h * 0.11; y < fondo - h * 0.08; y += 5.5) {
+      if (y > h * 0.3 && y < fondo - h * 0.26) continue;
+      for (x = w * 0.13; x < w * 0.87;) { var L = 3 + R() * 9; g.fillStyle = rgba(tinta, 0.18 + R() * 0.25); g.fillRect(x, y, Math.min(L, w * 0.87 - x), 1.4); x += L + 1.5 + R() * 2.5; }
+    }
+    var cx = w * 0.5, cy = (fondo) * 0.52, r = Math.min(w, h) * 0.13;
+    g.fillStyle = rgba(tinta, 0.16);
+    for (i = 0; i < 9; i++) { var a = -Math.PI / 2 + (i - 4) * 0.28; g.beginPath(); g.moveTo(cx + Math.cos(a - 0.12) * r, cy + Math.sin(a - 0.12) * r);
+      g.quadraticCurveTo(cx + Math.cos(a) * r * 2.3, cy + Math.sin(a) * r * 2.3, cx + Math.cos(a + 0.12) * r, cy + Math.sin(a + 0.12) * r); g.fill(); }
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = rgba(tinta, 0.14); g.fill();
+    g.strokeStyle = rgba(tinta, 0.3); g.lineWidth = 1.3; g.stroke();
+    g.globalAlpha = 1;
+    // grano de tinta y desgaste
+    for (i = 0; i < w * h / 25; i++) { g.fillStyle = 'rgba(' + (clara ? '255,255,255' : '255,250,240') + ',' + (0.04 + R() * 0.12) + ')'; g.fillRect(R() * w, R() * h, 1, 1); }
+    for (i = 0; i < 3; i++) { var bx = R() * w, by = R() * h, br = (0.1 + R() * 0.25) * w, rg = g.createRadialGradient(bx, by, 0, bx, by, br);
+      rg.addColorStop(0, 'rgba(255,250,235,0.14)'); rg.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = rg; g.fillRect(0, 0, w, h); }
+    g.restore();
+    // hilos sueltos
+    for (x = 2; x < w - 2; x += 2 + R() * 5) {
+      if (R() < 0.45) continue;
+      g.strokeStyle = rgba(c, 0.85); g.lineWidth = 0.8;
+      g.beginPath(); g.moveTo(x, fondo); g.quadraticCurveTo(x + (R() - 0.5) * 4, fondo + h * 0.05, x + (R() - 0.5) * 6, fondo + h * (0.05 + R() * 0.05)); g.stroke();
+    }
+    // la cuerda pasa por el dobladillo
+    g.fillStyle = 'rgba(0,0,0,0.2)'; g.fillRect(0, 0, w, 5);
+  }
+
+  /* ---- mani: pizarra grabada ---- */
+  function mani(g, w, h, R) {
+    var pts = [], n = 46, i, x, y;
+    for (i = 0; i < n; i++) {
+      var t = i / n, px, py, j = 3 + R() * 10;
+      if (t < 0.25) { px = t * 4 * w; py = j; } else if (t < 0.5) { px = w - j; py = (t - 0.25) * 4 * h; }
+      else if (t < 0.75) { px = w - (t - 0.5) * 4 * w; py = h - j; } else { px = j; py = h - (t - 0.75) * 4 * h; }
+      pts.push([px, py]);
+    }
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); pts.forEach(function (p) { g.lineTo(p[0], p[1]); }); g.closePath();
+    g.save(); g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 18; g.shadowOffsetY = 8;
+    var gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#46505F'); gr.addColorStop(0.6, '#323946'); gr.addColorStop(1, '#262C37');
+    g.fillStyle = gr; g.fill(); g.restore();
+    g.save(); g.clip();
+    // foliación
+    for (y = 0; y < h; y += 1.5 + R() * 3) {
+      g.strokeStyle = R() < 0.5 ? 'rgba(255,255,255,' + (0.02 + R() * 0.04) + ')' : 'rgba(0,0,0,' + (0.05 + R() * 0.08) + ')';
+      g.lineWidth = 0.6 + R(); var yy = y, x0 = 0; g.beginPath(); g.moveTo(x0, yy);
+      for (x = 0; x < w; x += 40) { yy += (R() - 0.5) * 1.6; g.lineTo(x, yy); } g.stroke();
+    }
+    // lascas en el borde
+    for (i = 0; i < 26; i++) { var p = pts[(R() * n) | 0], s = 6 + R() * 18;
+      g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0] + (R() - 0.5) * s * 2, p[1] + (R() - 0.5) * s * 2); g.lineTo(p[0] + (R() - 0.5) * s * 2, p[1] + (R() - 0.5) * s * 2); g.closePath();
+      g.fillStyle = 'rgba(150,160,175,' + (0.08 + R() * 0.14) + ')'; g.fill(); }
+    // cartela con doble surco
+    var mx = Math.min(w, h) * 0.09, my = Math.min(w, h) * 0.12;
+    [[mx, my, 0], [mx + 8, my + 8, 1]].forEach(function (r) {
+      g.strokeStyle = 'rgba(0,0,0,0.6)'; g.lineWidth = 2.2; g.strokeRect(r[0], r[1], w - 2 * r[0], h - 2 * r[1]);
+      g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 1.2; g.strokeRect(r[0] + 1.6, r[1] + 1.6, w - 2 * r[0], h - 2 * r[1]);
+    });
+    for (i = 0; i < w * h / 30; i++) { g.fillStyle = 'rgba(' + (R() < 0.5 ? '255,255,255,0.05' : '0,0,0,0.08') + ')'; g.fillRect(R() * w, R() * h, 1.2, 1.2); }
+    g.restore();
+  }
+
+  var DIBUJO = { tienda: tienda, hielo: hielo, khata: khata, mani: mani };
+
+  function pintar(el) {
+    var cv = el.querySelector(':scope > canvas.fondo');
+    if (!cv) return;
+    var r = el.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    if (cv._w === w && cv._h === h) return;
+    cv._w = w; cv._h = h;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    var R = rng(parseInt(el.getAttribute('data-semilla') || '1', 10) * 7919);
+    var m = el.getAttribute('data-material');
+    try {
+      if (m === 'bandera') bandera(g, w, h, R, el.getAttribute('data-color'));
+      else if (DIBUJO[m]) DIBUJO[m](g, w, h, R);
+    } catch (e) { /* si un navegador no admite algo del dibujo, queda el color de fondo */ }
+  }
+
+  var els = Array.prototype.slice.call(document.querySelectorAll('[data-material]')).filter(function (e) { return e.querySelector(':scope > canvas.fondo'); });
+  function todo() { els.forEach(pintar); }
+  todo();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { els.forEach(function (e) { var c = e.querySelector(':scope > canvas.fondo'); c._w = 0; }); todo(); });
+  if ('ResizeObserver' in window) {
+    var t = null, ro = new ResizeObserver(function () { clearTimeout(t); t = setTimeout(todo, 120); });
+    els.forEach(function (e) { ro.observe(e); });
+  } else { window.addEventListener('resize', function () { setTimeout(todo, 150); }); }
+})();
+</script>

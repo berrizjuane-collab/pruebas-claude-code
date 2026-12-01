@@ -1,0 +1,75 @@
+/* Contenido dentro de las piezas «Paiku»: tipografía en cqw (relativa al ancho de la pieza) para que el texto
+   quepa en la zona segura a cualquier tamaño.  Lo usan muestrario.html y el manual; la web lleva las mismas
+   reglas en css/shishapangma.css.  Requiere fuentes/fuentes.css, tokens.css y plantillas/plantillas.css. */
+
+.pz-zona > * { margin: 0; }
+.pz .sobre { font: 500 3.6cqw/1.2 var(--fuente-datos); letter-spacing: .12em; text-transform: uppercase; }
+.pz .nom { font: 400 11cqw/1.0 var(--fuente-titulo); }
+.pz .cota { font: 500 6.2cqw/1.1 var(--fuente-datos); margin-top: 2.2cqw; color: var(--color-lungta-texto); }
+.pz .bajo { font: italic 400 4.4cqw/1.3 var(--fuente-texto); margin-top: 1.8cqw; color: var(--color-khata-sombra); }
+
+/* tienda: faldón de capítulo, paño y paño remendado */
+.faldon .pz-zona { color: var(--color-khata); text-shadow: 0 2px 3px rgba(0,0,0,.6); }
+.faldon .sobre { color: var(--color-pangden-texto); margin-bottom: 4cqw; }
+.faldon .pz-zona::after { content: ''; width: 34cqw; height: 2.2cqw; margin-top: 5cqw; border-radius: 1cqw;
+  background: url(plantillas/friso_pangden.webp) repeat-x left center / auto 100%; }
+.pano .pz-zona { color: var(--color-khata); align-items: flex-start; text-align: left; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.pano h3 { font: 400 6cqw/1.05 var(--fuente-titulo); margin-bottom: 2cqw; }
+.pano p { font: 400 3.1cqw/1.6 var(--fuente-texto); }
+.pano p + p { margin-top: 1.4cqw; }
+.pano .capitular::first-letter { font: 400 3.4em/.8 var(--fuente-titulo); float: left; color: var(--color-pangden); margin: .08em .1em 0 0; text-shadow: none; }
+.remiendo .pz-zona { color: var(--color-khata); align-items: flex-start; text-align: left; }
+.remiendo .sobre { color: var(--color-pangden-texto); font-size: 2.8cqw; }
+.remiendo p { font: 400 3.4cqw/1.55 var(--fuente-texto); margin-top: 1.6cqw; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+
+/* hielo: losas de datos, avisos y la ventana de escarcha */
+.losa .pz-zona { color: var(--color-khata); align-items: stretch; text-align: left; }
+.losa h3 { font: 400 5.4cqw/1.05 var(--fuente-titulo); margin-bottom: 2cqw; }
+.losa table { width: 100%; border-collapse: collapse; font: 400 2.7cqw/1.35 var(--fuente-datos); font-variant-numeric: tabular-nums; }
+.losa th { text-align: left; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; font-size: .8em;
+  color: var(--color-lungta-texto); padding: 1.1cqw 2cqw 1.1cqw 0; white-space: nowrap; vertical-align: top; }
+.losa td { padding: 1.1cqw 0; border-top: 1px solid rgba(164,194,244,.22); }
+.losa tr:first-child td { border-top: 0; }
+.losa .pie { margin-top: 1.6cqw; font: 400 2.3cqw/1.4 var(--fuente-datos); color: var(--color-lungta-texto); }
+.aviso .pz-zona { color: var(--color-khata); align-items: flex-start; text-align: left; }
+.aviso .sobre { color: var(--color-lungta-texto); font-size: 2.7cqw; }
+.aviso p { font: 400 3.2cqw/1.55 var(--fuente-texto); margin-top: 1.6cqw; }
+.escarcha .pz-zona { color: var(--color-khata); }
+.dos-cimas { display: grid; grid-template-columns: 1fr 1fr; gap: 6cqw; width: 100%; }
+.dos-cimas div { display: grid; gap: 1cqw; justify-items: center; }
+.dos-cimas b { font: 400 10.5cqw/1 var(--fuente-titulo); white-space: nowrap; color: var(--color-khata); font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px rgba(164,194,244,.45); }
+.dos-cimas div:last-child b { color: #FFD3E7; }
+.dos-cimas span { font: 500 3.3cqw/1.2 var(--fuente-datos); letter-spacing: .1em; text-transform: uppercase; color: var(--color-lungta-texto); }
+
+/* khata: citas, testimonios y memoriales */
+.seda .pz-zona { color: var(--color-tinta); }
+.seda .sobre { color: #59678E; font-size: 2.4cqw; }
+.seda p { font: italic 400 3.3cqw/1.5 var(--fuente-texto); margin-top: 1.6cqw; }
+.seda p b { font-style: normal; font-weight: 600; }
+.seda .firma { font: 500 2.3cqw/1.3 var(--fuente-datos); font-style: normal; letter-spacing: .06em; margin-top: 2cqw; color: #59678E; }
+.cuerda .pz-zona { color: var(--color-tinta); padding: 0 2cqw; }
+.cuerda .sobre { color: #59678E; font-size: 2.8cqw; }
+.cuerda p { font: italic 400 3.6cqw/1.55 var(--fuente-texto); margin-top: 2.4cqw; }
+.cuerda p b { font-style: normal; font-weight: 600; }
+
+/* lungta: una cifra con su rótulo */
+.bandera .pz-zona { color: #F7F5EE; text-shadow: 0 1px 2px rgba(0,0,0,.45); gap: 2cqw; }
+.bandera.clara .pz-zona { color: #1C2236; text-shadow: none; }
+.bandera .cifra { font: 400 19cqw/1 var(--fuente-titulo); font-variant-numeric: tabular-nums; }
+.bandera span { font: 500 6.2cqw/1.25 var(--fuente-datos); }
+
+/* bloques de 9 cortes, a cualquier tamaño */
+.bloque { position: relative; font: 400 var(--tamano-m)/var(--interlineado-texto) var(--fuente-texto); }
+.bloque[data-p="tienda_9"] { border-width: 30px; border-image-width: 30px; color: var(--color-khata); }
+.bloque[data-p="hielo_9"] { border-width: 26px; border-image-width: 26px; color: var(--color-khata); }
+.bloque[data-p="khata_9"] { border-width: 26px 34px; border-image-width: 26px 34px; color: var(--color-tinta); }
+.bloque h3 { font: 400 var(--tamano-l)/1.12 var(--fuente-titulo); margin: 2px 0 6px; }
+.bloque p + p { margin-top: .8em; }
+.bloque .dm { font-family: var(--fuente-datos); font-size: .82em; color: var(--color-lungta-texto); }
+.bloque.cita { font-style: italic; }
+.bloque.cita b { font-style: normal; }
+
+/* ver las zonas seguras */
+.ver-zonas .pz-zona { outline: 1.5px dashed var(--color-pangden-texto); outline-offset: 0; background: rgba(240,141,187,.07); }
+.ver-zonas .bloque { outline: 1.5px dashed rgba(240,141,187,.55); outline-offset: -1px; }
