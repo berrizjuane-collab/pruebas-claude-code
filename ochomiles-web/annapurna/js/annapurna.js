@@ -105,6 +105,40 @@
   /* ───────────── cámara ───────────── */
   var puntero = { x: 0, y: 0, sx: 0, sy: 0 };
 
+  /* Encuadre dirigido (pantallas apaisadas; en vertical cada pintura tiene su versión pintada para móvil).
+     Desde que la cámara baja del cielo, la caja de cada bloque —tiendas, figuras, la casa, las banderas, el lago—
+     ya no sale de pantalla, descontando la cabecera: fotogramas [avance, u0, v0, u1, v1]. */
+  var FOCOS = {
+    'b-diosa':   [[0.5, 0.28, 0.35, 0.76, 0.84]],
+    'b-cumbre':  [[0.3, 0.06, 0.55, 0.62, 0.94]],
+    'b-pared':   [[0.3, 0.36, 0.36, 0.62, 0.72]],
+    'b-cultura': [[0.3, 0.2, 0.55, 0.85, 0.78]],
+    'b-ruta':    [[0.4, 0, 0.6, 0.66, 0.78]],
+    'b-noche':   [[0.6, 0.3, 0.6, 0.75, 0.85]]
+  };
+  function focoDe(id, t) {
+    var k = FOCOS[id];
+    if (!k || t < k[0][0]) return null;
+    var i = 0;
+    while (i < k.length - 1 && t > k[i + 1][0]) i++;
+    var a = k[i], b = k[Math.min(i + 1, k.length - 1)], m = b[0] > a[0] ? suave(acotar((t - a[0]) / (b[0] - a[0]), 0, 1)) : 0;
+    return [1, 2, 3, 4].map(function (j) { return mezclar(a[j], b[j], m); });
+  }
+  function encuadrar(cam, f, aspImg) {
+    var asp = escenario.ancho / escenario.alto;
+    var du1 = asp > aspImg ? 1 : asp / aspImg, dv1 = asp > aspImg ? aspImg / asp : 1;
+    var cab = $('#cabecera'), mg = [(cab ? cab.offsetHeight : 56) + 10, 16, 16, 16];
+    var fu = Math.max(0.35, 1 - (mg[1] + mg[3]) / E.vw), fv = Math.max(0.35, 1 - (mg[0] + mg[2]) / E.vh);
+    var z = Math.min(cam.z, Math.max(1, Math.min(du1 * fu / Math.max(f[2] - f[0], 1e-3), dv1 * fv / Math.max(f[3] - f[1], 1e-3))));
+    var du = du1 / z, dv = dv1 / z;
+    function eje(o, s2, a, b, mA, mB) { var lo = b + mB - s2, hi = a - mA; return lo <= hi ? acotar(o, lo, hi) : acotar(o, hi, lo); }
+    return {
+      x: eje(cam.x - du / 2, du, f[0], f[2], mg[3] / E.vw * du, mg[1] / E.vw * du) + du / 2,
+      y: eje(cam.y - dv / 2, dv, f[1], f[3], mg[0] / E.vh * dv, mg[2] / E.vh * dv) + dv / 2,
+      z: z
+    };
+  }
+
   function camara(bloque, c) {
     if (bloque.id === 'b-mapa') return Ruta.camara();
     var guion = A.CAMARAS[bloque.id] || {};
@@ -119,11 +153,13 @@
     var a = claves[i], b = claves[Math.min(i + 1, claves.length - 1)];
     var k = b[0] > a[0] ? suave((t - a[0]) / (b[0] - a[0])) : 0;
     var z = mezclar(a[3], b[3], k);
-    return {
+    var cam = {
       x: mezclar(a[1], b[1], k) + puntero.sx * 0.006 / z,
       y: mezclar(a[2], b[2], k) + puntero.sy * 0.004 / z,
       z: z
     };
+    var f = E.orient === 'ancha' ? focoDe(bloque.id, t) : null;
+    return f ? encuadrar(cam, f, 16 / 9) : cam;
   }
 
   /* ───────────── qué pintura toca ───────────── */
@@ -319,7 +355,7 @@
     capa.className = 'mapa';
     raizEsc.insertBefore(capa, $('.escenario__velo'));
     var etapas = [], svg, camino, largo = 0, fr = [], H = 562.5, orient = null, cabeza, marcas = [];
-    var cam = { x: 0.5, y: 0.5, z: 1 }, s = 0, activo = -1, p = 0;
+    var cam = { x: 0.5, y: 0.5, z: 1 }, s = 0, activo = -1, p = 0, caja = null;
     var ui = { dia: $('#tramo-dia'), m: $('#tramo-m'), ne: $('#tramo-ne'), nombre: $('#tramo-nombre'), nota: $('#tramo-nota'), perfil: $('#tramo-perfil'), caja: $('.tramo') };
     var grafico = { recorte: null, punto: null, xs: [], ys: [] };
 
@@ -397,6 +433,8 @@
         return mejor / N;
       });
       fr[0] = 0; fr[fr.length - 1] = 1;
+      caja = muestras.reduce(function (b, q) { return [Math.min(b[0], q.x), Math.min(b[1], q.y), Math.max(b[2], q.x), Math.max(b[3], q.y)]; },
+        [1e9, 1e9, -1e9, -1e9]);
       activo = -1;
       perfilar();
     }
@@ -449,17 +487,27 @@
         grafico.recorte.setAttribute('width', gx.toFixed(1));
         grafico.punto.setAttribute('cx', gx.toFixed(1)); grafico.punto.setAttribute('cy', gy.toFixed(1));
       }
-      // cámara: de la vista general al sendero, y al final se abre sobre el Santuario
+      // cámara: de la vista general al sendero, etapa a etapa, y al final se abre a la ruta entera
       var dentro = suave(tramo(p, 0, 0.07)), fuera = suave(tramo(p, 0.91, 1));
       var alta = orient === 'alta';
       var z = mezclar(1, alta ? 1.95 : 1.85, dentro);
-      z = mezclar(z, alta ? 1.45 : 1.5, fuera);
       var asp = escenario.ancho / escenario.alto, aspImg = 1000 / H;
-      var du = (asp > aspImg ? 1 : asp / aspImg) / z, dv = (asp > aspImg ? aspImg / asp : 1) / z;
-      var ax = alta ? 0.5 : mezclar(0.36, 0.42, fuera), ay = alta ? mezclar(0.33, 0.36, fuera) : 0.52;
-      cam.x = pt.x / 1000 + (0.5 - ax) * du;
-      cam.y = pt.y / H + (0.5 - ay) * dv;
-      cam.z = z;
+      var du1 = asp > aspImg ? 1 : asp / aspImg, dv1 = asp > aspImg ? aspImg / asp : 1;
+      var du = du1 / z, dv = dv1 / z;
+      var ax = alta ? 0.5 : 0.36, ay = alta ? 0.33 : 0.52;
+      var x = pt.x / 1000 + (0.5 - ax) * du, y = pt.y / H + (0.5 - ay) * dv;
+      if (fuera > 0 && caja) {
+        // la ruta entera, en el hueco que deja la ficha de la etapa (a la derecha; en vertical, abajo)
+        var r = ui.caja.getBoundingClientRect(), cab = $('#cabecera');
+        var mg = [(cab ? cab.offsetHeight : 56) + 16, alta ? 16 : Math.max(16, E.vw - r.left + 16), alta ? Math.max(16, E.vh - r.top + 16) : 16, 16];
+        var bu = (caja[2] - caja[0]) / 1000 + 0.04, bv = (caja[3] - caja[1]) / H + 0.05;
+        var fu = Math.max(0.3, 1 - (mg[1] + mg[3]) / E.vw), fv = Math.max(0.3, 1 - (mg[0] + mg[2]) / E.vh);
+        var zf = acotar(Math.min(du1 * fu / bu, dv1 * fv / bv), 1, 1.6);
+        var cu = (mg[3] + (E.vw - mg[1])) / 2 / E.vw, cv = (mg[0] + (E.vh - mg[2])) / 2 / E.vh;
+        var xf = (caja[0] + caja[2]) / 2000 + (0.5 - cu) * du1 / zf, yf = (caja[1] + caja[3]) / 2 / H + (0.5 - cv) * dv1 / zf;
+        x = mezclar(x, xf, fuera); y = mezclar(y, yf, fuera); z = mezclar(z, zf, fuera);
+      }
+      cam.x = x; cam.y = y; cam.z = z;
     }
 
     return {
@@ -480,7 +528,7 @@
       }
     };
   })();
-  /* Cabecera: se esconde al bajar, vuelve al subir y marca el capítulo. */
+  /* Cabecera: siempre a mano (lleva la vuelta a la antesala) y marca el capítulo. */
   var Cabecera = (function () {
     var el = $('#cabecera'), enlaces = $$('.cabecera__nav a'), yAntes = window.scrollY, actual = null, oculta = false, solida = false;
     return {
@@ -490,7 +538,7 @@
         var s = y > E.vh * 0.8;
         if (s !== solida) { solida = s; el.classList.toggle('cabecera--solida', s); }
         var o = oculta;
-        if (y < E.vh * 0.8) o = false; else if (dy > 3) o = true; else if (dy < -3) o = false;
+        o = false;
         if (o !== oculta) { oculta = o; el.classList.toggle('cabecera--oculta', o); }
         poner(el, '--avance', acotar(y / E.total, 0, 1).toFixed(4));
         var cap = E.dominante ? E.dominante.capitulo : null;

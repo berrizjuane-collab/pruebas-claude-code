@@ -89,7 +89,7 @@ El círculo punteado pasa a ser un vértice, el contador sube y el índice lo en
 
 | Carpeta | Rama de origen | Notas |
 |---|---|---|
-| `annapurna/` | `claude/affectionate-heisenberg-xpzfje` (`annapurna/`) | |
+| `annapurna/` | `claude/affectionate-heisenberg-xpzfje` (`annapurna/`) | el encuadre dirigido, la apertura final a la ruta entera y la vuelta a la antesala se añadieron aquí (dic. 2026): la rama de origen no los tiene |
 | `k2/` | `claude/magical-cori-2fhpn0` (`k2-epitafio/`) | el encuadre dirigido y la vuelta a la antesala se añadieron aquí (dic. 2026): la rama de origen no los tiene |
 | `nanga-parbat/` | `claude/jolly-gauss-lhe1zi` (`nanga-parbat/`) | |
 | `manaslu/` | `claude/amazing-euler-d3lnwa` (`manaslu/`) | sin la propuesta de nubes ni la versión autocontenida; el encuadre dirigido y la vuelta a la antesala se añadieron aquí (dic. 2026): la rama de origen no los tiene |
