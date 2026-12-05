@@ -1,0 +1,6 @@
+node_modules/
+verificacion/bin/
+# Se regenera con «npm run sfx» (lo hace «npm run render» solo).
+public/sfx.wav
+# Fotogramas sueltos de control de calidad
+qa/

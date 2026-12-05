@@ -1,0 +1,27 @@
+{
+  "name": "damas-video",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Video de motion design (Remotion) que explica la jugabilidad de Damas españolas en C",
+  "scripts": {
+    "verificar": "node verificacion/verificar.ts",
+    "sfx": "node scripts/sfx.ts",
+    "estudio": "npm run sfx && remotion studio",
+    "render": "npm run sfx && remotion render DamasEspanolas salida/damas-espanolas.mp4",
+    "render:mudo": "npm run sfx && REMOTION_SIN_AUDIO=1 remotion render DamasEspanolas salida/damas-espanolas-mudo.mp4 --muted",
+    "fotogramas": "node scripts/fotogramas.ts",
+    "todo": "npm run verificar && npm run render"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "5.2.8",
+    "@remotion/cli": "4.0.543",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.543"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}
