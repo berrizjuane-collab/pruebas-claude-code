@@ -211,8 +211,12 @@ export const Tomas: React.FC<{ f: number; linea: Linea; origenVictoria: { x: num
           />
         );
       });
+      // Al empezar el cierre, la misma línea que baja y descubre el menú
+      // se lleva el verde: no hay corte seco entre las dos pantallas.
+      const barreCierre = easeInOutCubic(clamp((f - linea.t.cierre) / 22)) * ALTO;
       nodos.push(
-        <div key={i} style={{ ...lleno, clipPath: `circle(${R}px at ${o.x}px ${o.y}px)` }}>
+        <div key={i} style={{ ...lleno, clipPath: `inset(${barreCierre}px 0 0 0)` }}>
+        <div style={{ ...lleno, clipPath: `circle(${R}px at ${o.x}px ${o.y}px)` }}>
           <div style={{ ...lleno, background: `radial-gradient(ellipse at 50% 48%, #1fc35e 0%, ${C.verdeExito} 50%, #075c26 100%)` }} />
           <div style={{ ...lleno, background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 2px, transparent 2px, transparent 5px)' }} />
           {confeti}
@@ -226,6 +230,7 @@ export const Tomas: React.FC<{ f: number; linea: Linea; origenVictoria: { x: num
               Presione una tecla para continuar . . . <Cursor f={f} tam={32} />
             </div>
           </div>
+        </div>
         </div>,
       );
     }
@@ -263,9 +268,6 @@ export const Cierre: React.FC<{ f: number; linea: Linea }> = ({ f, linea }) => {
         const ti = 14 + i * 5 + (i >= 6 ? 16 : 0);
         const p = easeOutQuint(clamp((dt - ti) / 20));
         const destello = 1 - clamp((dt - ti) / 16);
-        if (i === 3) {
-          // separador fino antes de las opciones
-        }
         return (
           <div
             key={i}

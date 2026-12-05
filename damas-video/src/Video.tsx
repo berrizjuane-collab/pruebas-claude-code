@@ -62,7 +62,7 @@ export const Video: React.FC = () => {
       <Tomas f={f} linea={LINEA} origenVictoria={origen} />
       <Cierre f={f} linea={LINEA} />
       <Gancho f={f} linea={LINEA} />
-      <Post f={f} linea={LINEA} />
+      <Post f={f} linea={LINEA} cam={cam} />
     </AbsoluteFill>
   );
 };

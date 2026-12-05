@@ -505,9 +505,8 @@ export const construirLinea = (partida: Partida): Linea => {
   // ================================================================ 01 PEÓN
   marcas.peon = seg(4.4);
   transicion(4.38);
-  cam(4.6, {});
-  cam(5.2, { ax: 1400, ay: 548, ...centro('d3'), zoom: 1.06, tilt: 27, rot: -7 });
-  titular(4.85, 8.9, '01', '01 · EL PEÓN', ['Avanza una casilla', 'en diagonal,', 'siempre hacia adelante.']);
+  cam(5.35, { ax: 1400, ay: 548, ...centro('d3'), zoom: 1.06, tilt: 27, rot: -7 });
+  titular(4.95, 8.9, '01', '01 · EL PEÓN', ['Avanza una casilla', 'en diagonal,', 'siempre hacia adelante.']);
   marcas.consolaEntra = seg(5.05);
   marca(4.4, peon.inicio.turno, peon.inicio.fichas);
   prompt(5.1, jugadaDe(1));
@@ -720,7 +719,7 @@ export const construirLinea = (partida: Partida): Linea => {
   cam(mv1.fin / FPS, { ...centro('g5'), zoom: 1.22, rot: 6 });
   if (v1.ganador !== 1) throw new Error('damas.c no declara ganador al Jugador 1');
   const tVic = mv1.fin + seg(0.3);
-  tomas.push({ clase: 'victoria', t0: tVic, t1: seg(41.15), texto: `Gana el Jugador ${v1.ganador} (blancas).`, cas: v1.destino });
+  tomas.push({ clase: 'victoria', t0: tVic, t1: seg(41.05) + 23, texto: `Gana el Jugador ${v1.ganador} (blancas).`, cas: v1.destino });
   cues.push({ t: tVic, tipo: 'victoria' });
   marcas.victoriaToma = tVic;
 

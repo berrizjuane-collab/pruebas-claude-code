@@ -1,5 +1,5 @@
 import React from 'react';
-import { ALTO, ANCHO, azar, clamp, type Cam, type Linea } from '../linea.ts';
+import { ALTO, ANCHO, azar, casillaXY, clamp, proyectar, type Cam, type Linea } from '../linea.ts';
 
 const lleno: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO };
 
@@ -54,17 +54,48 @@ export const Fondo: React.FC<{ f: number; cam: Cam }> = ({ f, cam }) => {
   );
 };
 
-export const Post: React.FC<{ f: number; linea: Linea }> = ({ f, linea }) => {
-  let destello = 0;
-  for (const e of linea.efectos) {
-    if (e.clase === 'impacto' && f >= e.t && f < e.t + 8) destello = Math.max(destello, 0.14 * e.fuerza * (1 - (f - e.t) / 8));
-    if (e.clase === 'corona' && f >= e.t0 + 10 && f < e.t0 + 34) destello = Math.max(destello, 0.3 * (1 - (f - e.t0 - 10) / 24));
-  }
+// Viñeta, líneas de monitor y destellos. Los destellos son luz que nace en la
+// casilla del evento (mezcla «screen»): iluminan sin lavar la imagen a gris.
+export const Post: React.FC<{ f: number; linea: Linea; cam: Cam }> = ({ f, linea, cam }) => {
+  const luces: React.ReactNode[] = [];
+  linea.efectos.forEach((e, n) => {
+    let a = 0;
+    let cas = '';
+    let color = '';
+    let radio = 0;
+    if (e.clase === 'impacto' && f >= e.t && f < e.t + 10) {
+      a = 0.32 * e.fuerza * (1 - (f - e.t) / 10);
+      cas = e.cas;
+      color = '255,170,185';
+      radio = 520;
+    }
+    if (e.clase === 'corona' && f >= e.t0 + 8 && f < e.t0 + 40) {
+      const q = (f - e.t0 - 8) / 32;
+      a = 0.75 * Math.min(1, q * 6) * (1 - q) * (1 - q);
+      cas = e.cas;
+      color = '190,250,255';
+      radio = 900;
+    }
+    if (a <= 0) return;
+    const { x, y } = casillaXY(cas);
+    const p = proyectar(cam, x, y, 30);
+    luces.push(
+      <div
+        key={n}
+        style={{
+          ...lleno,
+          mixBlendMode: 'screen',
+          opacity: clamp(a),
+          background: `radial-gradient(circle ${radio}px at ${p.x}px ${p.y}px, rgba(${color},1) 0%, rgba(${color},0.45) 25%, rgba(${color},0) 100%)`,
+        }}
+      />,
+    );
+  });
   return (
     <>
       <div style={{ ...lleno, background: 'radial-gradient(ellipse 80% 80% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,2,25,0.55) 100%)' }} />
       <div style={{ ...lleno, background: 'repeating-linear-gradient(0deg, rgba(0,0,30,0.07) 0px, rgba(0,0,30,0.07) 1px, transparent 1px, transparent 4px)' }} />
-      {destello > 0 && <div style={{ ...lleno, background: '#e8fbff', opacity: clamp(destello) }} />}
+      {luces}
     </>
   );
 };
