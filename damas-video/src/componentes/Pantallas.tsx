@@ -253,7 +253,7 @@ export const Cierre: React.FC<{ f: number; linea: Linea }> = ({ f, linea }) => {
     { texto: '2. Salir', tam: 36, peso: 700, color: C.amarillo, alto: 52 },
     { texto: 'Elige una opción: ', tam: 36, peso: 700, color: C.amarillo, alto: 52, cursor: true },
     { texto: MATERIA, tam: 40, peso: 800, color: C.blanco, alto: 58, antes: 50 },
-    { texto: 'Equipo: ' + EQUIPO.join(' · '), tam: 30, peso: 600, color: C.amarillo, alto: 44 },
+    { texto: 'Equipo: ' + EQUIPO.join(' · '), tam: 36, peso: 700, color: C.amarillo, alto: 52 },
   ];
   const total = filas.reduce((a, r) => a + r.alto + (r.antes ?? 0), 0);
   let y = (ALTO - total) / 2 - 10;

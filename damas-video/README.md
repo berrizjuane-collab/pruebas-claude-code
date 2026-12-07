@@ -39,7 +39,7 @@ máquina, Remotion descarga el suyo o se le indica uno con `REMOTION_CHROME=/rut
 Edita `src/creditos.ts` y vuelve a renderizar:
 
 ```ts
-export const EQUIPO = ['Integrante 1', 'Integrante 2', 'Integrante 3'];
+export const EQUIPO = ['Juan Berrizbeitia', 'Atalah Ibrahim'];
 ```
 
 ## Escenas
