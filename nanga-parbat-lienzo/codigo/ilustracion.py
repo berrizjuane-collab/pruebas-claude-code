@@ -152,10 +152,15 @@ if __name__ == '__main__':
     W, H, out = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
     SS = int(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4].isdigit() else 2
     t0 = time.time()
-    e = pinta(W, H, SS)
+    e = pinta(W, H, SS, relieve='--relieve' in sys.argv)
     img = reduce_lanczos(e.C, W, H)
     Image.fromarray(img.astype(np.uint8)).save(out.replace('.png', '_sin_acabado.png'))
     Image.fromarray(e.ac.aplica(img).astype(np.uint8)).save(out)
     print(f'{len(e.R)} trazos en total · {time.time() - t0:.0f} s')
+    if '--relieve' in sys.argv:                      # empaste del pincel, 16 bits, para la luz rasante de la cabaña
+        import cv2
+        g = reduce_caja(e.G[..., None], SS)[..., 0]
+        g = np.clip(g / (np.percentile(g, 99.7) + 1e-6), 0, 1)
+        cv2.imwrite(out.replace('.png', '_relieve.png'), (g * 65535).astype(np.uint16))
     if '--registro' in sys.argv:
         np.savez(sys.argv[sys.argv.index('--registro') + 1], W=W, H=H, SS=SS, U=e.ctx.U, **e.R.junta())

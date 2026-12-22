@@ -204,7 +204,8 @@ def bosque(e, rng, dmin=230, dmax=5200, cobertura=1.15):
     area = W * 0.56 * H / n0                               # px² por candidato
     pr = cobertura * area / (0.30 * np.maximum(hp, 1) ** 2) * fm[iy, ix] ** 1.2
     # el claro del glaciar no se tapa: a la izquierda el bosque cercano se aclara
-    vent = smooth(0.03, 0.10, u0) * smooth(0.46, 0.36, u0)
+    uc = e.u_cuadro(u0) if hasattr(e, 'u_cuadro') else u0       # la vista ancha de la ventana usa la misma regla
+    vent = smooth(0.03, 0.10, uc) * smooth(0.46, 0.36, uc)
     pr = pr * (1 - 0.97 * vent * smooth(1500, 900, dd))
     ok = (dd > dmin) & (dd < dmax) & (hp > 6.0 * U) & (r2 < pr) & (hp < 190 * U)
     px, py, dd, hp, lt = px[ok], py[ok], dd[ok], hp[ok], lit[iy, ix][ok]
