@@ -1,0 +1,65 @@
+# El Nanga Parbat en un lienzo
+
+Una cabaña de madera en Fairy Meadows (Pakistán, ~3 300 m), un lienzo frente a la ventana y la cara Raikot
+del Nanga Parbat pintándose trazo a trazo. Todo sale de código y de dos fuentes de datos abiertos, el relieve y el
+color de la montaña vistos por satélite: no hay modelos descargados, texturas ajenas ni pinceladas hechas a mano.
+
+**Fase actual: bocetos.** En `bocetos/` están la ilustración terminada, los seis momentos en que se va pintando y tres
+encuadres posibles de la cabaña. El vídeo, la música y la miniatura llegan cuando se elija el encuadre.
+
+| Archivo | Qué es |
+|---|---|
+| `bocetos/ilustracion.jpg` | la ilustración terminada (3240 × 2160) |
+| `bocetos/seis_momentos.jpg` | del lienzo oscuro al acabado, con el orden real de los trazos |
+| `bocetos/A_junto_a_la_ventana.jpg` | encuadre A |
+| `bocetos/B_la_condicion_humana.jpg` | encuadre B |
+| `bocetos/C_desde_la_mesa.jpg` | encuadre C |
+| `bocetos/apertura_lienzo_oscuro.jpg` | cómo empezaría el vídeo |
+
+## Cómo regenerarlo
+
+Python 3.13 y unos 2 GB de disco para la caché. Sin GPU: en 4 núcleos, la ilustración tarda un minuto y medio y
+cada boceto de la cabaña, de 10 a 20.
+
+```bash
+pip install -r requirements.txt
+cd codigo
+python3 datos.py                                              # relieve y color reales, una sola vez
+python3 ilustracion.py 3240 2160 ../salida/ilustracion.png 2 --relieve --registro ../salida/registro.npz
+python3 reproduce.py ../salida/registro.npz ../salida/momentos 1920      # el cuadro, trazo a trazo
+python3 composiciones.py A 1920 1080 96 ../salida/A           # la cabaña en Cycles (A, B o C)
+python3 componer.py ../salida/A ../salida/A.png 1.7           # rayo de sol, polvo, vapor y revelado
+python3 composiciones.py C 1600 900 48 ../salida/apertura --lienzo ../salida/momentos/momento_1.png     # el lienzo oscuro
+```
+
+## Cómo está hecho
+
+**La ilustración** sigue la especificación «pincel seco sobre fondo oscuro»: unidad U, supermuestreo ×2, imagen
+objetivo y mapa de regiones, campo de orientación, cinco pasadas de gruesa a fina, primer plano por profundidad,
+repaso y acabado. Cada trazo se guarda en un registro con su recorrido, ancho, color y cerdas (unos 855 000), en el
+orden en que se pintó. El vídeo no será otra cosa que ese registro reproducido despacio.
+
+| Módulo | Hace |
+|---|---|
+| `datos.py`, `terreno.py` | descarga el relieve y el color, y los mira desde Fairy Meadows |
+| `objetivo.py` | la imagen objetivo, las regiones y la luz |
+| `pintor.py`, `primer_plano.py`, `acabado.py` | trazos con cerdas, pinos, hierba, flores y cabaña, y el «toque humano» final |
+| `ilustracion.py`, `reproduce.py` | pinta y graba · vuelve a pintar desde el registro |
+| `exterior.py` | la misma vista en versión fotográfica, para la ventana |
+| `madera.py`, `texturas.py`, `apuntes.py` | madera sólida con anillos y nudos, pintura desconchada, mapa y apuntes de la pared |
+| `taller.py`, `cabana3d.py`, `enseres.py` | la cabaña, el caballete y los objetos, como geometría de Blender |
+| `haz.py`, `vapor.py`, `componer.py`, `revelado.py` | rayo de sol entre pinos, polvo, vapor del chai y revelado |
+
+### Licencias que se toma
+
+- Desde el prado, la cima principal (8 126 m) queda **detrás** del Pico Norte. El cuadro la deja donde el relieve
+  dice que está: escondida.
+- El punto de vista del cuadro sube 62 m sobre el prado para que el glaciar Raikot se vea bajar.
+- La ventana muestra la montaña más pequeña de lo que se vería en realidad, para que quepa en el marco.
+- El orden de los trazos es aleatorio *alrededor de un foco que se mueve*, como la atención de quien pinta.
+
+## Atribuciones
+
+- Relieve: **Copernicus DEM GLO-30**, tesela N35 E074. © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH
+  2014-2018, proporcionado en el marco de COPERNICUS por la Unión Europea y la ESA; todos los derechos reservados.
+- Color: **Sentinel-2 L2A**, tesela 43SDV, 9 de julio de 2021. Contiene datos modificados de Copernicus Sentinel 2021.

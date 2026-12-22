@@ -539,22 +539,33 @@ def cuerda(M, rng, vueltas=8, r=0.0056):
 
 
 def pakol(M, rng):
-    """el gorro de lana de Gilgit-Baltistán: plato plano y rulo"""
+    """el gorro de lana de Gilgit-Baltistán: plato plano que descansa sobre un rulo retorcido"""
     n = Nodos('lana')
     o = n.obj()
-    z = n.ruido(160.0, 6.0, o)
-    c = n.mezcla(n.rango(z, 0.3, 0.7), (0.205, 0.150, 0.100), (0.135, 0.092, 0.058))
-    mt = n.fin(n.principled(color=c, rug=0.95, spec=0.1, brillo=0.6, brillo_rug=0.5, normal=n.bump(z, 0.0022)))
-    t = np.linspace(-np.pi * 0.62, np.pi * 1.05, 26)
-    ru = [(0.092 + 0.0215 * np.cos(a), 0.022 + 0.0205 * np.sin(a)) for a in t]
-    p = [(0.0, 0.058), (0.05, 0.0585), (0.095, 0.056), (0.118, 0.050), (0.121, 0.045), (0.112, 0.041), (0.098, 0.0405)] + ru[::-1][3:]
-    p = np.array(p)
-    fase = rng.uniform(0, 6.28, 4)
+    z = n.ruido(210.0, 6.0, o)
+    c = n.mezcla(n.rango(n.ruido(420.0, 3.0, o), 0.35, 0.65), (0.150, 0.098, 0.058), (0.255, 0.180, 0.115))
+    c = n.mezcla(n.mat_('MULTIPLY', n.rango(n.ruido(14.0, 5.0, o), 0.40, 0.75), 0.45), c, (0.095, 0.062, 0.038))
+    mt = n.fin(n.principled(color=c, rug=0.96, spec=0.08, brillo=0.10, brillo_rug=0.6, normal=n.bump(z, 0.0016)))
+    fase = rng.uniform(0, 6.28, 5)
+    onda = lambda th: 1 + 0.016 * np.cos(2 * th + fase[0]) + 0.008 * np.cos(5 * th + fase[1])
+    # el rulo: la lana enrollada sobre sí misma, con sus vueltas en espiral
+    t = np.linspace(0, 2 * np.pi, 30)
+    R_, Z_ = 0.0985 + 0.0215 * np.cos(t), 0.0215 + 0.0215 * np.sin(t)
 
-    def def_(rr, zz, th):
-        w = 1 + 0.030 * np.cos(2 * th + fase[0]) + 0.014 * np.cos(5 * th + fase[1]) + 0.008 * np.cos(11 * th + fase[2])
-        return rr * w, zz + 0.0045 * np.cos(3 * th + fase[3]) * (rr / 0.12) + 0.002 * np.cos(9 * th + fase[1]) * (rr / 0.12)
-    torno('pakol', p[:, 0], p[:, 1], [mt], 96, None, M, deforma=def_)
+    def rulo(rr, zz, th):
+        a = np.arctan2(zz - 0.0215, rr - 0.0985)
+        g = 1 + 0.055 * np.abs(np.sin(9 * th + 1.3 * a + fase[2])) ** 0.6 + 0.03 * np.sin(3 * th + fase[3])
+        return (0.0985 + (rr - 0.0985) * g) * onda(th), 0.0215 + (zz - 0.0215) * g
+    torno('rulo', R_, Z_, [mt], 220, None, M, deforma=rulo)
+    # el plato: casi plano, algo hundido en el centro y con el canto redondo
+    p = np.array([(0.0, 0.0500), (0.04, 0.0505), (0.075, 0.0530), (0.098, 0.0545), (0.110, 0.0520), (0.1135, 0.0465), (0.110, 0.0410), (0.098, 0.0385), (0.080, 0.036)])
+    s = np.linspace(0, len(p) - 1, 60)
+    from scipy.interpolate import CubicSpline
+    q = CubicSpline(np.arange(len(p)), p)(s)
+
+    def plato(rr, zz, th):
+        return rr * onda(th + 0.3), zz + (0.0022 * np.cos(2 * th + fase[4]) + 0.0012 * np.cos(5 * th + fase[1])) * np.minimum(rr / 0.10, 1) ** 2
+    torno('plato', np.maximum(q[:, 0], 0), q[:, 1], [mt], 160, None, M, deforma=plato)
 
 
 def taburete(M, rng, alto=0.46):

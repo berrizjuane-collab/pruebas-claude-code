@@ -287,6 +287,35 @@ def orientacion(ctx, T, reg, rumbo=None):
     return np.where(en > umbral, ang, defecto).astype(F32)
 
 
+@njit(cache=True)
+def _redondea(P, cnt):
+    """Chaikin: corta las esquinas de cada recorrido y respeta sus extremos"""
+    n = len(cnt)
+    m = np.empty(n, np.int32)
+    for i in range(n):
+        m[i] = cnt[i] if cnt[i] < 3 else 2 * (cnt[i] - 1)
+    Q = np.empty((m.sum(), 2), np.float32)
+    a = b = 0
+    for i in range(n):
+        c = cnt[i]
+        if c < 3:
+            Q[b:b + c] = P[a:a + c]
+        else:
+            Q[b] = P[a]
+            k = b + 1
+            for j in range(c - 1):
+                if j > 0:
+                    Q[k] = 0.75 * P[a + j] + 0.25 * P[a + j + 1]
+                    k += 1
+                if j < c - 2:
+                    Q[k] = 0.25 * P[a + j] + 0.75 * P[a + j + 1]
+                    k += 1
+            Q[k] = P[a + c - 1]
+        a += c
+        b += m[i]
+    return Q, m
+
+
 # ---------------------------------------------------------------- una pasada (§4)
 def pasada(ctx, C, SS, T, reg, theta, wU, tol, thr, orden=None, mascara=None, largo=None):
     """siembra, filtra por error, traza siguiendo θ y ordena. → dict con recorridos y colores"""
@@ -348,6 +377,15 @@ def pasada(ctx, C, SS, T, reg, theta, wU, tol, thr, orden=None, mascara=None, la
         ux[gira] *= -1
         uy[gira] *= -1
         dx[q], dy[q] = ux, uy
+    # los que se cortan al primer paso no son un sello redondo, sino un toque corto en la dirección del pincel
+    q = np.nonzero(cnt == 1)[0]
+    ex, ey = np.cos(th[q]) * sg[q] * 0.42 * w, np.sin(th[q]) * sg[q] * 0.42 * w
+    P[q, 1, 0], P[q, 1, 1] = px[q] + ex, py[q] + ey
+    P[q, 0, 0], P[q, 0, 1] = px[q] - ex, py[q] - ey
+    cnt[q] = 2
     vale = np.arange(S + 1)[None, :] < cnt[:, None]
-    return dict(P=P[vale], cnt=cnt, w=w, col=np.clip(col, 0, 255).astype(F32),
+    P = P[vale]
+    if wU >= 8:                                           # la muñeca no hace esquinas: se redondea el recorrido
+        P, cnt = _redondea(*_redondea(P, cnt))
+    return dict(P=P, cnt=cnt, w=w, col=np.clip(col, 0, 255).astype(F32),
                 sem=rng.integers(0, 2 ** 31, n).astype(np.uint32))

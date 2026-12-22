@@ -137,6 +137,9 @@ def suelo_techo(rng):
         i += 1
     neg = liso('bajo suelo', (0.012, 0.010, 0.008), 1.0)
     malla('bajo suelo', [(ESTE - 1, NORTE - 1, -0.10), (OESTE + 1, NORTE - 1, -0.10), (OESTE + 1, 0.2, -0.10), (ESTE - 1, 0.2, -0.10)], [(0, 1, 2, 3)], mats=[neg])
+    a, b, c, d = ESTE - 0.34, OESTE + 0.34, NORTE - 0.34, 0.20                 # zócalo: que no entre luz por debajo de las tablas
+    malla('zócalo', [(a, c, -0.12), (a, d, -0.12), (b, d, -0.12), (b, c, -0.12), (a, c, 0.05), (a, d, 0.05), (b, d, 0.05), (b, c, 0.05)],
+          [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mats=[neg])
     # techo: vigas y tablas
     for i, x in enumerate(np.linspace(ESTE + 0.55, OESTE - 0.5, 5)):
         tronco((x, NORTE, ALTO - 0.05), (x, 0.2, ALTO - 0.05), (i * 2 + 1) % 9, rng, (0, 0, -1)) if False else None
@@ -399,14 +402,14 @@ def camara(pos, mira, lente=32.0, f=2.2, enfoque=None, alabeo=0.0, sx=0.0, sy=0.
     return o
 
 
-def ajustes(W, H, spp, umbral=0.02, rebotes=8):
+def ajustes(W, H, spp, umbral=0.02, rebotes=6):
     sc = bpy.context.scene
     r, c = sc.render, sc.cycles
     r.engine = 'CYCLES'
     c.device = 'CPU'
     r.resolution_x, r.resolution_y, r.resolution_percentage = W, H, 100
     c.samples, c.use_adaptive_sampling, c.adaptive_threshold = spp, True, umbral
-    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = rebotes, 5, 4, 8, 16
+    c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces = rebotes, 4, 4, 6, 16
     c.caustics_reflective = c.caustics_refractive = False
     c.sample_clamp_indirect, c.sample_clamp_direct = 6.0, 0.0
     c.blur_glossy = 0.8

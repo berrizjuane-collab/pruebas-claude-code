@@ -220,7 +220,7 @@ def fase(cam, sol, k=8, g=0.62):
     return cv2.resize(p.astype(F32), (cam.W, cam.H), interpolation=cv2.INTER_LINEAR)
 
 
-def polvo(cam, prof, sol, paños, cajas, ram=NADA, n=2600, t=0.0, seed=2, brillo=1.0, caja_=((-2.7, -4.2, 0.05), (2.5, -0.05, 2.4))):
+def polvo(cam, prof, sol, paños, cajas, ram=NADA, n=9000, t=0.0, seed=2, brillo=1.0, caja_=((-2.7, -4.2, 0.05), (2.5, -0.05, 2.4))):
     """motas: puntos que derivan despacio; solo brillan dentro del rayo. Cada una es un disco del tamaño de su desenfoque"""
     r = np.random.default_rng(seed)
     lo, hi = np.array(caja_[0]), np.array(caja_[1])
@@ -233,7 +233,7 @@ def polvo(cam, prof, sol, paños, cajas, ram=NADA, n=2600, t=0.0, seed=2, brillo
     x, y, z = cam.proyecta(P)
     U = cam.W / 1920.0
     out = np.zeros((cam.H, cam.W), F32)
-    lum = r.gamma(1.1, 1.0, n) * (0.65 + 0.35 * np.sin(ph[:, 0] * 3 + t * 2.1))
+    lum = r.gamma(0.75, 1.2, n) * (0.65 + 0.35 * np.sin(ph[:, 0] * 3 + t * 2.1))
     for i in np.nonzero((vis > 0.05) & (z > 0.35))[0]:
         xi, yi = int(x[i]), int(y[i])
         if not (0 <= xi < cam.W and 0 <= yi < cam.H) or z[i] > prof[yi, xi]:

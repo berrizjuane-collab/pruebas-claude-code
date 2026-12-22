@@ -303,10 +303,12 @@ def madera(tex, tinte=(1, 1, 1), osc=1.0, spec=0.35, rug=(0.0, 1.0), desgaste=0.
         c = n.mezcla(n.mat_('MULTIPLY', s, sucio), c, (0.055, 0.038, 0.026))
     if desgaste:
         ca = n.atr('canto')
-        rr = n.rango(n.ruido(38.0, 3.0, pos), 0.38, 0.62)
-        c = n.mezcla(n.mat_('MULTIPLY', n.mat_('MULTIPLY', ca, rr), desgaste), c, (0.42, 0.29, 0.17))
-        mug = n.mat_('MULTIPLY', n.mat_('MULTIPLY', ca, n.mat_('SUBTRACT', 1.0, rr)), desgaste)
-        c = n.mezcla(mug, c, (0.030, 0.021, 0.015))
+        # el roce sigue tramos largos, donde pasa la mano o la escoba; la mugre, otros tramos. Nada de guiones regulares
+        otro = n.nodo('ShaderNodeVectorMath', {0: pos, 1: (13.1, 7.7, 3.3)}, operation='ADD').outputs[0]
+        roce = n.mat_('MULTIPLY', n.rango(n.ruido(3.1, 7.0, pos, 0.7, 0.58), 0.40, 0.78), n.rango(n.ruido(120.0, 4.0, otro), 0.25, 0.70, 0.45, 1.0))
+        c = n.mezcla(n.mat_('MULTIPLY', n.mat_('MULTIPLY', ca, roce), 0.85 * desgaste), c, n.mezcla(0.5, n.mezcla(1.0, c, (1.75, 1.70, 1.60), 'MULTIPLY'), (0.36, 0.25, 0.15)))
+        mug = n.mat_('MULTIPLY', n.mat_('MULTIPLY', ca, n.rango(n.ruido(2.3, 7.0, otro, 0.7, 0.6), 0.46, 0.86)), 0.62 * desgaste)
+        c = n.mezcla(mug, c, (0.045, 0.032, 0.022))
     r = n.rango(r, 0.0, 1.0, rug[0], rug[1], False)
     if polvo:                                             # el polvo se posa en lo que mira hacia arriba
         z = n.nodo('ShaderNodeSeparateXYZ', {0: geo.outputs['Normal']}).outputs[2]

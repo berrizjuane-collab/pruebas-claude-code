@@ -3,6 +3,9 @@
     A  «Junto a la ventana»     tres cuartos: ventana a la izquierda, lienzo a la derecha, el rayo entre los dos
     B  «La condición humana»    frontal: el lienzo delante de la ventana y la montaña asomando alrededor
     C  «Desde la mesa»          a ras del chai: primer término desenfocado, lienzo y ventana detrás
+
+    python3 composiciones.py A 1920 1080 96 ../salida/A        → A.exr, A_z.exr y A_aux.npz (luego, componer.py)
+    opciones: --lienzo imagen.png (otro estado del cuadro) · --zona x0 y0 x1 y1 (solo un trozo, para revisar)
 """
 import os
 import sys
@@ -26,8 +29,8 @@ OPC = dict(
            vista=dict(esc=0.54, giro=10.0, alza=-19.0)),
     B=dict(caballete=(-0.10, -1.02, 0), giro=0, z0=0.60, mesa=(1.30, -1.46, 0), mesa_g=-6, taburete=(-1.02, -1.72, 0),
            cam=(-0.10, -5.70, 1.50), az=0.0, cab=-4.0, lente=40, f=1.8, enfoque=(-0.10, -1.02, 1.2),
-           vista=dict(esc=0.44, giro=0.0, alza=-3.0)),
-    C=dict(caballete=(1.42, -2.02, 0), giro=9, mesa=(1.06, -3.86, 0), mesa_g=-4, taburete=(0.10, -2.36, 0),
+           vista=dict(esc=0.43, giro=0.0, alza=-7.5)),
+    C=dict(caballete=(1.42, -2.02, 0), giro=9, mesa=(1.06, -3.86, 0), mesa_g=-4, taburete=(-0.95, -1.95, 0), tel=1.2,
            cam=(1.62, -4.82, 1.07), az=-17.5, cab=0.2, lente=25, f=2.2, enfoque=(1.42, -2.02, 1.2),
            vista=dict(esc=0.50, giro=-22.0, alza=-15.0)),
 )
@@ -51,7 +54,7 @@ def bodegon(M, rng, orden='A'):
 
 def recuerdos(rng, orden='A'):
     """la pared del oeste y los papeles del muro del fondo"""
-    y = {'A': -1.12, 'B': -1.25, 'C': -1.25}[orden]
+    y = {'A': -1.74, 'B': -1.25, 'C': -1.10}[orden]
     M = matriz((cb.OESTE - 0.018, y, 1.83), -90)           # local x → sur… hacia la ventana; local −y → dentro
     en.colgador(M, rng, 1.05, (-0.30, 0.06, 0.21, 0.42))
     en.piolet(M @ matriz((0.135, -0.075, 0.018), 0, 0, 0), rng)
@@ -62,7 +65,7 @@ def recuerdos(rng, orden='A'):
     en.hojas_boceto(M, rng, [(mp, x0 + 0.42, 1.66, 0.36, 0.43, 1.5), (la, x0 + 0.40, 1.25, 0.33, 0.22, -2.2), (co, x0 + 0.76, 1.42, 0.24, 0.16, 2.6)])
 
 
-def monta(op, cuadro=CUADRO, relieve=RELIEVE, seed=1953, sol=15.0, cielo=2.0, relleno=0.85, tel=1.5):
+def monta(op, cuadro=CUADRO, relieve=RELIEVE, seed=1953, sol=15.0, cielo=2.0, relleno=1.15, tel=1.45):
     o = OPC[op]
     cb.nueva()
     paños = cb.habitacion(seed)
@@ -75,7 +78,7 @@ def monta(op, cuadro=CUADRO, relieve=RELIEVE, seed=1953, sol=15.0, cielo=2.0, re
     en.pakol(matriz((o['taburete'][0] + 0.01, o['taburete'][1], zt - 0.004), 40), rng)
     cb.luces(sol, cielo, relleno)
     ram = cb.ramas()
-    cb.vista(tel, ojo=(o['cam'][0], o['cam'][1], o['cam'][2]), **o['vista'])
+    cb.vista(o.get('tel', tel), ojo=(o['cam'][0], o['cam'][1], o['cam'][2]), **o['vista'])
     a, c = np.radians(o['az']), np.radians(o['cab'])
     mira = np.array(o['cam']) + (np.sin(a) * np.cos(c), np.cos(a) * np.cos(c), np.sin(c))
     cb.camara(o['cam'], mira, o['lente'], o['f'], float(np.linalg.norm(np.array(o['enfoque']) - np.array(o['cam']))))
@@ -103,16 +106,31 @@ def saca(ruta, W, H, spp, info, umbral=0.02):
 
 
 if __name__ == '__main__':
-    op, W, H, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5].replace('.exr', '')
+    op, W, H, spp, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), os.path.abspath(sys.argv[5].replace('.exr', ''))
     t0 = time.time()
     if op == 'mesa':                                         # prueba de cerca de los enseres
         info = monta('A')
         x, y = OPC['A']['mesa'][:2]
         cb.camara((x + 0.15, y - 0.95, 1.16), (x + 0.02, y - 0.02, 0.80), 36, 5.6)
+    elif op == 'gorro':
+        info = monta('A')
+        x, y = OPC['A']['taburete'][:2]
+        cb.camara((x - 0.42, y - 0.95, 0.98), (x, y, 0.47), 50, 8.0)
     elif op == 'pared':
         info = monta('A')
-        cb.camara((0.7, -1.7, 1.55), (2.4, -1.0, 1.52), 32, 6.0)
+        cb.camara((1.55, -3.45, 1.60), (2.58, -1.72, 1.52), 46, 6.0)
+    elif '--lienzo' in sys.argv:                             # la misma escena con otro estado del cuadro (p. ej. el lienzo oscuro)
+        info = monta(op, os.path.abspath(sys.argv[sys.argv.index('--lienzo') + 1]), None)
     else:
         info = monta(op)
     print('montada', round(time.time() - t0, 1), 's')
+    if '--zona' in sys.argv:                                 # prueba a tamaño real de un trozo: x0 y0 x1 y1 en fracciones, y0 arriba
+        import bpy
+        z = [float(q) for q in sys.argv[sys.argv.index('--zona') + 1:][:4]]
+        cb.ajustes(W, H, spp)
+        r_ = bpy.context.scene.render
+        r_.use_border = r_.use_crop_to_border = True
+        r_.border_min_x, r_.border_max_x, r_.border_min_y, r_.border_max_y = z[0], z[2], 1 - z[3], 1 - z[1]
+        cb.render(out + '.exr')
+        sys.exit()
     print('render', round(saca(out, W, H, spp, info), 1), 's')

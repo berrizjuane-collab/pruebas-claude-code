@@ -15,6 +15,42 @@ from revelado import guarda, lee_exr, revela
 SOL_RGB = np.array((1.0, 0.80, 0.56), F32)
 
 
+def _detras(z, cerca):
+    """profundidad de lo que tapa el primer término, rellenada desde los bordes hacia dentro"""
+    v = (~cerca).astype(F32)
+    out, falta = np.where(cerca, 0, z).astype(F32), cerca.copy()
+    s = 6.0
+    while falta.any() and s < 900:
+        p = blur(v, s)
+        q = falta & (p > 0.05)
+        out[q] = (blur(np.where(cerca, 0, z).astype(F32), s) / np.maximum(p, 1e-4))[q]
+        falta &= ~q
+        s *= 2.2
+    out[falta] = np.median(z[~cerca]) if (~cerca).any() else 5.0
+    return out
+
+
+def _alfa(cam, z, zc, n=5):
+    """cobertura del primer término tal como la ve la lente: cada capa, con su círculo de confusión"""
+    a = np.ones(z.shape, F32)
+    b = np.linspace(max(0.15, float(z.min())), zc, n + 1)
+    for i in range(n):
+        m = ((z >= b[i] - (1e-3 if i == 0 else 0)) & (z < b[i + 1])).astype(F32)
+        if m.any():
+            a *= 1 - blur(m, max(0.5, float(cam.coc(np.array(0.5 * (b[i] + b[i + 1])))) * 0.25))
+    return 1 - a
+
+
+def haz_con_lente(cam, z, f_rayo):
+    """el rayo se recorta contra lo cercano con el mismo desenfoque que la lente pone en esos objetos"""
+    zc = 0.66 * cam.foco
+    cerca = z < zc
+    if cerca.mean() < 0.002:
+        return f_rayo(z)
+    al = _alfa(cam, z, zc)
+    return f_rayo(_detras(z, cerca)) * (1 - al) + f_rayo(np.minimum(z, zc).astype(F32)) * al
+
+
 def aire(base, t=0.0, k_haz=1.0, k_polvo=1.0, k_vapor=1.0, vap=None):
     """→ imagen lineal con el aire puesto"""
     x = lee_exr(base + '.exr')['rgb'].astype(F32)
@@ -24,13 +60,14 @@ def aire(base, t=0.0, k_haz=1.0, k_polvo=1.0, k_vapor=1.0, vap=None):
     s, P, C = a['sol'], a['paños'], a['cajas']
     ram = haz.ramas_de(a['ramas'].item() if 'ramas' in a else None)
     k = max(1, cam.W // 960)
-    r = haz.rayo(cam, z, s, P, C, ram, k=k, t=t)
+    g3 = haz.ruido3()
+    r = haz_con_lente(cam, z, lambda q: haz.rayo(cam, q, s, P, C, ram, k=k, t=t, g3=g3))
     f = haz.fase(cam, s)
     # el aire iluminado suma luz y, muy poco, vela lo de detrás
-    L = (0.165 * k_haz * r * f)[..., None] * SOL_RGB
+    L = (0.190 * k_haz * r * f)[..., None] * SOL_RGB
     x = x * np.exp(-0.018 * k_haz * r)[..., None] + L
     p = haz.polvo(cam, z, s, P, C, ram, t=t, brillo=k_polvo)
-    x = x + (2.6 * p * f)[..., None] * SOL_RGB
+    x = x + (7.5 * p * f)[..., None] * SOL_RGB
     if k_vapor:
         d = vapor.simula(1)[0] if vap is None else vap
         m = vapor.pon(cam, z, a['chai'], d)
@@ -50,4 +87,4 @@ if __name__ == '__main__':
     base, out = sys.argv[1], sys.argv[2]
     ex = float(sys.argv[3]) if len(sys.argv) > 3 else 1.5
     x, cam, z = aire(base)
-    guarda(revela(x, ex, granof=0.009), out)
+    guarda(revela(x, ex, contraste=1.22, satura=1.14, halos=0.09, granof=0.008), out)
