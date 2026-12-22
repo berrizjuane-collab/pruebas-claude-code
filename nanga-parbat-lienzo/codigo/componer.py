@@ -43,6 +43,7 @@ def _alfa(cam, z, zc, n=5):
 
 def haz_con_lente(cam, z, f_rayo):
     """el rayo se recorta contra lo cercano con el mismo desenfoque que la lente pone en esos objetos"""
+    z = np.minimum(z, 12.0)                               # el cielo está a 10¹⁰ m y difuminarlo rompe la aritmética
     zc = 0.66 * cam.foco
     cerca = z < zc
     if cerca.mean() < 0.002:
@@ -87,4 +88,5 @@ if __name__ == '__main__':
     base, out = sys.argv[1], sys.argv[2]
     ex = float(sys.argv[3]) if len(sys.argv) > 3 else 1.5
     x, cam, z = aire(base)
+    assert np.isfinite(x).all(), 'hay píxeles que no son números'
     guarda(revela(x, ex, contraste=1.22, satura=1.14, halos=0.09, granof=0.008), out)

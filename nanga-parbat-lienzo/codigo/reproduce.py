@@ -19,7 +19,8 @@ from pintor import dibuja
 
 
 class Reproductor:
-    def __init__(self, ruta, ancho=1500, SS=2, seed=8126, log=print):
+    def __init__(self, ruta, ancho=1500, SS=2, seed=8126, log=print, fino=1):
+        """fino: cuántas veces más grande se calcula el acabado antes de promediarlo"""
         z = np.load(ruta)
         self.R = {k: z[k] for k in ('P', 'ini', 'cnt', 'w0', 'w1', 'c0', 'c1', 'tipo', 'fase', 'sem', 'seco', 'masc')}
         k = ancho / float(z['W'])
@@ -28,7 +29,10 @@ class Reproductor:
             self.R[c] = (self.R[c] * k).astype(F32)
         self.U = float(z['U']) * k
         e = escena(self.W, self.H, seed, log)
-        self.ac = Acabado(e.ctx, e.reg)
+        self.ac = self.ac_final = Acabado(e.ctx, e.reg)
+        if fino > 1:
+            g = escena(self.W * fino, self.H * fino, seed, log)
+            self.ac_final = Acabado(g.ctx, g.reg).reducido(fino)
         self.n = len(self.R['cnt'])
         f = self.R['fase']
         self.fin = {int(p): int(np.nonzero(f == p)[0].max()) + 1 for p in np.unique(f)}
@@ -66,7 +70,7 @@ class Reproductor:
     def foto(self, acabado=0.0):
         a = reduce_lanczos(self.C, self.W, self.H)
         q = acabado
-        return self.ac.aplica(a, q, q, q, (q, q, q), q, q, q).astype(np.uint8)
+        return self.ac_final.aplica(a, q, q, q, (q, q, q), q, q, q).astype(np.uint8)
 
 
 MOMENTOS = [('1 · el lienzo oscuro', 1, 0.0, 0), ('2 · pasada 1: bloquear', 1, 0.62, 0), ('3 · pasadas 2 y 3: las aristas', 3, 0.35, 0),
@@ -75,7 +79,8 @@ MOMENTOS = [('1 · el lienzo oscuro', 1, 0.0, 0), ('2 · pasada 1: bloquear', 1,
 if __name__ == '__main__':
     ruta, sal = sys.argv[1], sys.argv[2]
     os.makedirs(sal, exist_ok=True)
-    r = Reproductor(ruta, int(sys.argv[3]) if len(sys.argv) > 3 else 1200)
+    ancho = int(sys.argv[3]) if len(sys.argv) > 3 else 1200
+    r = Reproductor(ruta, ancho, fino=max(1, round(3240 / ancho)))
     print(r.n, 'trazos', r.fin)
     fotos = []
     for k, (nom, fase, q, ac) in enumerate(MOMENTOS):

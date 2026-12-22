@@ -4,6 +4,8 @@ Todos los campos se calculan una vez, a resolución final. `aplica()` con los va
 acabado completo de la especificación; con valores entre 0 y 1 da un acabado a medio hacer:
   temblor · lavado · hueco (mapa 0..1) · tiza (mapa 0..1) · borde
 """
+import copy
+
 import cv2
 import numpy as np
 
@@ -76,9 +78,21 @@ class Acabado:
         s = cv2.remap(s, mu.astype(F32), mv.astype(F32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         return s / (s.std() + 1e-9), ctx.vnoise(1946.0 / escala)
 
+    def reducido(self, k):
+        """los mismos campos a 1/k de tamaño. Con pocos píxeles el grano calculado directamente parece nieve (§8);
+        calculado en grande y promediado se ve como lo vería el ojo desde más lejos"""
+        o = copy.copy(self)
+        o.W, o.H, o.U = self.W // k, self.H // k, self.U / k
+        red = lambda a: cv2.resize(np.asarray(a, F32), (o.W, o.H), interpolation=cv2.INTER_AREA)
+        for c in ('claro', 'velo', 'diente', 'hueco', 'poros', 'borde', 'vin'):
+            setattr(o, c, red(getattr(self, c)))
+        o.dx, o.dy, o.tiza = red(self.dx) / k, red(self.dy) / k, [red(t) for t in self.tiza]
+        o.xx, o.yy = np.meshgrid(np.arange(o.W, dtype=F32), np.arange(o.H, dtype=F32))
+        return o
+
     def aplica(self, a, temblor=1.0, lavado=1.0, hueco=1.0, tiza=(1.0, 1.0, 1.0), borde=1.0, tono=1.0, enfoque=1.0):
         """a: float32 (H, W, 3) ya reducida → float32. Los parámetros pueden ser números o mapas (H, W)."""
-        ex = lambda x: x if np.ndim(x) == 0 else np.asarray(x, F32)
+        ex = lambda x: float(x) if np.ndim(x) == 0 else np.asarray(x, F32)      # nunca float64: contagiaría a los mapas
         if np.ndim(temblor) or temblor > 0:
             t = ex(temblor)
             a = cv2.remap(a, self.xx + self.dx * t, self.yy + self.dy * t, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
