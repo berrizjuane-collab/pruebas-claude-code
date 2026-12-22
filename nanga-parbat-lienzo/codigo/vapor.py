@@ -44,8 +44,9 @@ def _proyecta(u, v, p, it):
             v[i, j] -= 0.5 * (p[i + 1, j] - p[i - 1, j])
 
 
-def simula(cuadros=1, previos=210, w=150, h=300, seed=3, log=None):
-    """filas = altura (0 abajo). Devuelve densidades suavizadas."""
+def simula(cuadros=1, previos=570, w=150, h=300, seed=3, log=None):
+    """filas = altura (0 abajo). Devuelve densidades suavizadas. `previos`: cuadros que humea antes, para que la
+    cabeza del primer soplo ya se haya ido."""
     r = np.random.default_rng(seed)
     u, v, p = (np.zeros((h, w), F32) for _ in range(3))
     d, T = np.zeros((h, w), F32), np.zeros((h, w), F32)

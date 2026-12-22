@@ -16,6 +16,7 @@ el encuadre.
 | `bocetos/B_la_condicion_humana.jpg` | encuadre B |
 | `bocetos/C_desde_la_mesa.jpg` | encuadre C |
 | `bocetos/apertura_lienzo_oscuro.jpg` | cómo empezaría el vídeo |
+| `bocetos/borrador_de_ritmo.mp4` | la pintura completa con su música, a 720p y a plano fijo: sirve para juzgar el ritmo, no la imagen |
 | `bocetos/musica_borrador.m4a` | primer borrador de la música (89,5 s) |
 
 ## Cómo regenerarlo
