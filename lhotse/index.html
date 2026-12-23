@@ -40,7 +40,7 @@ a{color:inherit}
 #escenario,#alt,#ventisca,#rotulos,#capa-ruta{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none}
 #escenario{z-index:0;display:block;background:var(--noche)}
 #alt{z-index:0;overflow:hidden;display:none}
-#alt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s linear}
+#alt img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:cover;transform-origin:0 0;opacity:0;transition:opacity .2s linear}
 .sin-gl #escenario{display:none}.sin-gl #alt{display:block}
 #ventisca{z-index:1}
 #rotulos{z-index:2}
@@ -606,7 +606,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <div class="laja laja--ancha"><div class="cara">
           <span class="et">Geología</span>
           <h2>La Banda Amarilla</h2>
-          <p>Una franja de mármol y caliza cruza la cara del Lhotse y la del Everest. Se formó en el fondo del antiguo mar de Tetis y la colisión de la India con Asia la levantó hasta el techo del mundo. Los escaladores la atraviesan entre el Campo 3 y el Collado Sur.</p>
+          <p>Una franja de mármol y caliza cruza la cara del Lhotse y la del Everest. Se formó en el fondo de un mar antiguo y la colisión de la India con Asia la levantó hasta el techo del mundo. Los escaladores la atraviesan entre el Campo 3 y el Collado Sur.</p>
         </div></div>
       </div>
     </div>
@@ -1171,6 +1171,13 @@ function cuadro(ts){
       if(irisAct>.001&&k===cam.irisK)w=Math.max(w,irisAct);
       if(k!==A.k&&k!==B.k&&!(irisAct>.001&&k===cam.irisK))w=0;
       altImgs[k].style.opacity=w;altImgs[k].style.zIndex=(k===B.k?2:1)+(k===cam.irisK&&irisAct>.001?3:0)});
+    /* sin WebGL, cada lámina lleva el mismo encuadre que con WebGL: así la ruta y los rótulos se mueven con ella */
+    var colocarAlt=function(k,t){var im=altImgs[k];if(!im||!t)return;var W=cw/t.fw,H=ch/t.fh;
+      im.style.objectFit='fill';im.style.width=W.toFixed(1)+'px';im.style.height=H.toFixed(1)+'px';
+      im.style.transform='translate3d('+(-t.ox*W).toFixed(1)+'px,'+(-t.oy*H).toFixed(1)+'px,0)'};
+    if(A.k===B.k)colocarAlt(B.k,{ox:lerp(tA.ox,tB.ox,pDib),oy:lerp(tA.oy,tB.oy,pDib),fw:lerp(tA.fw,tB.fw,pDib),fh:lerp(tA.fh,tB.fh,pDib)});
+    else{colocarAlt(A.k,tA);colocarAlt(B.k,tB)}
+    if(tI&&cam.irisK)colocarAlt(cam.irisK,tI);
   }
   /* rótulos */
   tomarRects();
