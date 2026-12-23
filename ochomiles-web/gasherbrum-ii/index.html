@@ -380,6 +380,11 @@ main { position: relative; z-index: 4; overflow-x: clip; }
   .instrumento { position: relative; top: auto; grid-column: 1 / -1; grid-row: auto; order: 9; margin-top: 4rem; }
   .ruta-rejilla .paso { grid-column: 1 / -1; }
 }
+/* En vertical, cada tablón de la ruta descansa en la banda que deja libre la cabeza del trazo (--ancla-paso la pone
+   el JS: arriba, bajo el friso, o abajo) y se funde cuando llega el siguiente: ya no tapan la ruta al pasar. */
+@media (max-width: 860px) and (max-aspect-ratio: 4/5) {
+  .ruta-rejilla .paso { position: sticky; top: var(--ancla-paso, 50lvh); z-index: 1; }
+}
 .plano svg { display: block; width: 100%; height: auto; }
 .lona.cruda.plano { background: linear-gradient(rgba(221,214,198,.66), rgba(221,214,198,.66)), url(plantillas/lona_cruda_tela.webp) 0 0 / 384px repeat, #d7cebb; background-clip: padding-box; }
 .plano .pie { font-size: .84rem; margin-top: .6rem; color: #4a4d58; }
@@ -1061,17 +1066,59 @@ function medir() {
   medirGaleria();
   const y = scrollY;
   for (const e of escenas) { const r = e.el.getBoundingClientRect(); e.top = r.top + y; e.h = r.height; }
+  for (const p of pasosRuta) p.style.position = 'static';          // su sitio natural, sin anclar
   for (const p of [...pasosMacizo, ...pasosRuta]) pasosTop.set(p, p.getBoundingClientRect().top + y);
+  for (const p of pasosRuta) p.style.position = '';
   scrollTotal = Math.max(1, D.documentElement.scrollHeight - VH);
   galeriaTop = galeria.getBoundingClientRect().top + y;
   if (lineaT) { const r = lineaT.getBoundingClientRect(); lineaTop = r.top + y; lineaAlto = Math.max(1, r.height); }
   const f = $('#friso');
   barraH = f.offsetTop + f.offsetHeight;
+  anclarPasosRuta();
   const a = $('#altimetro').getBoundingClientRect();
   altCaja = a.width ? [a.left - 8, a.top - 8, VW, VH] : [VW, VH, VW, VH];
 }
 let barraH = 56, altCaja = [0, 0, 0, 0];
 // márgenes (px) que la caja de foco respeta: el friso de arriba y el aire que piden los rótulos encima
+// Tablones de la ruta anclados (solo en vertical): zona de cada uno según dónde va la cabeza del trazo mientras se lee
+const mqAnclar = matchMedia('(max-width: 860px) and (max-aspect-ratio: 4/5)');
+let anclaRuta = false, bandaRuta = null;
+function zonaPaso(p) {
+  const cfg = GRUPOS.ruta; if (!cfg || !cfg.L || !cfg.idxCampos) return 'abajo';
+  const pts = cfg.L.ruta, k = +p.dataset.tramo || 0;
+  const i = Math.round(rutaHasta(cfg, Math.max(0, k - .5)));
+  const vs = pts.filter(q => q[1] >= 0 && q[1] <= 1).map(q => q[1]);
+  const medio = (Math.min(...vs) + Math.max(...vs)) / 2;
+  return pts[Math.min(pts.length - 1, i)][1] > medio ? 'arriba' : 'abajo';    // cabeza abajo en la lámina → tablón arriba
+}
+function anclarPasosRuta() {
+  anclaRuta = mqAnclar.matches;
+  for (const p of pasosRuta) {
+    if (!anclaRuta) { p.style.removeProperty('--ancla-paso'); p.style.opacity = ''; p.style.pointerEvents = ''; continue; }
+    p._h = p.offsetHeight; p._zona = zonaPaso(p);
+    p._ancla = p._zona === 'arriba' ? barraH + 10 : Math.max(barraH + 10, VH - p._h - 14);
+    p.style.setProperty('--ancla-paso', p._ancla + 'px');
+  }
+}
+function fundirPasosRuta() {
+  bandaRuta = null;
+  if (!anclaRuta) return;
+  const y = scrollY, n = pasosRuta.length;
+  // propia: lo cerca que está de su ancla según su sitio natural (llega desde abajo y allí se queda); el tablón se
+  // apaga cuando llega el siguiente, y también si algo lo saca del ancla (el final del capítulo los empuja hacia arriba)
+  const propia = pasosRuta.map(p => { const nat = pasosTop.get(p) - y; return nat <= p._ancla ? 1 : 1 - suave(clamp((nat - p._ancla - 4) / (VH * .25))); });
+  const enSitio = pasosRuta.map(p => 1 - suave(clamp((Math.abs(p.getBoundingClientRect().top - p._ancla) - 4) / (VH * .2))));
+  // el último se apaga cuando sube lo que viene detrás (el perfil, el plano)
+  const tras = pasosRuta[n - 1].parentElement.querySelector('.instrumento');
+  const sigue = tras ? suave(clamp((VH * .95 - tras.getBoundingClientRect().top) / (VH * .35))) : 0;
+  let mejor = -1, oMax = 0;
+  pasosRuta.forEach((p, i) => {
+    const o = Math.round(Math.min(propia[i], enSitio[i], i < n - 1 ? 1 - propia[i + 1] : 1 - sigue) * 100) / 100;
+    if (o !== p._o) { p._o = o; p.style.opacity = o; p.style.pointerEvents = o < .2 ? 'none' : ''; }
+    if (o > oMax) { oMax = o; mejor = i; }
+  });
+  if (mejor >= 0 && oMax > .3) { const p = pasosRuta[mejor]; bandaRuta = p._zona === 'arriba' ? { arriba: p._ancla + p._h + 10 } : { abajo: VH - p._ancla + 10 }; }
+}
 function margenes(e) {
   const pins = e && e.pines ? 1 : 0;
   return ORI === 'v' ? [barraH + 4 + pins * 56, 6, 8, 6] : [barraH + 4 + pins * 70, 8, 8, 8];
@@ -1238,7 +1285,8 @@ function camaraRuta(e, T) {
     const us = dentro.map(q => q[0]), vs = dentro.map(q => q[1]);
     cfg.caja = [Math.min(...us) - .05, Math.min(...vs) - .06, Math.max(...us) + .05, Math.max(...vs) + .03].map(x => clamp(x));
   }
-  const mg = margenes(e), zf = ORI === 'v' ? 1.25 : 1.6;
+  const mg = margenes(e).slice(), zf = ORI === 'v' ? 1.25 : 1.6;
+  if (bandaRuta) { if (bandaRuta.arriba) mg[0] = Math.max(mg[0], bandaRuta.arriba); if (bandaRuta.abajo) mg[2] = Math.max(mg[2], bandaRuta.abajo); }
   const F = encuadre(zf, u, v, [u - .02, v - .03, u + .02, v + .02], mg);
   const A = encuadre(1, (cfg.caja[0] + cfg.caja[2]) / 2, (cfg.caja[1] + cfg.caja[3]) / 2, cfg.caja, mg);
   const ent = reducido ? 1 : suave(clamp((scrollY - (e.top - VH * .2)) / (VH * .5))), sal = suave(clamp((R - (NTRAMOS - .6)) / .6));
@@ -1390,6 +1438,7 @@ function montarMarcas() {
       const ids = ['CB', 'C1', 'C2', 'C3', 'C4', 'Cima'];
       cfg.idxCampos = ids.map(id => { const c = L.campos.find(x => x.id === id); return c ? idx(c.u, c.v) : 0; });
       cfg.idxCampos[0] = 0; cfg.idxCampos[NTRAMOS] = L.ruta.length - 1;
+      if (g === 'ruta') anclarPasosRuta();
       for (const m of marcas) if (m.grupo === g && m.tipo === 'rasgo') m.idx = idx(m.u, m.v);
       for (const m of marcas) if (m.grupo === g && m.tipo === 'campo') m.idx = cfg.idxCampos[ids.indexOf(m.id)];
     }
@@ -1768,6 +1817,7 @@ function bucle(t) {
   requestAnimationFrame(bucle);
   if (!visible) return;
   const dt = Math.min(64, t - tPrev); tPrev = t;
+  fundirPasosRuta();
   calcular(t);
   dibujarFondo(t);
   actualizarMarcas();
