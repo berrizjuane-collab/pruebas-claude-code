@@ -72,6 +72,7 @@
     html.classList.toggle('alta', E.orient === 'alta');
     E.fuentes = {};
     Object.keys(A.PINTURAS).forEach(function (k) { E.fuentes[k] = elegirFuente(k); });
+    ultimoBloque = -1;                           // al girar o cambiar de tamaño cambian las fuentes: hay que volver a pedirlas
     E.bloques = $$('.bloque[data-escena]').map(function (el) {
       return { el: el, id: el.id, escena: el.dataset.escena, top: arriba(el), alto: el.offsetHeight,
         capitulo: el.closest('.capitulo').id };
@@ -164,6 +165,13 @@
 
   /* ───────────── qué pintura toca ───────────── */
   var ultimoBloque = -1;
+  var vistas = {};          // por escena, la última versión ya cargada: se sigue viendo mientras llega la nueva
+  function fuenteVisible(escena) {
+    var u = E.fuentes[escena], p = escenario.pinturas[u];
+    if (p && p.lista) { vistas[escena] = u; return u; }
+    var v = vistas[escena], q = v ? escenario.pinturas[v] : null;
+    return q && q.lista ? v : u;
+  }
 
   function componer(ahora) {
     var B = E.bloques, n = B.length;
@@ -193,8 +201,15 @@
       }
       escenario.cargar(E.fuentes[B[i].escena]);  // primero la que se ve
       cerca.forEach(function (u) { escenario.cargar(u); });
-      escenario.soltar(cerca);
+      var guardar = cerca.slice();               // y no se suelta la versión que se ve hasta que llegue la nueva
+      for (var k2 = Math.max(0, i - 1); k2 <= Math.min(n - 1, i + 2); k2++) {
+        var v = vistas[B[k2].escena];
+        if (v && guardar.indexOf(v) < 0) guardar.push(v);
+      }
+      escenario.soltar(guardar);
     }
+    ua = fuenteVisible(B[a].escena);
+    if (b >= 0) ub = fuenteVisible(B[b].escena);
 
     var A_ = { url: ua, cam: camara(B[a], c) };
     var B_ = b >= 0 ? { url: ub, cam: camara(B[b], c) } : null;
@@ -208,6 +223,7 @@
     var pesoMapa = 0, rect = null;
     if (B[a].escena === 'mapa') { pesoMapa = b >= 0 ? 1 - m : 1; rect = escenario.rectA; }
     else if (b >= 0 && B[b].escena === 'mapa') { pesoMapa = m; rect = escenario.rectB; }
+    if (ua !== E.fuentes.mapa && ub !== E.fuentes.mapa) pesoMapa = 0;   // la versión de otro formato no casa con el trazado
     Ruta.colocar(rect, pesoMapa);
     return vivo;
   }
