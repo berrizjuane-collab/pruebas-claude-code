@@ -16,7 +16,7 @@ Este archivo sale de `codigo/guion.py`, que es también de donde leen los tiempo
 
 **Se ve.** Negro lapislázuli. Con seis o siete brochazos, en menos de un segundo, está la pirámide entera, de noche, con su penacho. La mirada cae hacia la punta y los trazos se hacen grandes: ya no son montaña, son caliza.
 
-- `0:01,7 – 0:05,7` **La piedra de la cima fue fondo de mar.**
+- `0:01,7 – 0:05,1` **La piedra de la cima fue fondo de mar.**
 
 Respiraciones: 6 s
 
@@ -117,7 +117,7 @@ Respiraciones: 9,5 s
 **Se ve.** El lápiz pinta el amanecer: una raya roja, una azul, y de su mezcla salen todos los colores que faltaban. La sombra de la montaña cae sobre un mar de nubes, hacia el oeste. Dos personas, de espaldas a la cima, empiezan a bajar.
 
 - `1:21,8 – 1:25,4` **Llegar es la mitad del camino.**
-- `1:26,0 – 1:29,2` **ཇོ་མོ་གླང་མ · Chomolungma**
+- `1:26,0 – 1:29,5` **ཇོ་མོ་གླང་མ · Chomolungma**
 
 Respiraciones: 5 + 3,5 s
 

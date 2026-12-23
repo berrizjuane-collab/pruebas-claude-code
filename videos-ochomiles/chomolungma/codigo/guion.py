@@ -22,7 +22,7 @@ ESCENAS = [
          ve='Negro lapislázuli. Con seis o siete brochazos, en menos de un segundo, está la pirámide entera, de noche, con su penacho. '
             'La mirada cae hacia la punta y los trazos se hacen grandes: ya no son montaña, son caliza.',
          pasa='El grano de la roca se ordena solo: los trazos que eran grietas resultan ser las costillas de un trilobites y los anillos de un crinoideo.',
-         txt=[(1.7, 5.7, 'voz', 'La piedra de la cima fue fondo de mar.')],
+         txt=[(1.7, 5.1, 'voz', 'La piedra de la cima fue fondo de mar.')],
          web=['La roca de la cima es caliza del Ordovícico', 'con fósiles de trilobites, crinoideos y braquiópodos']),
     dict(id='mar', nom='El mar que subió', resp=[8.0], alt='0 → 8 848,86 m',
          ve='Los fósiles se sueltan y nadan: el mismo dibujo, vivo, en agua verde y negra. Un fondo de mar quieto, sin prisa.',
@@ -77,7 +77,7 @@ ESCENAS = [
          ve='El lápiz pinta el amanecer: una raya roja, una azul, y de su mezcla salen todos los colores que faltaban. La sombra de la montaña cae sobre un mar de nubes, '
             'hacia el oeste. Dos personas, de espaldas a la cima, empiezan a bajar.',
          pasa='El rojo y el azul del lápiz se abren a brochazos hasta los bordes. El pincel ha recuperado todas sus cerdas.',
-         txt=[(0.8, 4.4, 'voz', 'Llegar es la mitad del camino.'), (5.0, 8.2, 'tib', 'ཇོ་མོ་གླང་མ · Chomolungma')],
+         txt=[(0.8, 4.4, 'voz', 'Llegar es la mitad del camino.'), (5.0, 8.5, 'tib', 'ཇོ་མོ་གླང་མ · Chomolungma')],
          web=['La cumbre es solo la mitad', 'ཇོ་མོ་གླང་མ']),
 ]
 

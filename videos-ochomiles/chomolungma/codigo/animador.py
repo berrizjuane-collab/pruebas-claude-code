@@ -415,9 +415,18 @@ def ventana(T, a, b):
     return T.copia(P=(T.P[r, i] * (1 - f) + T.P[r, i + 1] * f).astype(F32))
 
 
+ORILLA = 32                                                                      # el pintor deja ralo el filo del lienzo: la cámara no llega hasta él
+
+
+def ventana_de(z, cx, cy, sal=(1920, 1080)):
+    """escala y esquina de la ventana sobre el lienzo. z=1: lo más abierto; z=1,1: un punto por punto"""
+    k = sal[0] / W * (W / (W - 2 * ORILLA) + (z - 1) * .69)
+    ox, oy = ORILLA, ORILLA * sal[1] / sal[0]
+    return k, np.clip(cx * W - sal[0] / 2 / k, ox, W - ox - sal[0] / k), np.clip(cy * H - sal[1] / 2 / k, oy, H - oy - sal[1] / k)
+
+
 def camara(img, z=1.0, cx=.5, cy=.5, sal=(1920, 1080)):
-    """la ventana de 1920 sobre el lienzo de 2112. z=1: se ve entero; z=1,1: un punto por punto"""
-    k = sal[0] / W * z
-    x0, y0 = np.clip(cx * W - sal[0] / 2 / k, 0, W - sal[0] / k), np.clip(cy * H - sal[1] / 2 / k, 0, H - sal[1] / k)
+    """la ventana de 1920 sobre el lienzo de 2112"""
+    k, x0, y0 = ventana_de(z, cx, cy, sal)
     Mx = np.float32([[k, 0, -x0 * k + (k - 1) / 2], [0, k, -y0 * k + (k - 1) / 2]])
     return np.clip(cv2.warpAffine(img, Mx, sal, flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), 0, 255)

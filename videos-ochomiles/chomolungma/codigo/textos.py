@@ -83,9 +83,9 @@ def _u(a, b, t, p):
     return 1 - (1 - u) ** p
 
 
-def pinta(im, t):
+def pinta(im, t, sitios=SITIOS):
     """im: 1920 × 1080 × 3 en coma flotante; devuelve la imagen con lo que haya escrito en el segundo t"""
-    for s in SITIOS:
+    for s in sitios:
         if not s['en'] <= t < s['sale']:
             continue
         ren = s['renglones']

@@ -15,9 +15,8 @@ import cv2
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
-import animador as N
 import lienzo as L
-from animador import (CACHE, FPS, H, K, SS, U, W, Cuadro, Paso, Pintando, Serie, Trazos, acaba, camara, junta, mezcla_capas, reparte, ventana)
+from animador import (CACHE, FPS, H, K, U, W, Cuadro, Paso, Pintando, Serie, Trazos, acaba, camara, junta, mezcla_capas, reparte, ventana)
 from base import F32, smooth
 from guion import DURACION, T as TIEMPO
 from pintor import PINCEL
@@ -181,6 +180,14 @@ def caliza():
 from paisajes import FOSILES  # noqa: E402
 
 
+def holgura(sil, t):
+    """el ancho que puede tener cada trazo sin salirse de la silueta"""
+    si = (sil > .5).astype(np.uint8)
+    dn = cv2.distanceTransform(si, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - si, cv2.DIST_L2, 5)
+    y, x = np.clip(t.P[..., 1].astype(int), 0, H - 1), np.clip(t.P[..., 0].astype(int), 0, W - 1)
+    return 2 * (dn[y, x].min(1) + 2.6 * U)
+
+
 @functools.lru_cache(None)
 def _vivos():
     """los trazos de los fósiles con su color de vivos, y a quién pertenece cada uno"""
@@ -190,10 +197,7 @@ def _vivos():
     ok = mira(m['sil'], c) > .5
     t = t[ok]
     # la brocha gorda no se sale del animal: se estrecha hasta caber, o no se usa
-    si = (m['sil'] > .5).astype(np.uint8)
-    dn = cv2.distanceTransform(si, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - si, cv2.DIST_L2, 5)
-    y, x = np.clip(t.P[..., 1].astype(int), 0, H - 1), np.clip(t.P[..., 0].astype(int), 0, W - 1)
-    cabe_ = 2 * (dn[y, x].min(1) + 2.6 * U)
+    cabe_ = holgura(m['sil'], t)
     t = t[cabe_ > 1.6 * U]
     f = np.minimum(1, cabe_[cabe_ > 1.6 * U] / np.maximum(t.w0, t.w1)).astype(F32)
     t.w0, t.w1 = t.w0 * f, t.w1 * f
@@ -233,24 +237,31 @@ def moja():
     """la losa se vuelve agua sin moverse del sitio; los fósiles se tiñen de vivos y se sueltan"""
     A, B = q('caliza'), q('mar')
     a, m = A.trazos(), mapas('caliza')
-    fs = mira(m['sil'], a.centro()) > .5
+    fs = (mira(m['sil'], a.centro()) > .5) & (holgura(m['sil'], a) > .8 * np.maximum(a.w0, a.w1))      # los brochazos que no caben se quedan debajo
     D = dist_a(m['sil'] > .5)
     V, id_ = _vivos()
     p1 = Paso(a[~fs], B.trazos([1, 2, 3]), lambda ua, va, ub, vb: np.clip(D[np.clip((vb * H).astype(int), 0, H - 1), np.clip((ub * W).astype(int), 0, W - 1)] / .42, 0, 1) * .75 + .25 * vb, dura=.46,
               vuelo=lambda ca, cb, s, r: (np.stack([46 * np.sin(np.pi * s) * np.sin(cb[:, 1] / 70), 10 * np.sin(2 * np.pi * s)], -1), None), color=lambda s: np.clip(s * 1.35, 0, 1))
-    p2 = Paso(a[fs], V, lambda ua, va, ub, vb: np.clip(np.hypot((ub - .36) * 1.78, vb - .47) / 1.1, 0, 1) * .7, dura=.38, franjas=120)
+    # cada fósil resucita con sus propios trazos
+    ida = mira(mapas('caliza')['id'], a.centro()).astype(int)
+    suyo = []
+    for i, (cl, cu, cv, *_) in enumerate(FOSILES):
+        va, vb_ = np.flatnonzero(fs & (ida == i)), np.flatnonzero(id_ == i)
+        if len(va) and len(vb_):
+            p = Paso(a[va], V[vb_], lambda ua, va_, ub, vb: np.clip(np.hypot((ub - .36) * 1.78, vb - .47) / 1.1, 0, 1) * .7, dura=.38, franjas=60 if i else 90)
+            suyo.append((p, vb_[p.ib], np.argsort(p.ib)))
     A0, A1 = 6.35, 7.75
-    iv = np.argsort(p2.ib)
 
     def en(t):
         u = (t - A0) / (A1 - A0)
         C = B.lienzo()
         T1, r1 = p1.en(u)
         T1.pinta(C, B.diente, r1)
-        mv, r2, s = p2.mueve(min(u * 1.2, 1))
         N2 = nada(t)
-        d = (N2.P - V.P)[p2.ib] * s[:, None, None]
-        mv.copia(P=(mv.P + d).astype(F32))[iv].pinta(C, B.diente, r2[iv])
+        for p, ib, iv in suyo:
+            mv, r2, s = p.mueve(min(u * 1.2, 1))
+            d = (N2.P - V.P)[ib] * s[:, None, None]
+            mv.copia(P=(mv.P + d).astype(F32))[iv].pinta(C, B.diente, r2[iv])
         return acaba(C, mezcla_capas(A.cap, B.cap, smooth(0, 1, u)))
     return en
 
@@ -568,7 +579,6 @@ def _escalera():
     d = b - a
     k = np.clip((((t.centro() - a) @ d) / (d @ d) * 8).astype(int), 0, 7)
     i = np.lexsort((np.arange(len(t)), k))
-    rng = np.random.default_rng(2)
     t, k = t[i], k[i]
     f = np.concatenate([(np.arange(n) + .5) / n for n in np.bincount(k, minlength=8) if n])
     return t, np.array(PELDANOS)[k] - .10 + .30 * f, k

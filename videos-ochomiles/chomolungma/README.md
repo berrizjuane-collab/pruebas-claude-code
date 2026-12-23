@@ -3,29 +3,28 @@
 Video de 89,5 segundos sobre el Everest, uno de los dos primeros de la serie de 14 ochomiles. Cuenta las mismas historias que `ochomiles-web/everest/`,
 pero su hilo no es la subida: es lo que cada uno le dejó a la montaña.
 
-**Fase actual: elegir.** Están el guion, los enfoques, dos ilustraciones y un fragmento de la música. El video se hace después de la elección.
+**Fase actual: a falta del visto bueno.** El guion y la música están elegidos y el video está preparado entero; el render final espera a que se aprueben las dos ilustraciones.
 
 | Archivo | Qué es |
 |---|---|
-| `docs/enfoques.md` | tres enfoques posibles, con recomendación |
 | `docs/guion.md` | el guion con sus tiempos y las decisiones sobre los datos |
-| `muestras/paisaje_sombra.jpg` | ilustración de paisaje: la sombra del Chomolungma sobre el mar de nubes, desde la cima (escena final) |
-| `muestras/figura_puja.jpg` | ilustración con persona: la ofrenda de enebro en el campo base (escena «El humo») |
-| `muestras/musica_fragmento.m4a` | 36 s de la música: de la foto que falta al amanecer (0:53,5 – 1:29,5) |
+| `docs/enfoques.md` | los tres enfoques que se propusieron; se eligió el A |
+| `muestras/` | las dos ilustraciones y el fragmento de música que se enseñaron antes de empezar |
+| `codigo/` | todo lo que hace falta para volver a hacerlo |
 
 ```bash
-pip install -r codigo/requirements.txt && sudo apt-get install fluidsynth musescore-general-soundfont
-cd codigo
-python3 guion.py --md ../salida/escenas.md         # comprueba tiempos, lectura y datos contra la web
-python3 musica.py ../salida/musica.wav             # partitura, síntesis y mezcla (menos de 1 minuto)
-(cd motor && python3 descargar_dem.py && python3 terreno.py)      # relieve real: 0,5 GB de descarga y unos 6 minutos
-python3 vistas.py ../salida/vistas.png             # encuadres candidatos en relieve gris
-python3 paisajes.py sombra 1920 ../salida/sombra.png              # la ilustración de paisaje (1 minuto)
+pip install -r codigo/requirements.txt && sudo apt-get install ffmpeg fluidsynth musescore-general-soundfont
+export MAKEHUMAN_DATA=.../makehuman/makehuman/data        # de github.com/makehumancommunity/makehuman
+bash codigo/todo.sh salida/chomolungma.mp4                # todo, desde cero; si se corta, sigue por donde iba
+```
 
-export MAKEHUMAN_DATA=.../makehuman/makehuman/data                # de github.com/makehumancommunity/makehuman
-python3 figuras.py puja telas                      # la ropa: tela simulada sobre el cuerpo (unos 7 minutos, con 4 núcleos)
-python3 figuras.py puja render 1920 ../salida/puja.png 72         # la figura, con luz y piel (1 o 2 minutos)
-python3 figuras.py puja pinta ../salida/puja.png 1920 ../salida/puja_pintada.png      # y el cuadro (20 segundos)
+Para tocar solo una parte, desde `codigo/`:
+
+```bash
+python3 guion.py                                          # comprueba tiempos, lectura y datos contra la web
+python3 coreografia.py ver nado,sube hoja.jpg 6           # hoja de contactos de uno o varios tramos
+python3 video.py boceto boceto.mp4 3                      # versión pequeña, uno de cada 3 fotogramas
+rm cache/tramos/nado.mkv && python3 video.py tramos && python3 video.py monta ../salida/chomolungma.mp4
 ```
 
 ## Cómo se pinta
@@ -37,10 +36,17 @@ cinco pasadas de brocha gorda a fina, más dos muy finas solo en ojos, boca y ma
 - **Figura.** `cuerpo.py` modela y posa un cuerpo con esqueleto; `estudio.py` le deja caer la ropa encima con simulación de tela; de ahí salen los pliegues. Detrás, el hueco de cielo
   entre el hombro oeste y el Nuptse es el que se ve desde el campo base. La mujer no es retrato de nadie.
 
+## Cómo se mueve
+
+No hay fundidos ni máscaras: en cada fotograma solo hay trazos (`animador.py`). Un cuadro se pinta en el orden real del pintor, y para pasar al siguiente cada trazo viaja
+hasta el sitio, la forma y el color de otro (`coreografia.py`). Qué trazo va a cuál se decide emparejando los dos cuadros franja a franja, para que nadie tenga que cruzar toda la pantalla.
+Lo que se mueve dentro de un cuadro quieto (humo, nubes, la sombra que se recoge) es color que pasa por trazos que no se mueven (`vivos.py`). `textos.py` escribe los textos con el grano del mismo pincel.
+
 ## Atribuciones
 
 - Relieve: **Copernicus DEM GLO-30 y GLO-90**. © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado en el marco de COPERNICUS
   por la Unión Europea y la ESA; todos los derechos reservados. `codigo/motor/` parte del motor de `cho-oyu/codigo/`, recentrado en el Everest.
 - Cuerpo humano: malla, objetivos de forma, esqueleto y ojos de **MakeHuman** (CC0, MakeHuman Community). El programa MakeHuman no se usa ni se incluye.
 - Render y simulación de tela: **Blender** como módulo de Python (`bpy`, GPL), sin incluirlo aquí.
+- Letras: **Gotu**, **Mukta** y **Noto Serif Tibetan** (SIL Open Font License; las licencias están en `codigo/fuentes/`).
 - Música original. Cuerdas, trompas y celesta: *MuseScore_General* (licencia MIT) con FluidSynth (LGPL-2.1); lo demás es síntesis propia.

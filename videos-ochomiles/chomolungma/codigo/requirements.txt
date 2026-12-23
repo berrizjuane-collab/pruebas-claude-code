@@ -8,3 +8,4 @@ soundfile
 mido
 opencv-python-headless
 bpy
+contourpy

@@ -2,6 +2,7 @@
 
     python3 video.py tramos [TRAMO…]          pinta los fotogramas de cada tramo (los que falten) en cache/tramos/
     python3 video.py monta SALIDA.mp4         textos + música + H.264 en dos pasadas, por debajo de 100 MB
+    python3 video.py miniatura SALIDA.jpg      el cuerpo de la montaña, con su nombre
     python3 video.py boceto SALIDA.mp4 [cada]  versión pequeña para mirar el movimiento: 960 × 540 y uno de cada N fotogramas
 """
 import os
@@ -73,7 +74,7 @@ def monta(sal):
 
 
 def boceto(sal, cada=3, desde=0.0, hasta=DURACION):
-    ff = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '960x540', '-r', str(FPS / cada), '-i', '-', '-ss', str(desde), '-i', MUS, '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', sal], stdin=subprocess.PIPE)
+    ff = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '960x540', '-r', str(FPS / cada), '-i', '-', '-ss', str(desde), '-i', MUS, '-c:v', 'libx264', '-crf', '23', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', sal], stdin=subprocess.PIPE)
     os.makedirs(os.path.join(TRA, 'b'), exist_ok=True)
     for n, a, b in C.TRAMOS:
         en = None
@@ -94,10 +95,20 @@ def boceto(sal, cada=3, desde=0.0, hasta=DURACION):
     ff.wait()
 
 
+def miniatura(sal):
+    t = 24.45
+    im = C.fotograma(C.cuerpo(), t)
+    r = lambda txt, f, cu, esp, y: dict(renglones=((txt, f, cu, esp, 0),), x=110, y=y, ancla='i', color=(242, 237, 226), en=0, sale=99)
+    im = X.pinta(im.astype(np.float32), 9.0, [r('Chomolungma', 'Gotu', 226, 0, 268), dict(r('La ofrenda · 8\u2009848,86 m', 'Mukta-Regular', 72, 1, 382), calma=.2)])
+    cv2.imwrite(sal, np.clip(im, 0, 255).astype(np.uint8)[..., ::-1], [1, 94])
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'tramos':
         tramos(sys.argv[2:])
     elif sys.argv[1] == 'monta':
         monta(sys.argv[2])
+    elif sys.argv[1] == 'miniatura':
+        miniatura(sys.argv[2])
     else:
         boceto(sys.argv[2], *(int(a) for a in sys.argv[3:4]))
