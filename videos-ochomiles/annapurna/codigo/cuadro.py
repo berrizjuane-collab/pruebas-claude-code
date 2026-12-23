@@ -61,8 +61,9 @@ def lienzo(W, H):
 
 class Cuadro:
     def __init__(self, ctx, T, reg, rumbo=None, planos=None, caminos=None, foco=None, detalle=None, SS=2, log=print,
-                 pasadas=PASADAS, **acabado):
-        """planos: mapa uint8 del orden de pintado (0 = lo primero). detalle: mapa 0..1 que afina el umbral de error."""
+                 pasadas=PASADAS, base=None, solo=None, **acabado):
+        """planos: mapa uint8 del orden de pintado (0 = lo primero). detalle: mapa 0..1 que afina el umbral de error.
+        base: lienzo de partida a SS (el cuadro anterior); solo: máscara donde se permite pintar, y entonces solo se toca lo que cambia."""
         t0 = time.time()
         self.ctx, self.T, self.reg, U = ctx, np.clip(T, 0, 255).astype(F32), reg, ctx.U
         self.W, self.H, self.SS = ctx.W, ctx.H, SS
@@ -78,8 +79,9 @@ class Cuadro:
         self.ac = Acabado(g, cv2.resize(reg, (g.W, g.H), interpolation=cv2.INTER_NEAREST), protege=prot, **acabado).reducido(2)
         z = self.ac.diente
         self.R = R = Registro()
-        base = lienzo(self.W, self.H)
-        C = np.repeat(np.repeat(base, SS, 0), SS, 1).astype(F32)
+        if base is None:
+            base = lienzo(self.W, self.H)
+        C = np.repeat(np.repeat(base, SS, 0), SS, 1).astype(F32) if base.shape[0] == self.H else base.astype(F32).copy()
         th = orientacion(ctx, T, reg, rumbo)
         orden = _orden(planos, caminos)
         self.pasos = []
@@ -95,10 +97,10 @@ class Cuadro:
             dibuja(C, d, 0, len(p['cnt']), z, SS, U)
             self.pasos.append((k, i0, len(R)))
         for k, (w, tol, thr) in enumerate(pasadas, 1):
-            ejecuta(pasada(ctx, C, SS, T, reg, th, w, tol, thr, orden), k, SECO[k])
+            ejecuta(pasada(ctx, C, SS, T, reg, th, w, tol, 16 if thr is None and solo is not None else thr, orden, solo), k, SECO[k])
         if foco is not None:
             for k, (w, tol, thr) in enumerate(PUNTA, 6):
-                ejecuta(pasada(ctx, C, SS, T, reg, th, w, tol, thr, orden, foco > 0.5), k, 0.05)
+                ejecuta(pasada(ctx, C, SS, T, reg, th, w, tol, thr, orden, foco > 0.5 if solo is None else (foco > 0.5) & solo), k, 0.05)
         self.C = C
         log(f'  {len(R)} trazos · {time.time() - t0:.0f} s')
 
