@@ -327,12 +327,24 @@ def _bola(nombre, p, r, mat, escala=(1, 1, 1), giro_=None, seg=20):
     return o
 
 
-def cabeza_y_manos(c, E, objs, arr=1.0, fuera=None):
+REF = None
+
+
+def referencia():
+    """la cara de la mujer de la puja, sobre la que están dibujados surcos, tonos y pelo. La malla es la misma en todos los cuerpos:
+    el vértice 5 000 cae siempre en el mismo lunar, así que cualquier otra persona hereda la receta en su sitio"""
+    global REF
+    if REF is None:
+        REF = con_memoria(cuerpo_puja).V0
+    return REF
+
+
+def cabeza_y_manos(c, E, objs, arr=1.0, base=(.40, .205, .118), manos=(.36, .175, .10), pelo='raya', negro_=(.012, .009, .008), canas=.055, con_manos=True, ceja=1.0, barba=0.0, frio=0.0, ojo='brown_eye'):
     """la piel a la vista, subdividida, con arrugas, tono, cejas, pestañas y pelo. → datos para colocar lo demás"""
     import bpy
-    V0, V = c.V0, c.V
+    V0, V = referencia(), c.V
     F = [c.F[k] for k in c.caras('body')]
-    F = [f for f in F if V0[f, 1].min() > 3.1 and np.abs(V0[f, 0]).max() < 1.1 or np.abs(V0[f, 0]).max() > 3.2 and V0[f, 1].min() > -.6]
+    F = [f for f in F if V0[f, 1].min() > 3.1 and np.abs(V0[f, 0]).max() < 1.1 or con_manos and np.abs(V0[f, 0]).max() > 3.2 and V0[f, 1].min() > -.6]
     ids, G = E.recorta(V0, F)
     S = [E.malla('r', V0[ids], G, sub=2), E.malla('p', V[ids], G, sub=2)]
     r, p = (E.vertices(o) for o in S)
@@ -346,18 +358,28 @@ def cabeza_y_manos(c, E, objs, arr=1.0, fuera=None):
     n *= np.sign(((p - p[(r[:, 1] > 5)].mean(0)) * n)[r[:, 1] > 5].sum()) or 1
     rng = np.random.default_rng(3)
     p = p + n * (arrugas(r, arr) / 100)[:, None]
-    col = tono_piel(r)
+    col = tono_piel(r) * (np.array(base) / (.40, .205, .118))
     pm = pelo_mask(r)
-    col += (np.array((.012, .010, .010)) - col) * pm[:, None]
+    if pelo:
+        col += (np.array(negro_) - col) * pm[:, None]
+    if barba:                                                                   # barba de días: sombra en mandíbula, bigote y mentón
+        x, y, z = np.abs(r[:, 0]), r[:, 1], r[:, 2]
+        b_ = np.clip((5.50 - y - .55 * np.clip(.62 - x, 0, 1) * 0 + .25 * np.clip(x - .30, 0, 1)) / .14, 0, 1) * np.clip((y - 4.72) / .12, 0, 1) * (z > .35)
+        b_ *= 1 - np.exp(-((x / .235) ** 2 + ((y - 5.155) / .075) ** 2) ** 2) * (z > 1.2)
+        b_ *= 1 - np.clip(1 - np.hypot((x - .40) / .22, (y - 5.52) / .20), 0, 1)
+        col += (np.array(negro_) * 1.4 + .02 - col) * (barba * b_)[:, None]
+    if frio:                                                                    # la sangre en nariz y pómulos
+        g = np.exp(-(((np.abs(r[:, 0]) - .34) / .20) ** 2 + ((r[:, 1] - 5.50) / .17) ** 2)) + np.exp(-((r[:, 0] / .13) ** 2 + ((r[:, 1] - 5.42) / .12) ** 2))
+        col += (np.array((.50, .14, .10)) - col) * (frio * np.clip(g, 0, 1) * (r[:, 2] > .6))[:, None]
     dedos = np.abs(r[:, 0]) > 3.2
-    col[dedos] = np.array((.36, .175, .10)) * (1 + .10 * np.sin(r[dedos] * 23).sum(1) / 3)[:, None]
+    col[dedos] = np.array(manos) * (1 + .10 * np.sin(r[dedos] * 23).sum(1) / 3)[:, None]
     piel = _mat('piel', rug=.46, atributo='col', sss=.22, brillo=.42, tejido=900)
     o = E.malla('piel', M(p), Q, piel)
     _color(o, col)
     objs['piel'] = [o]
     # ojos
     P, uv, f, fuv = c.ojos()
-    im = bpy.data.images.load(f'{CU.MH}/eyes/materials/brown_eye.png')
+    im = bpy.data.images.load(f'{CU.MH}/eyes/materials/{ojo}.png')
     mo = bpy.data.materials.new('ojo')
     mo.use_nodes = True
     nt = mo.node_tree
@@ -372,7 +394,7 @@ def cabeza_y_manos(c, E, objs, arr=1.0, fuera=None):
     l = oj.data.uv_layers.new(name='uv')
     l.data.foreach_set('uv', np.concatenate([uv[q] for q in fuv]).astype('f4').ravel())
     objs['piel'].append(oj)
-    negro = _mat('pelo', (.012, .009, .008), .34, brillo=.6)
+    negro = _mat('pelo', negro_, .34, brillo=.6)
     cana = _mat('canas', (.30, .28, .27), .4)
     A = E.arbol([(p, Q)])
     centro = p[r[:, 1] > 5].mean(0)
@@ -380,9 +402,9 @@ def cabeza_y_manos(c, E, objs, arr=1.0, fuera=None):
     lado, arr_, fre = R[:, 0], R[:, 1], R[:, 2]
     # pelo: raya en medio, peinado hacia los lados y atrás
     k = np.nonzero((pm > .5) & (r[:, 1] > 5.7))[0]
-    k = rng.choice(k, 9000)
+    k = rng.choice(k, 9000 if pelo == 'raya' else 0)
     from mathutils import Vector
-    hebras, canas = [], []
+    hebras, blancas, frec = [], [], canas
     for i in k:
         q = p[i] + n[i] * .01
         s = np.sign(r[i, 0]) or 1.
@@ -395,8 +417,8 @@ def cabeza_y_manos(c, E, objs, arr=1.0, fuera=None):
             nn = np.array(nn) * (1 if np.array(nn) @ (np.array(h) - centro) > 0 else -1)
             q = np.array(h) + nn * al * min(1, .35 + j / 5)
             li.append(q)
-        (canas if rng.random() < .055 + .10 * (abs(r[i, 0]) > .38) else hebras).append(M(np.array(li)))
-    objs['pelo'] = [_hebras('pelo', hebras, .00022, negro), _hebras('canas', canas, .00020, cana)]
+        (blancas if rng.random() < frec + 2 * frec * (abs(r[i, 0]) > .38) else hebras).append(M(np.array(li)))
+    objs['pelo'] = [_hebras('pelo', hebras, .00022, negro), _hebras('canas', blancas, .00020, cana)] if hebras else []
     # cejas y pestañas
     ce = []
     cara = (r[:, 2] > 1.0)
@@ -404,7 +426,7 @@ def cabeza_y_manos(c, E, objs, arr=1.0, fuera=None):
     kd = cKDTree(r[cara][:, :2])
     ic = np.nonzero(cara)[0]
     for s in (1, -1):
-        for _ in range(170):
+        for _ in range(int(170 * ceja)):
             u = rng.beta(1.4, 1.5)
             x = s * (.115 + .33 * u)
             y = 5.945 + .040 * np.sin(np.pi * u) - .012 * u + rng.normal(0, .013) * (1.1 - .7 * u)
@@ -413,8 +435,8 @@ def cabeza_y_manos(c, E, objs, arr=1.0, fuera=None):
             t_ = lado * s * (.60 + .40 * u) + arr_ * (.45 - .75 * u) + rng.normal(0, .12, 3)
             t_ = t_ - n[i] * (t_ @ n[i]) + n[i] * .22
             L = rng.uniform(.045, .075)
-            ce.append(M(np.array([q + t_ * L * a - n[i] * .10 * L * a * a * 2 for a in (0, .5, 1)])))
-    objs['pelo'].append(_hebras('cejas', ce, .00017, negro))
+            ce.append(M(np.array([q + t_ * L * ceja ** .5 * a - n[i] * .10 * L * a * a * 2 for a in (0, .5, 1)])))
+    objs['pelo'].append(_hebras('cejas', ce, .00017 * ceja ** .5, negro))
     pe = []
     for g in ('helper-l-eyelashes-1', 'helper-r-eyelashes-1'):
         for k in c.caras(g):

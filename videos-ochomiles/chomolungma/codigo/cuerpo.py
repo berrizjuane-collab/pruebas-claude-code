@@ -274,3 +274,21 @@ def alcanza(c, lado, muneca, codo, mano, palma):
         c.gira('wrist' + s, giro(eje, t * 0.25))
         c.apunta('wrist' + s, mano, 'finger3-1' + s)
     return np.linalg.norm(c.pos('wrist' + s) - muneca)
+
+
+def pisa(c, lado, tobillo, rodilla, pie):
+    """lo mismo para la pierna: el tobillo a un punto, la rodilla hacia una dirección, el pie apuntando"""
+    s = '.' + lado
+    H, R, T = c.pos('upperleg01' + s), c.pos('lowerleg01' + s), c.pos('foot' + s)
+    a, b = np.linalg.norm(R - H), np.linalg.norm(T - R)
+    v = np.asarray(tobillo, float) - H
+    d = np.clip(np.linalg.norm(v), abs(a - b) * 1.05, (a + b) * 0.995)
+    v /= np.linalg.norm(v)
+    p = np.asarray(rodilla, float) - v * (np.asarray(rodilla, float) @ v)
+    p /= np.linalg.norm(p)
+    cs = (a * a + d * d - b * b) / (2 * a * d)
+    R2 = H + a * (v * cs + p * np.sqrt(max(0, 1 - cs * cs)))
+    c.apunta('upperleg01' + s, R2 - H, 'lowerleg01' + s)
+    c.apunta('lowerleg01' + s, H + v * d - R2, 'foot' + s)
+    c.apunta('foot' + s, pie)
+    return np.linalg.norm(c.pos('foot' + s) - tobillo)
