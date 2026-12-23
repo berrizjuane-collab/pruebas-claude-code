@@ -103,6 +103,24 @@ def granos(curva, dur, seed=61):
     return y
 
 
+def toques(ts, dur, fuerza=1.0, seed=75):
+    """granos contados: uno por cada instante de ts, ni uno más"""
+    r = np.random.default_rng(seed)
+    y = np.zeros((int(dur * SR), 2), F32)
+    m = int(0.045 * SR)
+    t = np.arange(m) / SR
+    for x in ts:
+        i = int(x * SR)
+        if i + m > len(y):
+            continue
+        f = r.uniform(1900, 5200)
+        g = np.exp(-t / r.uniform(0.002, 0.007)) * np.sin(2 * np.pi * f * t) * r.uniform(0.45, 1.0)
+        g += 0.5 * np.exp(-t / 0.013) * np.sin(2 * np.pi * f * 0.31 * t)
+        p = (r.uniform(-0.7, 0.7) + 1) * np.pi / 4
+        y[i:i + m] += (0.05 * fuerza * g[:, None] * np.array([np.cos(p), np.sin(p)])).astype(F32)
+    return y
+
+
 def viento(curva, dur, seed=3):
     """aire de altura: ruido con una banda que sube y baja"""
     r = np.random.default_rng(seed)

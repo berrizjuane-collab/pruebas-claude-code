@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 import sonido as S
-from guion import COMPAS, CORCHEA, DURACION, T
+from guion import COMPAS, CORCHEA, DURACION, T, granos_cifra
 
 E = CORCHEA
 NOTA = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
@@ -170,6 +170,91 @@ def partitura():
     p.expr('bajos', (m, 0.75), (m + 0.6, 1.0), (m + 1.2, 0.45), (m + 3, 0.30), (m + 3.6, 0.0))
     p.expr('chelo', (m, 0.75), (m + 1, 0.60), (m + 3, 0.30), (m + 3.6, 0.0))
     p.expr('tremolo', (m + 0.01, 0.55), (m + 0.6, 1.0), (m + 1, 0.42), (m + 2, 0.10), (m + 2.05, 0.0))
+
+    # ── la cara sur (23–24): vuelve el pulso y todo sube, como la pared, en un solo gesto
+    m = c['sur']
+    p.pon('pizz', m, 'D3:1 A3:1 D4:1 E4:1 D4:1 A3:1', 74, 0.8)
+    p.pon('pizz', m + 1, 'D3:1 A3:1 E4:1 F#4:1 E4:1 A3:1', 82, 0.8)
+    p.pon('bajos', m, 'D2:6 D2:3 A2:3', 78, 1.02)
+    p.pon('chelo', m, 'D3:2 E3:1 F3:2 G3:1 A3:2 C4:1 D4:3', 80, 1.03)
+    p.pon('violas', m, 'A3:2 A3:1 C4:2 D4:1 E4:2 G4:1 A4:3', 74, 1.03)
+    p.pon('violines', m, '_:3 F4:2 G4:1 A4:2 C5:1 D5:3', 78, 1.03)
+    p.pon('trompas', m + 1, 'A3:2 C4:1 D4:3', 82, 1.0)
+    p.pon('timbal', m, 'D2:2 D2:1 A2:3', 80, 1.4)
+    p.pon('timbal', m + 1, 'D2:2 D2:1 A2:1 A2:1 A2:1', 88, 1.4)
+    p.pon('taiko', m, 'D3:3 D3:3 D3:3 D3:1.5 D3:1.5', 84, 1.5)
+    for q in ('chelo', 'violas', 'violines', 'bajos'):
+        p.expr(q, (m - 0.01, 0.0), (m, 0.50), (m + 1.9, 1.0), (m + 2, 0.75))
+    p.expr('trompas', (m + 1, 0.55), (m + 1.9, 1.0), (m + 2, 0.0))
+    p.expr('timbal', (m, 0.7), (m + 2, 0.95))
+
+    # ── las mujeres (25–27): se suman cuatro voces, cada una con su frase. En el último compás callan dos
+    m = c['mujeres']
+    p.pon('flauta', m, 'D5:2 G5:1 A5:2 G5:1 B5:3 A5:1 G5:1 E5:1', 78)
+    p.pon('clarinete', m, '_:3 B4:2 C#5:1 D5:3 C#5:3', 72)
+    p.pon('violines', m, 'B4:3 D5:3 G5:3 E5:3', 68, 1.03)
+    p.pon('violas', m, '_:3 G4:3 G4:3 A4:3', 66, 1.03)
+    p.pon('voces', m + 0.5, 'B3+D4+G4:3 B3+D4+G4:3 A3+C#4+E4:3', 66, 1.03)
+    p.pon('arpa', m, 'G2:1 D3:1 B3:1 D4:1 B3:1 D3:1 E2:1 B2:1 G3:1 A2:1 E3:1 C#4:1', 62, 2.0)
+    p.pon('bajos', m, 'G2:6 E2:3 A2:3', 66, 1.02)
+    p.pon('violines', m + 2, 'F#5:2 E5:1 D5:3', 56, 1.03)                      # quedan estas dos
+    p.pon('clarinete', m + 2, 'D5:2 C#5:1 B4:3', 58)
+    p.pon('chelo', m + 2, 'B2:6', 52, 1.02)
+    p.pon('arpa', m + 2, 'B2:1 F#3:1 D4:4', 48, 2.0)
+    p.expr('flauta', (m - 0.01, 0.6), (m, 0.72), (m + 1.6, 0.9), (m + 1.95, 0.5), (m + 2, 0.0))
+    p.expr('clarinete', (m, 0.7), (m + 1.5, 0.85), (m + 3, 0.35))
+    p.expr('violines', (m + 0.01, 0.5), (m + 1.5, 0.82), (m + 2.2, 0.6), (m + 3, 0.2))
+    p.expr('violas', (m + 0.01, 0.4), (m + 1.5, 0.8), (m + 1.95, 0.5), (m + 2, 0.0))
+    p.expr('voces', (m + 0.4, 0.3), (m + 1.6, 0.8), (m + 1.98, 0.35), (m + 2, 0.0))
+    p.expr('bajos', (m + 0.01, 0.55), (m + 1.6, 0.8), (m + 2, 0.3))
+    p.expr('chelo', (m + 0.01, 0.0), (m + 1.99, 0.0), (m + 2, 0.55), (m + 3, 0.25))
+
+    # ── el invierno (28): metal seco y aire
+    m = c['invierno']
+    p.pon('celesta', m, 'E6:1 _:1 A5:1 D6:1 _:2', 78, 0.7)
+    p.pon('tremolo', m, 'D5+E5:6', 62, 1.0)
+    p.pon('taiko', m, 'D2:3 _:3', 88, 1.5)
+    p.pon('bajos', m, 'D2:6', 70, 1.0)
+    p.expr('tremolo', (m - 0.01, 0.0), (m, 0.35), (m + 0.6, 0.65), (m + 1, 0.0))
+    p.expr('bajos', (m, 0.8), (m + 1, 0.25))
+
+    # ── la cifra (29–31): los granos llevan el pulso. Un acorde que se va apagando con ellos
+    m = c['cifra']
+    p.pon('chelo', m, 'B2:9 A2:9', 50, 1.02)
+    p.pon('voces', m, 'F#3+B3+D4:9 E3+A3+D4:9', 52, 1.02)
+    p.pon('kalimba', m + 1, 'F#5:3 _:3', 44, 2.0)
+    p.pon('kalimba', m + 2, 'E5:2 _:1 D5:3', 42, 2.0)
+    p.expr('chelo', (m, 0.45), (m + 3, 0.30))
+    p.expr('voces', (m + 0.01, 0.55), (m + 1.0, 0.60), (m + 1.6, 0.22), (m + 2.3, 0.45), (m + 3, 0.12))
+
+    # ── las banderas (32–33): la cuna regresa, incompleta
+    m = c['lungta']
+    p.pon('kalimba', m, 'A4:2 D5:1 E5:2 _:1', 60, 2.0)
+    p.pon('kalimba', m + 1, 'F#5:3 _:1 D5:1 _:1', 62, 2.0)
+    p.pon('arpa', m, 'G2:1 D3:1 B3:1 D4:3 A2:1 E3:1 C#4:1 E4:3', 50, 2.2)
+    p.pon('flauta', m + 1, '_:3 E5:1 D5:1 B4:1', 54)
+    p.pon('violas', m, 'B3+D4:6 A3+C#4:6', 50, 1.03)
+    p.expr('violas', (m - 0.01, 0.0), (m, 0.25), (m + 2, 0.60))
+    p.expr('flauta', (m + 1.4, 0.6), (m + 2, 0.75))
+
+    # ── la cita (34–36): vuelve entera, pero cambiada: otra armonía debajo, y al final no baja a casa; se queda mirando
+    m = c['cita']
+    tema = ('A4:2 D5:1 E5:2 F#5:1', 'A5:3 F#5:1 E5:1 D5:1', 'B4:2 D5:1 E5:3')
+    arm = (('B2', 'B3+D4+F#4:6', 'B2:1 F#3:1 D4:1 A4:1 D4:1 F#3:1'), ('G2', 'B3+D4+F#4:6', 'G2:1 D3:1 B3:1 F#4:1 B3:1 D3:1'), ('E2', 'B3+D4+G4:3 A3+D4+E4:3', 'E2:1 B2:1 G3:1 A2:1 E3:1 D4:1'))
+    for k in range(3):
+        b, col, q = arm[k]
+        p.pon('kalimba', m + k, tema[k], 70 - 4 * k, 2.0)
+        p.pon('violines', m + k, tema[k], 66, 1.03)
+        p.pon('flauta', m + k, tema[k], 68, 1.0)
+        p.pon('violas', m + k, col, 62, 1.03)
+        p.pon('voces', m + k, col, 62, 1.03)
+        p.pon('arpa', m + k, q, 60 - 4 * k, 2.2)
+        p.pon('bajos', m + k, f'{b}:6' if k < 2 else 'E2:3 A2:3', 68, 1.02)
+    p.pon('clarinete', m, 'F#4:3 A4:3 B4:3 C#5:3', 60)
+    p.pon('arpa', m + 3, 'D3+A3+E4:3', 44, 2.5)
+    p.pon('kalimba', m + 3, 'E5:3', 46, 2.5)
+    for q, a, b in (('violines', 0.45, 0.82), ('flauta', 0.6, 0.8), ('violas', 0.5, 0.8), ('voces', 0.45, 0.85), ('bajos', 0.55, 0.8), ('clarinete', 0.6, 0.7)):
+        p.expr(q, (m - 0.01, 0.0 if q != 'violas' else 0.6), (m, a), (m + 1.4, b), (m + 2.2, 0.6), (m + 3, 0.10), (m + 3.4, 0.0))
     return p
 
 
@@ -182,7 +267,7 @@ def fader(y, fin, log):
     """la mano en el fader: lleva cada escena a su sitio en el arco, como mucho ±5 dB, sin tocar lo que pasa dentro"""
     L = S.sonoridad(y)[1]
     med = {k: 10 * np.log10((10 ** (L[int((a + 0.35 * (b - a)) * 10):int(b * 10) - 3] / 10)).mean()) for k, (a, b, _) in T.items() if b <= fin}
-    base = np.median([ARCO[k] - v for k, v in med.items()])
+    base = np.median([ARCO[k] - v for k, v in med.items() if T[k][0] < T['sur'][0]])      # lo aprobado manda
     pt = []
     for k, v in med.items():
         a, b, _ = T[k]
@@ -216,14 +301,19 @@ def mezcla(hasta=None, log=print):
         if p.P[k]:
             suma(k, S.toca(p.P[k], prog, DURACION, p.X[k] or None), *m)
     g = [(0.25, 38, 1.0, 7.0), (0.25, 50, 0.7, 6.0), (s_(c['montana']), 50, 0.5, 5.0), (s_(c['shiva'] + 1), 47, 0.95, 5.5), (s_(c['guantes']), 50, 0.9, 6.0),
-         (s_(c['guantes'] + 1), 57, 0.35, 4.0), (s_(c['bajada'] + 2), 50, 0.45, 6.0), (s_(c['bajada'] + 3), 57, 0.25, 5.0)]
+         (s_(c['guantes'] + 1), 57, 0.35, 4.0), (s_(c['bajada'] + 2), 50, 0.45, 6.0), (s_(c['bajada'] + 3), 57, 0.25, 5.0),
+         (s_(c['cifra']), 47, 0.55, 6.0), (s_(c['cifra'] + 1.625), 45, 0.45, 6.0), (s_(c['cita']), 47, 0.6, 6.0), (s_(c['cita'] + 2.5), 50, 0.8, 5.0)]
     suma('cuenco', S.cuenco(g, fin), -8.0, 0.0, 1.0, 30, 0.8)
     a, b = s_(c['montana']), s_(c['rios'])
     suma('granos', S.granos([(0, 0), (1.2, 0), (1.3, 5), (4.0, 45), (a - 0.4, 170), (a + 1.2, 60), (a + 3, 0), (s_(c['shiva'] + 1), 0), (s_(c['shiva'] + 1) + 0.2, 2.5), (s_(c['shiva'] + 2), 0), (200, 0)], fin), 1.0, 0.0, 1.0, 500, 0.7)
     m, q = s_(c['mapas']), s_(c['bajada'])
     suma('viento', S.viento([(0, 0), (s_(c['shiva'] + 0.6), 0), (s_(c['shiva'] + 1.5), 0.30), (m, 0.10), (s_(c['cumbre']), 0.10), (s_(c['guantes']) - 0.02, 0.05), (s_(c['guantes']) + 0.4, 0.42), (q, 0.40), (q + 2.6, 0.5),
-                             (q + 3.4, 0.10), (q + 5.6, 0.10), (q + 7.4, 0.75), (q + 9.4, 0.55), (q + 10.6, 0.0), (200, 0)], fin), -8.0, 0.0, 1.2, 150, 0.5)
+                             (q + 3.4, 0.10), (q + 5.6, 0.10), (q + 7.4, 0.75), (q + 9.4, 0.55), (q + 10.6, 0.12), (s_(c['mujeres']), 0.14), (s_(c['mujeres'] + 2), 0.12), (s_(c['invierno']) - 0.1, 0.35), (s_(c['invierno']) + 0.5, 0.75), (s_(c['cifra']), 0.10),
+                             (s_(c['lungta']) - 0.3, 0.03), (s_(c['lungta']) + 0.6, 0.38), (s_(c['cita']), 0.18), (s_(c['cita'] + 2), 0.0), (200, 0)], fin), -8.0, 0.0, 1.2, 150, 0.5)
     suma('alud', S.alud(q - 0.3, 3.9, fin), -13.5, 0.0, 1.0, 26, 0.5)
+    if fin >= s_(c['lungta']):
+        caen, _ = granos_cifra()
+        suma('cuenta', S.toques(s_(c['cifra']) + caen, fin), 3.0, 0.0, 1.0, 400, 0.8)
     e = S.filtro(env, 'high', 160)
     y = seco + 0.32 * S.reverbera(e, 2.9, 0.9, 0.022, 12)
     y = S.filtro(y, 'high', 25)
@@ -233,6 +323,9 @@ def mezcla(hasta=None, log=print):
     y = y * (10 ** (-np.maximum(10 * np.log10(pw + 1e-9) + 20, 0) * (1 - 1 / 1.5) / 20))[:, None]
     t = np.arange(n) / S.SR
     y = y * (np.clip(t / 0.05, 0, 1) * np.cos(np.pi / 2 * np.clip((t - (fin - 1.8)) / 1.75, 0, 1)) ** 1.5)[:, None]
+    if hasta is None:                                     # y cuando ya no queda nada, un último grano
+        u = S.toques([DURACION - 0.95], fin, 2.4, seed=1)
+        y = y + u + 0.35 * S.reverbera(u, 1.6, 0.9, 0.02, 12)[:n]
     for _ in range(2):
         y = y * 10 ** ((-16.0 - S.sonoridad(y)[0]) / 20)
     y, red = S.limita(y)

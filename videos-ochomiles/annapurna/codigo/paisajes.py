@@ -15,7 +15,7 @@ CIELO, NUBE, MONTANA, ROCA, LEJANO, CERCANO = range(6)
 c_ = lambda *a: np.array(a, F32)
 
 
-def material(ctx, v, az, el, nieve, roca, verde, umbral=(0.10, 0.52)):
+def material(ctx, v, az, el, nieve, roca, verde, umbral=(0.10, 0.52), roca_u=(1.05, 1.34), mota=0.40):
     """color del relieve visto por la cámara v con el sol en (az, el). nieve, roca, verde: (sombra, luz)"""
     m, l = v.m, S.luz(v.m, az, el)
     g = v.muestra
@@ -30,12 +30,12 @@ def material(ctx, v, az, el, nieve, roca, verde, umbral=(0.10, 0.52)):
     # las costillas salientes asoman; en los canales se queda la nieve
     cos = np.clip(g(m['z'] - blur(m['z'], 5.0)) / 11.0, -1, 1)
     rs = 0.60 * pe + 0.27 * cos + 0.10 * (0.5 - med) + 0.24 * (0.5 - fino) - 1.1 * br + 0.45 * (1 - smooth(0.35, 0.9, vi)) + 0.25 * smooth(6200, 5000, z)
-    ro = np.clip(np.maximum(smooth(1.05, 1.34, rs), 1 - ni) * (1 - 0.75 * smooth(0.55, 0.30, pe) * ni), 0, 1)
+    ro = np.clip(np.maximum(smooth(*roca_u, rs), 1 - ni) * (1 - 0.75 * smooth(0.55, 0.30, pe) * ni), 0, 1)
     nv = mix(c_(*nieve[0]), c_(*nieve[1]), lit[..., None])
     # la nieve en sombra recibe el cielo: más clara cuanto más cielo ve
     nv = nv * (0.90 + 0.16 * (g(l['cie'], .8) - 0.6) / 0.4 * (1 - lit))[..., None]
-    rc = mix(c_(*roca[0]), c_(*roca[1]), lit[..., None]) * (0.74 + 0.40 * fino + 0.30 * np.clip(br, -.5, .5) + 0.12)[..., None]
-    vg = mix(c_(*verde[0]), c_(*verde[1]), lit[..., None]) * (0.80 + 0.40 * fino)[..., None]
+    rc = mix(c_(*roca[0]), c_(*roca[1]), lit[..., None]) * (0.94 - 0.5 * mota + mota * fino + 0.30 * np.clip(br, -.5, .5) + 0.12)[..., None]
+    vg = mix(c_(*verde[0]), c_(*verde[1]), lit[..., None]) * (1.0 - 0.5 * mota + mota * fino)[..., None]
     pasto = smooth(5000, 4300, z) * smooth(1.25, 0.7, pe)
     rc = rc + (vg - rc) * (pasto * 0.85)[..., None]
     C = nv + (rc - nv) * ro[..., None]

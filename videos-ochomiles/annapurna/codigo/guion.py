@@ -54,6 +54,19 @@ T = tiempos()
 DURACION = round(sum(n for _, n, *_ in ESCENAS) * COMPAS + COLA, 3)
 
 
+def granos_cifra(semilla=191):
+    """la cuenta, grano a grano: 191 caen y 61 se apagan; luego llegan hasta 559 y se apagan 14 más (75).
+    → (caen, apagan) en segundos desde el inicio de la escena; apagan es inf en los que siguen encendidos"""
+    import numpy as np
+    r = np.random.default_rng(semilla)
+    curva = lambda n, a, b, p: a + (b - a) * np.sort(r.random(n)) ** p
+    caen = np.r_[curva(191, 0.15, 2.30, 0.8), curva(559 - 191, 3.95, 5.60, 0.8)]
+    apagan = np.full(559, np.inf)
+    apagan[r.permutation(191)[:61]] = r.permutation(curva(61, 2.45, 3.80, 1.0))
+    apagan[191 + r.permutation(559 - 191)[:14]] = curva(14, 5.75, 6.55, 1.0)
+    return caen, apagan
+
+
 def lectura():
     """caracteres por segundo de cada texto (por encima de 17 se lee con prisa)"""
     return [(k, t, b - a, len(t.replace(' / ', ' ')) / (b - a)) for k, _, _, ts in ESCENAS for a, b, t in ts]
