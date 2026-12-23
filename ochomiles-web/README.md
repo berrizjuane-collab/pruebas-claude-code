@@ -16,7 +16,8 @@ ochomiles-web/
 │                           las catorce webs ya hechas, tal como se sirven
 ├── herramientas/
 │   └── pintar_mapa.py      el pintor del mapa (no se despliega)
-├── vercel.json             caché de imágenes, barra final en las rutas y atajos (/xixabangma, /qowowuyag…)
+├── vercel.json             caché de imágenes, barra final en las rutas y atajos (/xixabangma, /qowowuyag…);
+│                           el origen de cada atajo lleva barra final: Vercel la añade antes de mirarlos
 └── .vercelignore           deja fuera herramientas/ y este README
 ```
 
@@ -89,9 +90,9 @@ El círculo punteado pasa a ser un vértice, el contador sube y el índice lo en
 
 | Carpeta | Rama de origen | Notas |
 |---|---|---|
-| `annapurna/` | `claude/affectionate-heisenberg-xpzfje` (`annapurna/`) | el encuadre dirigido, la apertura final a la ruta entera y la vuelta a la antesala se añadieron aquí (dic. 2026): la rama de origen no los tiene |
+| `annapurna/` | `claude/affectionate-heisenberg-xpzfje` (`annapurna/`) | el encuadre dirigido, la apertura final a la ruta entera y la vuelta a la antesala se añadieron aquí (dic. 2026), y también el mapa que ya no se queda en blanco al girar, el trazo y los nombres por encima de la lámina sin WebGL y el índice plegado por debajo de 1280 px: la rama de origen no los tiene |
 | `k2/` | `claude/magical-cori-2fhpn0` (`k2-epitafio/`) | el encuadre dirigido y la vuelta a la antesala se añadieron aquí (dic. 2026): la rama de origen no los tiene |
-| `nanga-parbat/` | `claude/jolly-gauss-lhe1zi` (`nanga-parbat/`) | el encuadre dirigido, la ruta campo a campo, la vuelta a la antesala y el mapa del macizo a 1024 px se añadieron aquí (dic. 2026): la rama de origen no los tiene |
+| `nanga-parbat/` | `claude/jolly-gauss-lhe1zi` (`nanga-parbat/`) | el encuadre dirigido, la ruta campo a campo, la vuelta a la antesala, el mapa del macizo a 1024 px y la carga directa en un capítulo (`#ruta`, `#historia`…) se añadieron aquí (dic. 2026): la rama de origen no los tiene |
 | `manaslu/` | `claude/amazing-euler-d3lnwa` (`manaslu/`) | sin la propuesta de nubes ni la versión autocontenida; el encuadre dirigido y la vuelta a la antesala se añadieron aquí (dic. 2026): la rama de origen no los tiene |
 | `makalu/` | `claude/optimistic-mccarthy-76ssx0` (`makalu/`) | el encuadre dirigido y la vuelta a la antesala se añadieron aquí (dic. 2026): la rama de origen no los tiene |
 | `kangchenjunga/` | `main` (`kangchenjunga/site/`) | se le añadió la cabecera `<!doctype>` + `charset` + `viewport` que antes ponía la plataforma de artifacts |
