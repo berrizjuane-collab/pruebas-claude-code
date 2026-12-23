@@ -22,7 +22,7 @@ Respiraciones: 6 s
 
 ### 0:06,0 – 0:14,0 · El mar que subió · 0 → 8 848,86 m
 
-**Entra así.** Los trazos horizontales del agua se inclinan todos a la vez, se pliegan y se endurecen: el mar se levanta y es la cima. La cifra sube con ellos.
+**Sale así.** Los trazos horizontales del agua se inclinan todos a la vez, se pliegan y se endurecen: el mar se levanta y es la cima. La cifra sube con ellos.
 
 **Se ve.** Los fósiles se sueltan y nadan: el mismo dibujo, vivo, en agua verde y negra. Un fondo de mar quieto, sin prisa.
 

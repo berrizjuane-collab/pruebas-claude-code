@@ -134,7 +134,7 @@ def markdown():
         a, b, r = T[e['id']]
         resp = ' + '.join(f'{d:g}'.replace('.', ',') for _, d in r)
         o += [f"### {_m(a)} – {_m(b)} · {e['nom']}" + (f" · {e['alt']}" if e['alt'] else ''), '',
-              f"**Entra así.** {e['pasa']}" if e['id'] != 'piedra' else f"**Sale así.** {e['pasa']}", '', f"**Se ve.** {e['ve']}", '']
+              f"**Entra así.** {e['pasa']}" if e['id'] not in ('piedra', 'mar') else f"**Sale así.** {e['pasa']}", '', f"**Se ve.** {e['ve']}", '']
         o += [f"- `{_m(a + x)} – {_m(a + y)}` {'**' + t + '**' if c != 'dato' else t}" for x, y, c, t in e['txt']]
         o += ['', f'Respiraciones: {resp} s', '']
     return '\n'.join(o)
