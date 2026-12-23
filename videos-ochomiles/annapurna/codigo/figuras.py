@@ -91,6 +91,14 @@ def arrozal(W, H):
     # lejos, los bancales se aclaran con la bruma del valle
     F = paleta(F, (30, 44, 74), (255, 228, 172), 0.32, 0.14)
     F = F * (1 + 0.55 * (I == 1) * smooth(0.60, 0.56, v))[..., None]            # la cara queda a la sombra: el agua le devuelve luz
+    cab = np.exp(-(((u - 0.458) / 0.05) ** 2 + ((v - 0.49) / 0.09) ** 2) * 1.2)
+    F = F + (F - blur(F, 5 * ctx.U)) * (1.1 * cab * (I == 1))[..., None]        # y los rasgos, un punto más dibujados
+    pa = (I == 2) & (u > 0.41) & (u < 0.4935) & (v < 0.53) & (F[..., 1] > 0.58 * F[..., 0]) & ~((u > 0.4845) & (v < 0.4705))
+    su = pa & (u > 0.476) & (v > 0.4965)                                         # el pico del pañuelo que atravesaba el cuello es cuello
+    F = np.where(cv2.dilate(su.astype(np.uint8), np.ones((5, 5), np.uint8))[..., None] > 0, cv2.inpaint(np.clip(F, 0, 255).astype(np.uint8), cv2.dilate(su.astype(np.uint8), np.ones((5, 5), np.uint8)), 6, cv2.INPAINT_TELEA).astype(F32), F)
+    I = np.where(su, 1, I)
+    lp = np.clip(lum(F) / 178, 0, 1)
+    F = np.where((pa & ~su)[..., None], c_(74, 78, 128) + (c_(222, 214, 198) - c_(74, 78, 128)) * smooth(0.18, 1.0, lp)[..., None], F)      # pañuelo de algodón blanco: sombra azul, luz tibia
     lejos = smooth(0.52, 0.33, v) * np.isin(I, (6, 7, 8))
     l = lum(F)
     fil = (l - blur(l, 12 * ctx.U)) * smooth(0.60, 0.45, v) * np.isin(I, (6, 8))           # el filo de cada bancal

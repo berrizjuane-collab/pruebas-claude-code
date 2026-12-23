@@ -345,7 +345,7 @@ def pasada(ctx, C, SS, T, reg, theta, wU, tol, thr, orden=None, mascara=None, la
     px, py, ix, iy = px[azar], py[azar], ix[azar], iy[azar]
     c0 = T[iy, ix]
     os_ = np.clip(0.40 + lum(c0) / 130, 0, 1)[:, None]      # en lo oscuro, la misma variación sería una mancha de otro color
-    col = c0 + (rng.normal(0, 8, (n, 1)) + rng.normal(0, 4.5, (n, 3))) * os_
+    col = c0 + (rng.normal(0, 8, (n, 1)) + np.clip(rng.normal(0, 4.5, (n, 3)), -6, 6)) * os_      # sin colas: un solo trazo raro se ve en todo el cuadro
     L = LARGO[reg[iy, ix]] if largo is None else np.full(n, largo, F32)
     maxs = np.maximum(1, np.round(L / 0.7 * rng.uniform(0.6, 1.25, n))).astype(int)
     S = int(maxs.max())

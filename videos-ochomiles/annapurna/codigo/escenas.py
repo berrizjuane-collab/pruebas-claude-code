@@ -80,11 +80,41 @@ class Viento:
         return haz(P, self.w[k] * np.sin(np.pi * q) ** 0.7, self.c[k], sem=k * 97 + 5, seco=0.6)
 
 
+def brisa(L, m, a, b, v=(26, -3), n=1500, fases=(3, 4, 5), jit=1.4, seed=0, r=None):
+    """el pintor no suelta el pincel: donde diga m, sigue repintando con los mismos trazos, llevados por el viento (v, en píxeles por segundo)"""
+    g = rng(seed + 500)
+    r = L.r if r is None else r
+    m = cv2.erode(np.asarray(m).astype(np.uint8), np.ones((7, 7), np.uint8), borderValue=1)
+
+    def dentro(P, ini):
+        i = P.astype(int)
+        f = (i[:, 0] >= 0) & (i[:, 0] < W) & (i[:, 1] >= 0) & (i[:, 1] < H)
+        z = np.zeros(len(P), np.uint8)
+        z[f] = m[i[f, 1], i[f, 0]]
+        return np.minimum.reduceat(z, ini) > 0
+    q = np.flatnonzero(np.isin(r['fase'], fases) & dentro(r['P'], r['ini']))
+    if not len(q):
+        return Acto(elige(r, np.zeros(0, int)), np.zeros(0))
+    N = int(n * (b - a))
+    ta = a + (b - a) * (np.arange(N) + g.random(N)) / N
+    d = elige(r, g.choice(q, N))
+    of = np.asarray(v, float)[None] * U * (ta - a)[:, None] + g.normal(0, jit * U, (N, 2))
+    d['P'] = (d['P'] + np.repeat(of, d['cnt'], 0)).astype(F32)
+    ta = np.sort(ta)
+    k = np.flatnonzero(dentro(d['P'], d['ini']))
+    d = elige(d, k)
+    d['c0'] = np.clip(d['c0'] + g.normal(0, 3.0, (len(k), 1)), 0, 255).astype(F32)
+    d['c1'] = np.clip(d['c1'] + g.normal(0, 3.0, (len(k), 1)), 0, 255).astype(F32)
+    d['sem'] = g.integers(0, 2 ** 31, len(k)).astype(np.uint32)
+    return Acto(d, ta[k])
+
+
 class Desprende:
     """trazos del cuadro que pierden agarre: se despegan en s0, caen (o se los lleva algo) y se gastan. tope: hasta cuándo se ven en cada sitio"""
 
-    def __init__(self, A, s0, vida, va, giro=2.4, estira=0.8, fin=0.25, tope=None, color=None, seed=0):
+    def __init__(self, A, s0, vida, va, giro=2.4, estira=0.8, fin=0.25, tope=None, color=None, seed=0, espera=0.0):
         g = rng(seed)
+        self.espera = espera
         self.P, self.w, self.c = A
         n = len(self.w)
         self.s0, self.vida, self.va, self.tope = np.asarray(s0), vida, va, tope
@@ -92,10 +122,10 @@ class Desprende:
 
     def en(self, t):
         s = t - self.s0
-        k = np.flatnonzero((s > 0) & (s < self.vida))
+        k = np.flatnonzero((s > -self.espera) & (s < self.vida))
         if not len(k):
             return None
-        z, ce = s[k], self.P[k, self.P.shape[1] // 2]
+        z, ce = np.maximum(s[k], 0), self.P[k, self.P.shape[1] // 2]
         a = self.om[k] * z ** 1.4
         q = self.P[k] - ce[:, None]
         q = np.stack([q[..., 0] * np.cos(a)[:, None] - q[..., 1] * np.sin(a)[:, None], q[..., 0] * np.sin(a)[:, None] + q[..., 1] * np.cos(a)[:, None]], -1)
@@ -226,6 +256,7 @@ class Montana(Escena):
         t2 = frente(L.r, lambda u, v: 0.70 + 0.9 * np.abs(u - 0.45) + 0.55 * (0.45 - v) / 0.45, cola=1.0)
         tau = np.where(monte, t1, t2)
         self.actos = [Acto(L.r, tau)]
+        self.actos.append(brisa(L, L.reg == 0, 2.6, 6.8, (30, -5), 1500, seed=2))
         n = L.n1
         b, m = c[:n], monte[:n]
         # cada trazo de la montaña fue un grano del montón, en el sitio que le tocaba
@@ -252,7 +283,16 @@ class Rios(Escena):
     def prepara(self):
         e, g = self.est, rng(6)
         A = e.limpio()
-        rios, trz = [], []
+        rios = []
+        boca = np.array([.13, .40, .66, .90])
+
+        def campo(u, v):
+            """cada río inunda su franja: el agua entra por abajo y el cuadro sube con ella"""
+            v = np.clip(v, 0, 1)
+            x = u + 0.030 * np.sin(7.0 * v + 9 * u) + 0.012 * np.sin(23 * v + 2)
+            d = np.abs(np.asarray(u)[:, None] - boca).min(1)
+            return np.interp(x, [-.05, .13, .40, .66, .90, 1.05], [-.15, 0, 1.2, 2.4, 3.55, 3.75]) + 0.50 + 1.05 * (1 - v) ** 0.9 + 0.9 * d
+        self.campo = campo
         for k, q in enumerate(self.CAUCES):
             L = curva(q, 240)
             d = np.gradient(L, axis=0)
@@ -265,22 +305,18 @@ class Rios(Escena):
             P = L[i] + nor[i] * (la * an)[:, None, None]
             luz = g.random(n)
             col = np.where((luz > 0.35)[:, None], c_(214, 222, 238), c_(120, 146, 204)) + g.normal(0, 9, (n, 1))
-            self.actos.append(Acto(haz(P, (4.0 + 8.0 * s) * U * g.uniform(0.6, 1.3, n), np.clip(col, 0, 255), seco=0.45, sem=np.arange(n) * 53 + k), 1.2 * k - 0.30 + 0.95 * s ** 0.8))
+            w, ta = (4.0 + 8.0 * s) * U * g.uniform(0.6, 1.3, n), 1.2 * k - 0.30 + 0.95 * s ** 0.8
+            v = campo(P[:, 3, 0] / W, P[:, 3, 1] / H) > ta + 0.05                              # donde ya llegó el agua no se pinta cauce
+            self.actos.append(Acto(haz(P[v], w[v], np.clip(col, 0, 255)[v], seco=0.45, sem=np.flatnonzero(v) * 53 + k), ta[v]))
             rios.append(L)
-            self.vuelos.append(Corriente(L, nor, k, 1.2 * k - 0.30))
+            self.vuelos.append(Corriente(L, nor, k, 1.2 * k - 0.30, campo))
         L = Lamina('arrozal', hace('arrozal'), self.con_todo(*self.actos))
         e.acabado(L.ac)
-        boca = np.array([.13, .40, .66, .90])
-
-        def campo(u, v):
-            """cada río inunda su franja: el agua entra por abajo y el cuadro sube con ella"""
-            v = np.clip(v, 0, 1)
-            x = u + 0.030 * np.sin(7.0 * v + 9 * u) + 0.012 * np.sin(23 * v + 2)
-            d = np.abs(np.asarray(u)[:, None] - boca).min(1)
-            return np.interp(x, [-.05, .13, .40, .66, .90, 1.05], [-.15, 0, 1.2, 2.4, 3.55, 3.75]) + 0.50 + 1.05 * (1 - v) ** 0.9 + 0.9 * d
         tau = frente(L.r, campo, off={1: 0.0, 2: .26, 3: .46, 4: .66, 5: .86, 6: 1.0, 7: 1.15}, cola=0.7)
         tau = np.minimum(tau, 6.55 - 0.3 * g.random(len(tau)))
         self.actos.append(Acto(L.r, tau))
+        self.actos.append(brisa(L, L.I == 7, 4.6, 6.6, (16, 0), 1300, seed=3))
+        self.actos.append(brisa(L, L.reg == 0, 4.4, 6.6, (26, -3), 900, seed=4))
         n = L.n1
         b = centros(L.r)[:n]
         k = np.abs(b[:, :1] / W - boca).argmin(1)
@@ -300,9 +336,9 @@ class Rios(Escena):
 class Corriente:
     """nieve fundida que corre por un cauce mientras se pinta"""
 
-    def __init__(self, L, nor, k, t0, n=130):
+    def __init__(self, L, nor, k, t0, campo, n=130):
         g = rng(70 + k)
-        self.L, self.nor, self.t0 = L, nor, t0
+        self.L, self.nor, self.t0, self.campo = L, nor, t0, campo
         self.s, self.v, self.la = g.uniform(-1.6, 0.2, n), g.uniform(0.55, 0.95, n), np.clip(g.normal(0, .5, n), -1, 1)
         self.w, self.c = g.uniform(2.0, 5.5, n) * U, np.clip(c_(238, 240, 244) + g.normal(0, 8, (n, 1)), 0, 255)
 
@@ -313,6 +349,11 @@ class Corriente:
         if not len(k):
             return None
         i = np.clip(((s[k, None] + np.linspace(0, 0.05, 6)[None]) * 239).astype(int), 0, 239)
+        m = self.L[i[:, 3]]
+        v = self.campo(m[:, 0] / W, m[:, 1] / H) > t - 0.30
+        k, i = k[v], i[v]
+        if not len(k):
+            return None
         an = (8 + 44 * np.clip(s[k], 0, 1) ** 1.3) * U
         return haz(self.L[i] + self.nor[i] * (self.la[k] * an)[:, None, None], self.w[k], self.c[k], sem=k * 11 + 3, seco=0.3)
 
@@ -331,6 +372,8 @@ class Shiva(Escena):
         rad = lambda u, v: np.hypot((u * W - ce[0]) / W * 1.15, (v * H - ce[1]) / H * 0.75)
         tau = frente(L.r, lambda u, v: -0.10 + 1.45 * np.clip(1 - rad(u, v) / 0.80, 0, 1), cola=1.2)
         self.actos = [Acto(L.r, tau)]
+        cielo = (L.I == 0) & (np.indices((H, W))[0] < 0.60 * H)
+        self.actos += [brisa(L, cielo, 2.0, 6.7, (44, -7), 2000, seed=5), brisa(L, np.isin(L.I, (2, 3)), 2.4, 6.7, (0, 0), 520, (4, 5, 6, 7), 2.2, seed=6)]
         n = L.n1
         b = centros(L.r)[:n]
         d = b - ce
@@ -452,6 +495,7 @@ class Cumbre(Escena):
         d = np.abs(c[:, 1] - yf) / H + 0.55 * np.maximum(c[:, 0] / W - 0.70, 0)
         tau = frente(L.r, lambda u, v: 0.36 + 1.05 * d ** 0.75, off={1: 0, 2: .28, 3: .50, 4: .78, 5: 1.05, 6: 1.3, 7: 1.55}, cola=1.3)
         self.actos = [Acto(L.r, tau)]
+        self.actos += [brisa(L, (L.I == 0) & (L.reg == 0), 2.2, 7.1, (70, -16), 2100, seed=7), brisa(L, np.isin(L.I, (2, 3)), 2.6, 7.1, (0, 0), 520, (4, 5, 6, 7), 2.4, seed=8)]
         n = L.n1
         b = c[:n]
         x0 = np.clip(b[:, 0] + g.normal(0, 30, n), 0, 0.72 * W)
@@ -512,9 +556,10 @@ class Guantes(Escena):
         def campo(u, v):
             d = np.min(np.hypot((np.asarray(u)[:, None] - x[None, :, 0] / W) * 1.6, np.asarray(v)[:, None] - x[None, :, 1] / H) + np.linspace(0, 0.35, 40), 1)
             return 0.62 + 0.95 * d
-        self.vuelos.append(Desprende((P, w, c), self.s0, 0.95, lambda z, m: np.stack([-190 * z - 500 * z ** 2, 60 * z + 1500 * m * z ** 2.2], -1), tope=lambda u, v: campo(u, v) + 0.10, seed=31))
+        self.vuelos.append(Desprende((P, w, c), self.s0, 0.95, lambda z, m: np.stack([-190 * z - 500 * z ** 2, 60 * z + 1500 * m * z ** 2.2], -1), tope=lambda u, v: campo(u, v) + 0.10, seed=31, espera=0.30))
         tau = frente(L.r, campo, cola=0.9)
         self.actos.append(Acto(L.r, tau))
+        self.actos += [brisa(L, (L.I == 0) & (L.reg == 0), 2.4, 4.4, (-60, 14), 1800, seed=9), brisa(L, np.isin(L.I, (2, 3)), 2.6, 4.4, (0, 0), 600, (4, 5, 6, 7), 2.0, seed=10)]
         b = centros(L.r)[:L.n1]
         h = g.uniform(260, 620, L.n1) * U
         pa = b + np.c_[0.35 * h, -h]
@@ -644,6 +689,7 @@ class Bajada(Escena):
         hom = (K.I[np.clip(c[:, 1].astype(int), 0, H - 1), np.clip(c[:, 0].astype(int), 0, W - 1)] > 0) & (K.I[np.clip(c[:, 1].astype(int), 0, H - 1), np.clip(c[:, 0].astype(int), 0, W - 1)] < 6)
         tau = frente(K.r, lambda u, v: self.G + 0.02 + 0.52 * np.maximum(1 - q, 0) ** 0.8 + 0.16 * (1 - v) + 0.10 * hom, off={1: 0, 2: .16, 3: .30, 4: .46, 5: .62, 6: .78, 7: .9}, cola=0.45)
         self.actos.append(Acto(K.r, tau))
+        self.actos.append(brisa(K, (K.I == 0) | (K.I == 7), 3.5, 4.75, (0, 5), 1100, (3, 4, 5), 2.0, seed=11))
         n = K.n1
         b = c[:n]
         lado = np.sign(b[:, 0] - 0.515 * W)
@@ -652,9 +698,6 @@ class Bajada(Escena):
         pa = b + np.c_[lado * 200 * U, h]
         A2 = (A2[0] + (pa - b)[:, None]).astype(F32), A2[1], np.clip(c_(150, 166, 214) + g.normal(0, 22, (n, 1)), 0, 255).astype(F32)
         self.primera(K, tau, 0.34, A2, lambda k, q, a, b: np.stack([a[:, 0] + (b[:, 0] - a[:, 0]) * q ** 2, a[:, 1] + (b[:, 1] - a[:, 1]) * q], -1), ease=lambda q: sale(q, 2.0), estela=1.2, color=(0.0, 0.6))
-        # el aliento de los dos
-        for x, y in ((0.408, 0.475), (0.552, 0.495)):
-            self.vuelos.append(Viento(46, lambda g, n, x=x, y=y: np.c_[g.normal(x, 0.004, n) * W, g.normal(y, 0.004, n) * H], lambda g, n, p: np.c_[g.normal(-14, 16, n), g.uniform(-66, -30, n)], (0.8, 1.5), 7.0, (128, 150, 190), 3.3, 4.5, int(x * 100), largo=0.10, turb=16))
         # polvo de nieve que entra por la rendija
         self.vuelos.append(Viento(150, lambda g, n: np.c_[g.normal(0.505, 0.02, n) * W, g.uniform(-0.05, 0.3, n) * H], lambda g, n, p: np.c_[g.normal(0, 26, n), g.uniform(50, 130, n)], (1.2, 2.4), 2.4, (214, 226, 240), 2.5, 4.2, 26, largo=0.03, turb=20))
 
@@ -681,7 +724,7 @@ class Bajada(Escena):
         P = P[:, None] + np.linspace(-1, 1, 5)[None, :, None] * np.stack([np.cos(an), np.sin(an)], -1)[:, None] * g.uniform(24, 46, n)[:, None, None] * U
         q = np.abs(P[:, 2, 0] / W - 0.5) * 2
         s0 = self.N - 0.02 + 0.85 * g.random(n) * (0.55 + 0.45 * q)
-        self.vuelos.append(Desprende((P.astype(F32), np.full(n, 20 * U, F32), np.clip(c_(228, 230, 234) + g.normal(0, 9, (n, 1)), 0, 255).astype(F32)), s0, 1.25, lambda z, m: np.stack([-24 * z, 26 * z + 95 * m * z ** 2], -1), giro=0.3, estira=-0.72, fin=0.02, color=(120, 134, 172), seed=45))
+        self.vuelos.append(Desprende((P.astype(F32), np.full(n, 20 * U, F32), np.clip(c_(228, 230, 234) + g.normal(0, 9, (n, 1)), 0, 255).astype(F32)), s0, 1.25, lambda z, m: np.stack([-24 * z, 26 * z + 95 * m * z ** 2], -1), giro=0.3, estira=-0.72, fin=0.02, color=(120, 134, 172), seed=45, espera=1.0))
 
 
 # ================================================================== 9 · la cara sur
@@ -702,6 +745,7 @@ class Sur(Escena):
         fr = lambda u, v: 0.10 + 1.02 * (1 - v) + 0.10 * np.sin(9 * u) * (1 - v) + 0.20 * np.abs(u - 0.5)
         tau = frente(L.r, fr, off={1: 0, 2: .22, 3: .40, 4: .60, 5: .82, 6: 1.0, 7: 1.2}, cola=0.9)
         self.actos.append(Acto(L.r, tau))
+        self.actos.append(brisa(L, L.reg == 0, 2.2, 3.98, (34, -8), 1300, seed=12))
         n = L.n1
         b = c[:n]
         h = g.uniform(520, 1000, n) * U
@@ -738,6 +782,7 @@ def soga(L, a, b, w=6.0, c=(214, 186, 132)):
 class Mujeres(Escena):
     ant = 0.80
     VAN = ((11, 4.75), (13, 5.12))
+    QUEDA = 1.90
 
     def prepara(self):
         e, g = self.est, rng(40)
@@ -746,9 +791,20 @@ class Mujeres(Escena):
         g_ = lienzo(W, H)
         hue = {i: I1 == i for i, _ in self.VAN}
 
-        L = Lamina('mujeres', hace('mujeres', quitan=True), lambda: e.C)
+        pinzas = cv2.morphologyEx((I1 == 9).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 4), np.uint8)) > 0
+        cuerda = (cv2.dilate((I1 == 9).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & np.isin(I1, (0, 9)) & ~pinzas
+
+        def sin_cuerda(ctx, T, reg, ru, pl, cam, ac, I):                                    # el cuadro no pinta cuerda: es la misma que venía girando
+            T = np.clip(T, 0, 255).astype(np.uint8)
+            T = cv2.inpaint(T, cuerda.astype(np.uint8), 5, cv2.INPAINT_TELEA).astype(F32)
+            I, reg, pl, ru = I.copy(), reg.copy(), pl.copy(), ru.copy()
+            I[cuerda], reg[cuerda], pl[cuerda], ru[cuerda] = 0, 0, 0, np.nan
+            return T, reg, ru, pl, cam, {k: (np.where(cuerda, 0, v) if isinstance(v, np.ndarray) and v.shape == (H, W) else v) for k, v in ac.items()}, I
+        L = Lamina('mujeres', hace('mujeres', quitan=True), lambda: e.C, cambia=sin_cuerda)
         e.acabado(L.ac)
         self.cordel = self.linea_cordel(I1)
+        libre = np.ones((H, W), np.uint8)
+        cv2.polylines(libre, [np.round(self.cordel).astype(np.int32)], False, 0, 21)
         # la cuerda gira; por donde pasa, lo vertical se vuelve horizontal
         px = Sur.X * W
         py = np.interp(px, self.cordel[:, 0], self.cordel[:, 1])
@@ -763,10 +819,17 @@ class Mujeres(Escena):
         ellas = (I > 0) & (I < 9)
         base = np.where(prend, 0.10 + 0.55 * c[:, 0] / W, base)
         base = np.where(ellas, 0.35 + 0.75 * (1 - c[:, 1] / H) + 0.45 * (c[:, 0] / W - 0.6), base)
-        base = np.where(I == 9, 1.75 + 0.45 * c[:, 0] / W, base)                           # la cuerda que gira sigue ahí hasta que el cuadro pinta la suya
-        off = np.array([0, 0, .20, .36, .54, .74, .95, 1.1])[L.r['fase']] * np.where(I == 9, 0.12, 1)
-        tau = base + off + g.normal(0, 0.025, len(c)) + 0.12 * g.random(len(c)) * (I != 9) + 0.55 * (L.r['fase'] >= 4) * (I != 9) * g.random(len(c)) ** 1.6
+        cerca = lambda q: cv2.dilate(np.isin(L.I, q).astype(np.uint8), np.ones((71, 71), np.uint8))[np.clip(c[:, 1].astype(int), 0, H - 1), np.clip(c[:, 0].astype(int), 0, W - 1)] > 0
+        fino = (I == 0) & (L.r['fase'] >= 2)                                               # el cielo que recorta una silueta va detrás de ella, como en el cuadro
+        base = np.where(fino & cerca((10, 12, 14)), np.maximum(base, 0.14 + 0.55 * c[:, 0] / W), base)
+        base = np.where(fino & cerca(tuple(range(1, 9))), np.maximum(base, 0.39 + 0.75 * (1 - c[:, 1] / H) + 0.45 * (c[:, 0] / W - 0.6)), base)
+        off = np.array([0, 0, .20, .36, .54, .74, .95, 1.1])[L.r['fase']]
+        tau = base + off + g.normal(0, 0.025, len(c)) + 0.12 * g.random(len(c)) + 0.55 * (L.r['fase'] >= 4) * g.random(len(c)) ** 1.6
         self.actos.append(Acto(L.r, tau))
+        self.actos.append(Acto(soga(self.cordel, 0, 1, 4.6), np.full(3 * 22, self.QUEDA)))    # y ahí se queda
+        k = elige(L.r, (cv2.dilate(pinzas.astype(np.uint8), np.ones((3, 3), np.uint8))[np.clip(c[:, 1].astype(int), 0, H - 1), np.clip(c[:, 0].astype(int), 0, W - 1)] > 0) & (L.r['fase'] >= 4))
+        self.actos.append(Acto(k, self.QUEDA + 0.02 + 0.25 * np.linspace(0, 1, len(k['cnt']))))  # las pinzas, por encima
+        self.actos += [brisa(L, (L.I == 0) & (libre > 0), 2.4, 6.6, (52, -6), 2200, seed=13), brisa(L, L.I == 2, 2.6, 6.6, (0, 0), 620, (4, 5, 6, 7), 1.8, seed=14)]
         n = L.n1
         b = c[:n]
         P, w, col = arranca(A, n, pos=np.clip(b, 1, (W - 2, H - 2)), ancho=13, largo=70, seed=51)
@@ -801,7 +864,7 @@ class Mujeres(Escena):
 
     def encima(self, t):
         r = super().encima(t)
-        if t < 2.35:
+        if t < self.QUEDA:
             q = float(vaiven(np.clip((t + 0.74) / 0.80, 0, 1), 2.2))
             a, b = Sur.cuerda()[::-1], self.cordel                                          # arriba → izquierda, abajo → derecha
             px = np.array((Sur.X * W, np.interp(Sur.X * W, b[:, 0], b[:, 1])))
@@ -862,6 +925,7 @@ class Invierno(Escena):
         e.acabado(L.ac)
         tau = frente(L.r, lambda u, v: -0.24 + 0.72 * u + 0.09 * np.sin(11 * v + 2) + 0.05 * np.sin(29 * v), off={1: 0, 2: .14, 3: .26, 4: .40, 5: .56, 6: .70, 7: .8}, cola=0.6)
         self.actos.append(Acto(L.r, tau))
+        self.actos.append(brisa(L, L.reg == 0, 1.2, 1.94, (120, 2), 2600, seed=15))
         n = L.n1
         b = centros(L.r)[:n]
         h = g.uniform(500, 900, n) * U
@@ -909,7 +973,7 @@ class Cifra(Escena):
         P, w, c = arranca(A, n, ancho=17, largo=66, seed=71)
         v = P[:, 3, 1] / H
         s0 = -0.44 + 0.85 * g.random(n) ** 1.2 * (0.4 + 0.6 * v)
-        self.vuelos.append(Desprende((P, w, c), s0, 1.5, lambda z, m: np.stack([60 * z + 24 * np.sin(5 * z + 9 * m), 40 * z + 420 * m * z ** 1.7], -1), giro=0.9, estira=-0.62, fin=0.14, color=(214, 218, 228), seed=72))
+        self.vuelos.append(Desprende((P, w, c), s0, 1.5, lambda z, m: np.stack([60 * z + 24 * np.sin(5 * z + 9 * m), 40 * z + 420 * m * z ** 1.7], -1), giro=0.9, estira=-0.62, fin=0.14, color=(214, 218, 228), seed=72, espera=0.22))
         e.acabado(desnudo())
         P, w, c = barrido(34, seed=73)
         self.actos.append(Acto(haz(P, w, c, seco=0.45, masc=1), -0.42 + 0.85 * g.random(len(w)) ** 1.2 * (0.4 + 0.6 * P[:, 2, 1] / H)))
@@ -960,6 +1024,7 @@ class Lungta(Escena):
         lado = np.where(fila % 2 == 0, 1, -1)
         tau = frente(L.r, lambda u, v: 0.02 + 0.62 * np.where(lado > 0, u, 1 - u) + 0.34 * (1 - v), off={1: 0, 2: .34, 3: .54, 4: .76, 5: 1.0, 6: 1.2, 7: 1.4}, cola=0.9, ruido=0.03)
         self.actos.append(Acto(L.r, tau))
+        self.actos.append(brisa(L, L.reg == 0, 2.2, 3.88, (38, -7), 1700, seed=16))
         b = c[:n]
         h = g.uniform(420, 760, n) * U * lado[:n]
         pa = b - np.c_[h, 0 * h]
@@ -1081,6 +1146,8 @@ class Cita(Escena):
         r = np.hypot((cz[:, 0] - ce[0]) / (0.62 * W), (cz[:, 1] - ce[1]) / (0.60 * H))
         f = np.array([0, 0, .35, .6, .85, 1.1, 1.3, 1.5])[Z.r['fase']]
         self.actos.append(Acto(Z.r, 2.5 + 2.1 * np.clip(r, 0, 1.3) ** 0.9 + f * 0.8 + 0.25 * g.random(len(cz))))
+        cl = (np.clip(m * 1.25, 0, 1) > 0.5) & (np.indices((H, W))[0] > 0.40 * H)
+        self.actos += [brisa(L, L.reg == 0, 2.3, 6.2, (24, -3), 900, seed=17), brisa(L, cl, 1.9, 2.6, (18, -4), 900, seed=18), brisa(Z, cl, 5.0, 6.8, (18, -4), 900, seed=19)]
         # los hilos de las banderas saltan la arista y se pierden en la luz
         self.lu = Lungta.__new__(Lungta)
         self.lu.est, self.lu.actos, self.lu.vuelos, self.lu.cortes = SinLienzo(e), [], [], []

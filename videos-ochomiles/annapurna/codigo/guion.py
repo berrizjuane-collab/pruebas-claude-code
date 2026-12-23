@@ -25,7 +25,7 @@ ESCENAS = [
     ('guantes', 2, 'Dos guantes resbalan ladera abajo; la mano se queda abierta',
      [(0.8, 4.4, 'Cerca de la cima, Herzog perdió los guantes')]),
     ('bajada', 4, 'La ladera se desprende; una grieta azul, dos hombres muy juntos; todo se vuelve blanco',
-     [(0.5, 2.3, 'Un alud'), (2.9, 5.0, 'Una noche en una grieta'), (5.3, 7.0, 'La ceguera de la nieve'), (7.2, 9.4, 'El precio: dedos de pies y manos')]),
+     [(0.5, 2.3, 'Un alud'), (2.9, 4.75, 'Una noche en una grieta'), (5.3, 7.0, 'La ceguera de la nieve'), (7.2, 9.4, 'El precio: dedos de pies y manos')]),
     ('sur', 2, 'La pared sur, de abajo arriba, en un solo gesto vertical',
      [(0.4, 4.5, '1970 · La cara sur: tres kilómetros de roca y hielo')]),
     ('mujeres', 3, 'Las camisetas tendidas; las mujeres de la expedición, de frente',

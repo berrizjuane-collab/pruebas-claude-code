@@ -16,8 +16,9 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 FU = os.path.join(AQUI, '..', '..', '..', 'ochomiles-web', 'annapurna', 'fonts')
 CA = os.path.join(AQUI, '..', 'cache')
 W, H = 1920, 1080
-ATRIBUCION = ('Relieve: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, facilitado en el marco de COPERNICUS por la Unión Europea y la ESA; '
-              'todos los derechos reservados · Color: datos modificados de Copernicus Sentinel 2020')
+ATRIBUCION = ('Relieve: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, '
+              'facilitado en el marco de COPERNICUS por la Unión Europea y la ESA; todos los derechos reservados · Color: datos modificados de Copernicus Sentinel 2020')
+_c = ATRIBUCION.index('facilitado')
 NIEVE, TINTA, AMANECER, BRUMA = (240, 236, 224), (34, 36, 47), (232, 164, 138), (193, 193, 191)
 
 
@@ -83,7 +84,8 @@ class Texto:
         z = z / z.std()
         self.tau = orden + 0.16 * np.clip(z, -2, 2) + 0.30                      # cuándo agarra cada punto del grano
         self.z = z
-        self.sombra = np.clip(blur(cv2.dilate(self.m, np.ones((9, 9), np.uint8)), 26) * 1.9, 0, 1) * velo if velo else None
+        q = cv2.dilate(self.m, np.ones((9, 9), np.uint8))
+        self.sombra = np.clip(0.55 * blur(q, 14) + 2.1 * blur(q, 62), 0, 1) ** 1.15 * velo if velo else None      # un velo ancho, sin borde: que no parezca mancha
         self.gasta = 0.94 + 0.06 * np.clip(z, -1.5, 1.0)
 
     def pon(self, a, t):
@@ -114,7 +116,7 @@ def todos():
         assert plano(''.join(l[0] for l in ls)) == plano(t), (t, ls)            # lo que se compone es lo que dice el guion
         out.append(Texto(a, b, x, y, ls, seed=len(out), **o))
     parte = lambda *c: (lambda t: _corta(t, c))
-    par = lambda t: [(t.split(' · ')[0], 'i500', 106, 0, 66), (t.split(' · ')[1], 'r500', 50, 1.5, 0)]
+    par = lambda t: [(t.split(' · ')[0], 'i500', 106, 0, 76), (t.split(' · ')[1], 'r500', 50, 1.5, 0)]
     # 1 · el cuenco
     pon('cuenco', 0, 190, 330, par)
     pon('cuenco', 1, 190, 540, par)
@@ -146,7 +148,7 @@ def todos():
     pon('lungta', 0, 960, 980, parte(('Que se deshilachen forma parte del rito', 'i500', 64, 0, 0)), ancla='c')
     pon('cita', 0, 960, 112, lambda t: [(t.split(' / ')[0], 'i500', 70, 0, 56), (t.split(' / ')[1], 'r500', 32, 4, 0)], ancla='c', velo=0.45, ritmo=1.6)
     # el relieve no es nuestro: se dice en pantalla
-    out.append(Texto(T['cita'][0] + 1.4, T['cita'][0] + 6.2, 960, 1046, [(ATRIBUCION, 'r500', 20, 0.3, 0)], color=NIEVE, ancla='c', velo=0.40, ritmo=1.2, seed=99))
+    out.append(Texto(T['cita'][0] + 1.4, T['cita'][0] + 6.2, 960, 1012, [(ATRIBUCION[:_c], 'r600', 21, 0.3, 26), (ATRIBUCION[_c:], 'r600', 21, 0.3, 0)], color=NIEVE, ancla='c', velo=0.88, ritmo=1.2, seed=99))
     return out
 
 

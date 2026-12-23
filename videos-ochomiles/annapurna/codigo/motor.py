@@ -164,7 +164,8 @@ class Estudio:
 
     def guarda(self, ruta):
         m = self._mezcla()
-        np.savez(ruta, C=np.clip(self.C + 0.5, 0, 255).astype(np.uint8), diente=self.ac.diente, **{k: v.astype(np.float16) for k, v in m.items()})
+        np.savez(ruta + '.tmp.npz', C=np.clip(self.C + 0.5, 0, 255).astype(np.uint8), diente=self.ac.diente, **{k: v.astype(np.float16) for k, v in m.items()})
+        os.replace(ruta + '.tmp.npz', ruta)                 # otra escena puede estar leyéndolo
 
     def abre(self, ruta):
         z = np.load(ruta)
