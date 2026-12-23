@@ -27,7 +27,7 @@ DISENO = {
     'hielo': [dato(122, 830, 'Cascada del Khumbu', calma=.3), voz(120, 910, 'Un equipo sherpa tiende las escaleras:', 'los doctores de la cascada.', calma=.35)],
     'nieve': [voz(1180, 420, 'Una avalancha sepultó', 'a Junko Tabei.', c=TINTA), voz(1340, 420, 'Doce días después', 'fue la primera mujer', 'en la cumbre.', c=TINTA, cu=50, salto=70)],
     'foto': [voz(1262, 770, 'Mallory llevaba', 'una foto de su mujer', 'para dejarla en la cima.', cu=50, salto=70, calma=.35), voz(1262, 790, 'En 1999 lo encontraron.', 'La foto no estaba.', cu=50, salto=70, calma=.35)],
-    'aire': [voz(120, 150, 'Sobre los 8\u2009000 m, el aire', 'trae un tercio del oxígeno.', cu=54, salto=74), voz(120, 150, 'A la hora pactada se baja,', 'haya cima o no.', cu=54, salto=74)],
+    'aire': [voz(120, 150, 'Sobre los 8\u2009000 m, el aire', 'trae un tercio del oxígeno.', cu=54, salto=74), voz(120, 150, 'A la hora pactada', 'se baja,', 'haya cima o no.', cu=54, salto=74)],
     'lapiz': [dato(120, 130, '29 de mayo de 1953 · 11:30'), voz(1316, 180, 'Tenzing le dejó', 'unos dulces y el lápiz', 'de su hija Nima.', cu=50, salto=70)],
     'volver': [voz(120, 150, 'Llegar es la mitad del camino.', calma=.25), nombre(960, 220, 'ཇོ་མོ་གླང་མ', 'Chomolungma', fa='NotoSerifTibetan', ca=120, cb=54, salto=122, ancla='c', calma=.25, ds=.001)],
 }

@@ -234,8 +234,12 @@ def foto(W, H, seed=1924, corre=0.0):
     det[(elipse_(u, v, Pi('cara'), .05, .06, W, H) < 1) & fi] = 1
     for k, rx, ry in (('ojo_d', .045, .030), ('ojo_i', .045, .030), ('boca', .050, .026), ('yema', .085, .080)):
         det[(elipse_(u, v, P[k], rx, ry, W, H) < 1) & fig] = 2
+    # la foto se pinta entera y con el pincel más fino: el borde del papel ha de ser recto. Debajo queda el brochazo blanco que sobrevive al final
+    det[cv2.dilate(papel.astype(np.uint8), np.ones((2 * int(7 * U) + 1,) * 2, np.uint8)) > 0] = 2
+    e_ = (qd[3] - qd[0]) * (W, H)
+    rumbo[papel] = np.arctan2(e_[1], e_[0])
     return dict(T=np.clip(T, 0, 255), reg=reg, rumbo=rumbo, detalle=det, protege=np.clip(blur(np.where(fig, .5, 0).astype(F32) + .3 * (det > .5), 6 * U), 0, .9), tono='ALBA', seed=seed, P=P, papel=papel, quad=qd, fig=fig, irvine=fi,
-                desnudo=papel, orden=[(.45, .60), (.36, .62), (.36, .30), (.30, .15), (.25, .45), (.15, .7), (.5, .8), (.6, .6), (.75, .2), (.85, .3), (.9, .6), (.75, .9), (.1, .1), (.6, .05)])
+                orden=[(.45, .60), (.36, .62), (.36, .30), (.30, .15), (.25, .45), (.15, .7), (.5, .8), (.6, .6), (.75, .2), (.85, .3), (.9, .6), (.75, .9), (.1, .1), (.6, .05)])
 
 
 # ------------------------------------------------------------------ los que bajan
@@ -267,7 +271,7 @@ def trazos_foto(qd, W, H, seed=1924):
     U = float(np.sqrt(W * H)) / 1946.0
     q = qd * (W, H)
     P, w, c = [], [], []
-    for n, an, k in ((15, 9.5, 1.0), (24, 5.5, 1.03), (34, 3.2, 1.05)):
+    for n, an, k in ((26, 10.5, .97), (30, 5.5, 1.02), (34, 3.2, 1.05)):
         for i in range(n):
             s = (i + .5) / n + rng.normal(0, .15 / n)
             a0, a1 = q[0] + (q[1] - q[0]) * s, q[3] + (q[2] - q[3]) * s

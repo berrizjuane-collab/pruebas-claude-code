@@ -3,10 +3,12 @@
 Video de 89,5 segundos sobre el Everest, uno de los dos primeros de la serie de 14 ochomiles. Cuenta las mismas historias que `ochomiles-web/everest/`,
 pero su hilo no es la subida: es lo que cada uno le dejó a la montaña.
 
-**Fase actual: a falta del visto bueno.** El guion y la música están elegidos y el video está preparado entero; el render final espera a que se aprueben las dos ilustraciones.
+**Terminado.** 1920 × 1080, 30 fotogramas por segundo, H.264 y AAC.
 
 | Archivo | Qué es |
 |---|---|
+| `chomolungma.mp4` | el video |
+| `chomolungma_miniatura.jpg` | la miniatura |
 | `docs/guion.md` | el guion con sus tiempos y las decisiones sobre los datos |
 | `docs/enfoques.md` | los tres enfoques que se propusieron; se eligió el A |
 | `muestras/` | las dos ilustraciones y el fragmento de música que se enseñaron antes de empezar |

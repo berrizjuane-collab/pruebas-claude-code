@@ -24,5 +24,6 @@ for n in humo cielo foto volver; do
   [ -f cache/cuadros/${n}_vivo.npy ] || python3 -W ignore vivos.py $n           # lo que se mueve dentro de un cuadro quieto
 done
 
-python3 -W ignore video.py tramos                                               # los 2 685 fotogramas (unas 2 horas con 4 núcleos)
+python3 -W ignore video.py tramos                                               # los 2 685 fotogramas (unas 3 horas con 4 núcleos)
 python3 -W ignore video.py monta "$SAL"
+python3 -W ignore video.py miniatura "${SAL%.mp4}_miniatura.jpg"

@@ -201,7 +201,13 @@ def _vivos():
     t = t[cabe_ > 1.6 * U]
     f = np.minimum(1, cabe_[cabe_ > 1.6 * U] / np.maximum(t.w0, t.w1)).astype(F32)
     t.w0, t.w1 = t.w0 * f, t.w1 * f
-    return t, mira(m['id'], t.centro()).astype(int)
+    id_ = mira(m['id'], t.centro()).astype(int)
+    for i, fo in enumerate(FOSILES):                                            # en los pequeños, una sombra ancha parece un agujero cuando el animal se deshace
+        if fo[0] == 'tri' and fo[3] < .12:
+            s = id_ == i
+            os_ = s & (t.c0.mean(1) < 62) & (np.maximum(t.w0, t.w1) > .045 * fo[3] * H)
+            t.c0[os_] = t.c1[os_] = .45 * t.c0[os_] + .55 * np.median(t.c0[s], 0)
+    return t, id_
 
 
 def nada(t):
@@ -550,10 +556,10 @@ def hiela():
     ca = np.array((.312, .235))                                                 # su cara, y a la vez la cabeza del doctor
 
     def orden(ua, va, ub, vb):
-        """ella se queda hasta el final: el frío le sube por el cuerpo y lo último es la cara, que ya es la frontal de otro"""
+        """ella se queda hasta el final: el frío le sube por el cuerpo y lo último es el busto entero, que ya es otro con su frontal"""
         p_ = (np.clip((vb * H).astype(int), 0, H - 1), np.clip((ub * W).astype(int), 0, W - 1))
         r = np.hypot((ub - ca[0]) * W / H, vb - ca[1])
-        return np.where(fig[p_], .34 + .66 * np.clip(1 - r / .80, 0, 1) ** 1.15, .62 * np.clip(D[p_] / .62, 0, 1) ** .8)
+        return np.where(fig[p_], .40 + .46 * (1 - smooth(.34, .95, r)), .62 * np.clip(D[p_] / .62, 0, 1) ** .8)      # cara, cuello y hombros van juntos
     A0, A1 = 35.15, 37.0
     p = Paso(_humo_vivo()(TRAMO['hiela'][0]), B.trazos([1, 2, 3]), orden, dura=.30, franjas=90, retira=.22,
              vuelo=lambda ca, cb, s, r: (np.stack([0 * s, 34 * np.sin(np.pi * s) * s], -1), .35 * np.round(np.sin(np.pi * s) * 3) / 3 * (r[:, 1] - .5)), color=lambda s: np.clip(1.9 * s, 0, 1))

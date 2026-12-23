@@ -238,6 +238,7 @@ def reparte(fase, plan, pulso=(), empuje=.6):
         q = np.nonzero(fase == f)[0]
         if len(q) == 0:
             continue
+        a = max(a, ult)                                                          # una pasada empieza cuando acaba la anterior, sin soltar de golpe lo atrasado
         b = max(b - d, a + .02)
         t = np.linspace(a, b, 1200)
         u = (t - a) / (b - a)
@@ -422,7 +423,9 @@ def ventana_de(z, cx, cy, sal=(1920, 1080)):
     """escala y esquina de la ventana sobre el lienzo. z=1: lo más abierto; z=1,1: un punto por punto"""
     k = sal[0] / W * (W / (W - 2 * ORILLA) + (z - 1) * .69)
     ox, oy = ORILLA, ORILLA * sal[1] / sal[0]
-    return k, np.clip(cx * W - sal[0] / 2 / k, ox, W - ox - sal[0] / k), np.clip(cy * H - sal[1] / 2 / k, oy, H - oy - sal[1] / k)
+    # cx y cy reparten el margen que haya: así nunca se topa con el borde, que sería pararse y arrancar de golpe
+    f = lambda c: .5 + .5 * np.tanh((c - .5) * 11)
+    return k, ox + (W - 2 * ox - sal[0] / k) * f(cx), oy + (H - 2 * oy - sal[1] / k) * f(cy)
 
 
 def camara(img, z=1.0, cx=.5, cy=.5, sal=(1920, 1080)):

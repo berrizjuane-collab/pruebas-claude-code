@@ -2,6 +2,7 @@
 
     python3 video.py tramos [TRAMO…]          pinta los fotogramas de cada tramo (los que falten) en cache/tramos/
     python3 video.py monta SALIDA.mp4         textos + música + H.264 en dos pasadas, por debajo de 100 MB
+    python3 video.py codifica SALIDA.mp4      solo lo último de lo anterior: música + H.264, desde el maestro que ya haya
     python3 video.py miniatura SALIDA.jpg      el cuerpo de la montaña, con su nombre
     python3 video.py boceto SALIDA.mp4 [cada]  versión pequeña para mirar el movimiento: 960 × 540 y uno de cada N fotogramas
 """
@@ -21,6 +22,9 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 TRA = os.path.join(AQUI, 'cache', 'tramos')
 MUS = os.path.join(AQUI, 'cache', 'musica.wav')
 KBPS = 8300                                                                     # 89,5 s → unos 93 MB de imagen
+# Las imágenes completas del H.264 renuevan de golpe el grano del pincel, y en una escena quieta eso se ve como un latido cada dos segundos.
+# Por eso no van a intervalos: caen en mitad de las transiciones, donde todo se mueve.
+CLAVES = (4.4, 7.2, 10.5, 14.0, 18.6, 22.5, 25.9, 35.9, 43.6, 45.5, 48.4, 53.8, 61.5, 64.1, 71.2, 81.2)
 RGB = ['-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', str(FPS)]
 BT709 = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
 
@@ -32,12 +36,13 @@ def tramos(cuales):
         if os.path.exists(r):
             continue
         t = time.time()
-        subprocess.run([sys.executable, '-W', 'ignore', os.path.join(AQUI, 'coreografia.py'), 'tramo', n, r], check=True)
+        subprocess.run([sys.executable, '-W', 'ignore', os.path.join(AQUI, 'coreografia.py'), 'tramo', n, r[:-4] + '_.mkv'], check=True)
+        os.replace(r[:-4] + '_.mkv', r)                                         # si se corta a medias, no cuenta como hecho
         print(f'{n}: {len(C.cuadros_de(n))} fotogramas, {time.time() - t:.0f} s', flush=True)
 
 
 def lee(ruta):
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', ruta, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    p = subprocess.Popen(['ffmpeg', '-v', 'quiet', '-i', ruta, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     while True:
         b = p.stdout.read(1920 * 1080 * 3)
         if len(b) < 1920 * 1080 * 3:
@@ -67,7 +72,12 @@ def monta(sal):
         ff.stdin.write(np.clip(np.round(im + ru[i % 4]), 0, 255).astype(np.uint8).tobytes())
     ff.stdin.close()
     assert ff.wait() == 0
-    x = ['-c:v', 'libx264', '-preset', 'slower', '-profile:v', 'high', '-b:v', f'{KBPS}k', '-maxrate', '20M', '-bufsize', '30M', '-x264-params', 'aq-mode=3:aq-strength=0.8:deblock=-1,-1:keyint=60', *BT709]
+    codifica(sal)
+
+
+def codifica(sal):
+    mae = os.path.join(TRA, 'maestro.mkv')
+    x = ['-c:v', 'libx264', '-preset', 'slower', '-profile:v', 'high', '-b:v', f'{KBPS}k', '-maxrate', '20M', '-bufsize', '30M', '-x264-params', 'aq-mode=3:aq-strength=0.8:deblock=-1,-1:keyint=330:scenecut=0:ipratio=1.2:pbratio=1.15:no-dct-decimate=1', '-force_key_frames', ','.join(f'{t:.3f}' for t in CLAVES), *BT709]
     log = os.path.join(TRA, 'pasada')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', mae, *x, '-pass', '1', '-passlogfile', log, '-an', '-f', 'null', '-'], check=True)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', mae, '-i', MUS, *x, '-pass', '2', '-passlogfile', log, '-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-movflags', '+faststart', '-metadata', 'title=Chomolungma · La ofrenda', sal], check=True)
@@ -108,6 +118,8 @@ if __name__ == '__main__':
         tramos(sys.argv[2:])
     elif sys.argv[1] == 'monta':
         monta(sys.argv[2])
+    elif sys.argv[1] == 'codifica':
+        codifica(sys.argv[2])
     elif sys.argv[1] == 'miniatura':
         miniatura(sys.argv[2])
     else:
