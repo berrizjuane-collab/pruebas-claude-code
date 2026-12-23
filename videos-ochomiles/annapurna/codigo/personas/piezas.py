@@ -472,7 +472,7 @@ def piolet(pie, eje, frente):
 
 
 # ------------------------------------------------------------------ nieve
-def nieve(pend, marcas, surcos, hoyos=(), x=(-3.2, 3.4), z=(-4.5, 3.2), paso=0.012, seed=9):
+def nieve(pend, marcas, surcos, hoyos=(), x=(-3.2, 3.4), z=(-4.5, 3.2), paso=0.012, seed=9, forma=None):
     """ladera con costra de viento. marcas: [(x, z, rx, rz, giro, hondo)]; surcos: [(puntos xz, ancho, hondo)]"""
     r = np.random.default_rng(seed)
     nx, nz = int((x[1] - x[0]) / paso), int((z[1] - z[0]) / paso)
@@ -499,6 +499,8 @@ def nieve(pend, marcas, surcos, hoyos=(), x=(-3.2, 3.4), z=(-4.5, 3.2), paso=0.0
             d = np.minimum(d, np.hypot(X - a[0] - t * e[0], Z - a[1] - t * e[1]))
         d = d / an + 0.25 * ru(0.06, 0.06)
         Y += -h * ss(1.15, 0.45, d) + 0.35 * h * np.exp(-((d - 1.3) / 0.28) ** 2)
+    if forma is not None:
+        Y = Y + forma(X, Z)
     P = np.stack([X, Y - pend * Z, Z], -1).reshape(-1, 3)
     i, j = np.meshgrid(np.arange(nz - 1), np.arange(nx - 1), indexing='ij')
     k = (i * nx + j).ravel()

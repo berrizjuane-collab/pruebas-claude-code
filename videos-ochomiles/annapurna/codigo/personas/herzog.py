@@ -130,15 +130,11 @@ def faldon(V, F, W, y0, anillos, paso):
     return V, F, W
 
 
-def cose(c, p, r, cual):
-    """corta y simula el anorak y el pantalón; guarda la tela ya asentada"""
-    import time
-    N, t0 = 48, time.time()
+def corta(c, p, r, cual, S):
+    """el patrón del anorak o del pantalón y el cuerpo que va dentro, en cada punto S de la pose"""
     todos = c.G['helper-tights']
-    print('empieza', cual, flush=True)
     y, ax = c.V[:, 1], np.abs(c.V[:, 0])
     brazo = sum(c.W[:, c.ib[f'{b}.{l}']] for b in ('upperarm01', 'upperarm02', 'lowerarm01', 'lowerarm02', 'wrist') for l in 'LR') > 0.5
-    S = np.linspace(0, 1, 9)
     malla = {}
     for nom, quita, n in (('cuerpo', np.zeros(len(y), bool), 1), ('anorak', ((y < 0.03) & ~brazo) | (y > 0.665), 2), ('pantalon', brazo | (y > 0.17) | (y < -0.735), 2)):
         if nom not in ('cuerpo', cual):
@@ -172,6 +168,15 @@ def cose(c, p, r, cual):
             c.posa(p, q, r)
             poses.append(c.piel(V=V, W=W))
         malla[nom] = (V, F, poses, pin)
+    return malla
+
+
+def cose(c, p, r, cual):
+    """corta y simula el anorak y el pantalón; guarda la tela ya asentada"""
+    import time
+    N, t0 = 48, time.time()
+    print('empieza', cual, flush=True)
+    malla = corta(c, p, r, cual, np.linspace(0, 1, 9))
     sc = vacia()
     o = {}
     for nom, (V, F, poses, pin) in malla.items():

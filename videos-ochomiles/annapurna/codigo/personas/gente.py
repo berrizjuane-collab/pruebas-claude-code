@@ -89,10 +89,11 @@ def piernas(c, p, r, metas):
     return p
 
 
-def cose(c, p, r, nom, ruta, quita, holgura, pin, grupo='helper-tights', n=2, cuadros=44, piel_=-0.003, pasos=9, viento=None, extra=None, **mat):
+def cose(c, p, r, nom, ruta, quita, holgura, pin, grupo='helper-tights', n=2, cuadros=44, piel_=-0.003, pasos=9, viento=None, extra=None, quieto=0, sosten=0.3, **mat):
     """corta una prenda del cuerpo en reposo y la simula mientras se toma la pose. quita/holgura/pin: funciones de (V, W) en reposo"""
     t0 = time.time()
-    S = np.linspace(0, 1, pasos)
+    S = [1.0] if quieto else np.linspace(0, 1, pasos)
+    cuadros = quieto or cuadros
 
     def pieza(grupo, quita, n, holg, alis):
         q = quita(c.V, c.W)
@@ -115,15 +116,22 @@ def cose(c, p, r, nom, ruta, quita, holgura, pin, grupo='helper-tights', n=2, cu
         P = [extra(q, V) for q in P]
     sc = vacia()
     ob = nueva(nom, bl(P[0]), F)
-    claves(ob, P, 1, int(cuadros * 0.68))
+    if not quieto:
+        claves(ob, P, 1, int(cuadros * 0.68))
     if Vc is not None:
         cu = nueva('cuerpo', bl(Pc[0]), Fc)
-        claves(cu, Pc, 1, int(cuadros * 0.68))
+        if not quieto:
+            claves(cu, Pc, 1, int(cuadros * 0.68))
         cu.modifiers.new('c', 'COLLISION')
         cu.collision.thickness_outer, cu.collision.cloth_friction = 0.004, 12
     k = dict(masa=0.30, tenso=14, dobla=0.3, crece=0.04, calidad=5)
     k.update(mat)
-    tela(ob, pin(V, W), fin=cuadros, **k)
+    pi_ = pin(V, W)
+    if quieto:
+        pi_, k['propio'] = np.maximum(pi_, sosten), 0
+    mo = tela(ob, pi_, fin=cuadros, **k)
+    if quieto:
+        mo.settings.pin_stiffness = 0.35
     if viento:
         bpy.ops.object.effector_add(type='WIND', location=(0, 0, 0))
         v = bpy.context.object
@@ -142,6 +150,7 @@ def viste(ruta, m, idx, grueso=0.0025, sub=1, quita=None):
     if quita is not None:
         q = quita(d['R'])
         F = [f for f in F if not any(q[i] for i in f)]
+    P = alisa_borde(P, F)
     o = nueva('prenda', P, F)
     if grueso:
         o.modifiers.new('g', 'SOLIDIFY').thickness = grueso
@@ -219,7 +228,7 @@ def ojo_ref(c):
     return c.V[np.unique([i for f in c.G['helper-l-eye'] for i in f])].mean(0)
 
 
-def casquete(c, m, idx=2, baja=-0.32, sube=0.0, holgura=0.006, pliegue=0.0, canal=0.0, nuca=0.0, grueso=0.003, seed=2, sub=1, bulto=None):
+def casquete(c, m, idx=2, baja=-0.32, sube=0.0, holgura=0.006, pliegue=0.0, canal=0.0, nuca=0.0, grueso=0.003, seed=2, sub=1, bulto=None, frente=0.0):
     """tela o pelo ceñidos al cráneo. baja: hasta qué ángulo desciende; sube: cuánto despeja la frente; nuca: cuánto cae por detrás"""
     n, k = 96, 44
     d = ojo_ref(c) - np.array((0.031, 0.8115, 0.120))
@@ -236,7 +245,7 @@ def casquete(c, m, idx=2, baja=-0.32, sube=0.0, holgura=0.006, pliegue=0.0, cana
         for j in range(n):
             az = 2 * np.pi * j / n
             fr, at = max(0, np.cos(az)), max(0, -np.cos(az))
-            e0 = baja - nuca * at
+            e0 = baja - nuca * at + frente * fr ** 1.1
             el = e0 + (np.pi / 2 - e0) * i / (k - 1)
             u = np.array((np.cos(el) * np.sin(az), np.sin(el), np.cos(el) * np.cos(az)))
             w = np.exp((dn @ u - 1) * 260)
@@ -254,6 +263,10 @@ def en_cabeza(c, P):
     """de coordenadas relativas al centro de los ojos (reposo) al mundo, siguiendo la cabeza"""
     e = ojo_ref(c)
     return (np.asarray(P, float) + (0, e[1], e[2])) @ c.Rg['head'].T + c.Tg['head'] + c.raiz
+
+
+def o0_reposo(c, l):
+    return c.V[np.unique([k for f in c.G[f'helper-{l}-eye'] for k in f])].mean(0)[1]
 
 
 def ojos(c, mira=None, baja=0.0, iris=(0.07, 0.038, 0.022), blanco=(0.34, 0.28, 0.255)):
@@ -278,7 +291,8 @@ def ojos(c, mira=None, baja=0.0, iris=(0.07, 0.038, 0.022), blanco=(0.34, 0.28, 
         o = nueva('ojo', bl(V), F)
         K.colorea(o, C)
         K.pon(o, K.material('ojo', rug=0.14, atributo='tono', brillo=0.45), 1)
-        fb = c.G[f'helper-{l}-eyelashes-1'] + c.G[f'helper-{l}-eyelashes-2']
+        # solo las de arriba: las de abajo, a esta escala, son ojeras
+        fb = max((c.G[f'helper-{l}-eyelashes-{k}'] for k in (1, 2)), key=lambda G: np.mean([c.V[q][1] for f in G for q in f]))
         i, F = recorta(c.V, fb, np.zeros(len(c.V), bool))
         K.pon(nueva('pestañas', bl(c.piel(i)), F), K.material('pestañas', (0.02, 0.012, 0.010), 0.7), 1)
 
@@ -336,4 +350,58 @@ def pega(c, V, F, W, P, fuera=0.004, n=3):
         d, i = t.query(P)
         h = ((P - V[i]) * N[i]).sum(1)
         P += N[i] * np.clip(fuera - h, 0, None)[:, None] * (d < 0.06)[:, None]
+    return P
+
+
+def perfil_dentro(P, centro, R, perfil):
+    """cuánto se mete cada punto P en una pieza de torno (perfil exterior [(radio, altura)…]); positivo = dentro"""
+    q = (np.asarray(P) - centro) @ R
+    per = np.asarray(perfil, float)
+    ra = np.interp(q[:, 1], per[:, 1], per[:, 0], left=-1, right=-1)
+    d = ra - np.hypot(q[:, 0], q[:, 2])
+    lo = np.where(q[:, 1] < per[0, 1] + 0.004, -1, d)
+    return lo
+
+
+def agarra(c, p, r, l, dentro, dir_, abre, pulgar, topes=((60, 60, 34),) * 4, hol=0.001):
+    """cierra cada dedo hasta que toca: búsqueda del último ángulo que no entra en la pieza"""
+    we = c.W
+    def prueba(f):
+        g, _, _ = dedos(c, l, {k: tuple(np.array(topes[k - 2]) * f[k]) for k in (2, 3, 4, 5)}, abre=abre, pulgar=tuple(np.array(pulgar) * f[1]))
+        w0 = p.get(f'wrist.{l}')
+        p.update(g)
+        if w0 is not None:
+            p[f'wrist.{l}'] = w0
+        c.posa(p, 1.0, r)
+    f = {k: 0.0 for k in (1, 2, 3, 4, 5)}
+    f[1] = -1.6                                  # el pulgar empieza abierto
+    ids = {k: np.flatnonzero(sum(we[:, c.ib[b]] for b in c.orden if b.startswith(f'finger{k}-') and b.endswith(l)) > 0.5) for k in f}
+    for paso_ in (0.25, 0.10, 0.04):
+        vivo = set(f)
+        while vivo:
+            for k in vivo:
+                f[k] += paso_
+            prueba(f)
+            for k in list(vivo):
+                if dentro(c.piel(ids[k])).max() > -hol or f[k] > 1.4:
+                    f[k] -= paso_
+                    vivo.discard(k)
+    prueba(f)
+    return p, f
+
+
+def alisa_borde(P, F, n=14):
+    """quita la sierra que deja el corte de la malla: relaja los bordes libres a lo largo de sí mismos"""
+    from collections import Counter
+    e = Counter(tuple(sorted((f[i], f[(i + 1) % len(f)]))) for f in F for i in range(len(f)))
+    b = np.array([k for k, v in e.items() if v == 1])
+    if not len(b):
+        return P
+    P = P.copy()
+    s0 = np.zeros((len(P), 1)); np.add.at(s0, b.ravel(), 1)
+    k = s0[:, 0] > 0
+    for _ in range(n):
+        s = np.zeros_like(P)
+        np.add.at(s, b[:, 0], P[b[:, 1]]); np.add.at(s, b[:, 1], P[b[:, 0]])
+        P[k] = 0.4 * P[k] + 0.6 * s[k] / s0[k]
     return P

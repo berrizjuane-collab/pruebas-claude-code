@@ -87,7 +87,7 @@ def bancales():
     B = T * (7 + 0.62 * np.maximum(A + 5, 0))
     G = lambda cx, cz: ruido(B, A, cx, cz, r)
     # la forma grande: una vaguada que baja por la izquierda y una loma que sube a la derecha
-    f = -0.055 * np.maximum(A - 3, 0) - 0.10 * np.clip(-B - 1.5, 0, 60) + 0.30 * 9 * np.logaddexp(0, (B - 12 - 0.02 * A) / 9) + 0.16 * np.maximum(A - 95, 0) + 5.0 * G(38, 34) * K.ss(4, 40, A) + 1.0 * G(9, 9) * K.ss(2, 14, A)
+    f = -0.055 * np.maximum(A - 3, 0) - 0.10 * np.minimum(9 * np.logaddexp(0, (-B - 6) / 9), 60) + 0.30 * 9 * np.logaddexp(0, (B - 12 - 0.02 * A) / 9) + 0.16 * np.maximum(A - 95, 0) + 5.0 * G(38, 34) * K.ss(4, 40, A) + 1.0 * G(9, 9) * K.ss(2, 14, A)
     dh = 0.55 + 0.75 * K.ss(8, 90, A)
     niv = np.floor(f / 0.9)
     q = f / 0.9 - niv
@@ -126,22 +126,31 @@ def monta(c, p, r, W, H, ruta, muestras):
     fa.modifiers.new('s', 'SUBSURF').render_levels = 1
     # la faja: tela dada varias vueltas sobre la cintura ya posada
     ci = c.cab['spine05'][1]
-    it = np.unique([q for f in c.G['helper-tights'] for q in f])
-    Vr, Vp = c.V[it], c.piel(it)
+    # cada vuelta mide la ropa que tiene debajo (blusa y falda ya caídas) y se ciñe a ella
+    ro_ = [np.load(TELA % k, allow_pickle=True)['P'] for k in ('blusa', 'falda')]
+    Q = np.concatenate(ro_)
+    Q = np.stack([Q[:, 0], Q[:, 2], -Q[:, 1]], -1)
+    hu = lambda q: np.asarray(q) @ c.Rg['spine05'].T + c.Tg['spine05'] + c.raiz
+    ce, ej = hu((0, ci - 0.005, 0.0)), c.Rg['spine05'] @ Y
+    ex, ez = c.Rg['spine05'] @ X, c.Rg['spine05'] @ Z
+    D = Q - ce
+    al, dx, dz = D @ ej, D @ ex, D @ ez
+    cer = (np.abs(al) < 0.10) & (np.hypot(dx, dz) < 0.24)
+    al, rq, aq = al[cer], np.hypot(dx, dz)[cer], np.arctan2(dx, dz)[cer]
     t = np.linspace(0, 2 * np.pi, 73)[:-1]
     par = []
-    for k in range(9):
-        y = ci - 0.040 + 0.0145 * k + 0.010 * np.sin(t + k * 0.8)
-        aro, ej = [], c.Rg['spine05'] @ Y
-        an = np.arctan2(Vr[:, 0], Vr[:, 2] - 0.02)
+    for k in range(8):
+        y = -0.050 + 0.0135 * k + 0.008 * np.sin(t + k * 0.8)
+        rr = []
         for x, yy in zip(t, y):
-            w = np.exp(-(np.angle(np.exp(1j * (an - x))) / 0.16) ** 2 - ((Vr[:, 1] - yy) / 0.016) ** 2) * (np.abs(Vr[:, 0]) < 0.19)
-            aro.append((Vp * w[:, None]).sum(0) / w.sum())
-        aro = np.array(aro)
-        ra = aro - aro.mean(0)
-        ra -= np.outer(ra @ ej, ej)
-        aro = aro + ra / np.linalg.norm(ra, axis=1, keepdims=True) * (0.034 + 0.004 * (k % 2))
-        par.append(K.tubo(np.vstack([aro, aro[:1]]), 0.0165 + 0.003 * np.sin(3 * np.linspace(0, 6.28, 73) + k), 10, False))
+            w = (np.abs(np.angle(np.exp(1j * (aq - x)))) < 0.13) & (np.abs(al - yy) < 0.016)
+            rr.append(np.percentile(rq[w], 88) if w.sum() > 4 else np.nan)
+        rr = np.array(rr)
+        ok = ~np.isnan(rr)
+        rr = np.interp(t, t[ok], rr[ok], period=2 * np.pi)
+        rr = np.convolve(np.r_[rr[-3:], rr, rr[:3]], np.ones(7) / 7, 'valid') + 0.004 + 0.003 * (k % 2)
+        aro = ce + np.outer(rr * np.sin(t), ex) + np.outer(rr * np.cos(t), ez) + np.outer(y, ej)
+        par.append(K.tubo(np.vstack([aro, aro[:1]]), 0.0125 + 0.002 * np.sin(3 * np.linspace(0, 6.28, 73) + k), 10, False))
     V, F = K.une(par)
     K.pon(nueva('faja', bl(V), F), K.material('faja', (0.66, 0.36, 0.055), 0.9, brillo=0.1, relieve=((300, 0.0012), (45, 0.004)), tinte=0.22, pelusa=0.3), 2, 1)
     pa = K.material('panuelo', (0.70, 0.45, 0.20), 0.88, brillo=0.12, relieve=((450, 0.0007), (45, 0.004)), tinte=0.25, pelusa=0.3)
