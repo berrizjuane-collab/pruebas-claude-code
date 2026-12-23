@@ -89,7 +89,9 @@ export function reveals(reduced) {
   document.querySelectorAll('.medallon__n').forEach((n) => n.style.setProperty('--len', String(n.textContent.trim().length)));
   document.querySelectorAll('[data-reveal]').forEach((node) => {
     const kind = node.dataset.reveal || 'piedra';
-    const st = { trigger: node, start: 'top 90%', once: true };
+    // Se revela una sola vez y no se deshace al subir. Sin «once»: un ScrollTrigger con «once» que nace ya pasado
+    // (la página abierta directamente en un capítulo, #ruta) se destruye a sí mismo dentro del refresh y lo rompe.
+    const st = { trigger: node, start: 'top 90%', toggleActions: 'play none none none' };
     if (reduced) {
       g.from(node, { opacity: 0, duration: 0.8, scrollTrigger: st });
       return;
@@ -104,8 +106,9 @@ export function reveals(reduced) {
     }
     if (kind === 'medallon') {
       const n = node.querySelector('.medallon__n');
+      let contado = false;
       g.fromTo(node, { opacity: 0, rotationY: -88, scale: 0.78, transformPerspective: 900 },
-        { opacity: 1, rotationY: 0, scale: 1, duration: 1.5, ease: 'expo.out', scrollTrigger: { ...st, onEnter: () => n && countUp(n, reduced) } });
+        { opacity: 1, rotationY: 0, scale: 1, duration: 1.5, ease: 'expo.out', scrollTrigger: { ...st, onEnter: () => { if (n && !contado) { contado = true; countUp(n, reduced); } } } });
       return;
     }
     // piedra: cae, gira un poco y se asienta; luego aparece lo grabado
