@@ -136,7 +136,9 @@
       u = lerp(K[j][1], K[j + 1][1], f); v = lerp(K[j][2], K[j + 1][2], f); break;
     }
     const zf = vert ? 1.3 : 1.75;
-    encuadre(zf, u, v, [u - .02, v - .03, u + .02, v + .02], margenes(c), rF);
+    // en apaisado los bloques de este capítulo van a la derecha: la cabeza del trazo viaja algo a la izquierda del centro
+    const ux = vert ? u : u + .09 / zf;
+    encuadre(zf, ux, v, [u - .02, v - .03, u + .02, v + .02], margenes(c), rF);
     encuadre(1, (R.caja[0] + R.caja[2]) / 2, (R.caja[1] + R.caja[3]) / 2, R.caja, margenes(c), rT);
     const ent = reduce ? 1 : suave(clamp(rp / .07)), sal = suave(clamp((rp - .84) / .12));
     for (let k = 0; k < 4; k++) r[k] = lerp(lerp(r[k], rF[k], ent), rT[k], sal);
@@ -368,7 +370,7 @@ void main(){
   }
   // los rótulos buscan hueco: colgados encima de su punto, más arriba si chocan, y si no caben, debajo; nunca se salen
   // de pantalla ni pisan la barra, el horizonte, los bloques u otros rótulos
-  function colocarPines(c, r, visible) {
+  function colocarPines(c, r, visible, solo) {
     const lam = c.lam;
     if (lamPines && lamPines !== lam) for (const p of pinesDe[lamPines] || []) if (p.on) { p.on = false; p.el.classList.remove('on'); }
     lamPines = lam;
@@ -377,7 +379,7 @@ void main(){
     const orden = lista.map(p => ({ p, x: (p.o.h[0] - r[0]) / r[2] * W, y: (p.o.h[1] - r[1]) / r[3] * H })).sort((a, b) => b.y - a.y);
     const libre = (x0, y0, x1, y1) => x0 >= 6 && x1 <= W - 6 && y0 >= top && y1 <= bot && !cajas.some(k => x0 < k[2] && x1 > k[0] && y0 < k[3] && y1 > k[1]);
     for (const { p, x, y } of orden) {
-      let on = visible && x > 4 && x < W - 4 && y > top && y < bot;
+      let on = visible && (!solo || p.o.id === solo) && x > 32 && x < W - 32 && y > top && y < bot;   // un punto en el borde no arrastra su rótulo
       let sitio = null;
       if (on) {
         if (!p.w) { p.w = p.rot.offsetWidth; p.h = p.rot.offsetHeight; }
@@ -446,10 +448,30 @@ void main(){
     $('.pf-linea', pfSvg).setAttribute('d', linea);
     $('.pf-area', pfSvg).setAttribute('d', `${linea}L${X(kmMax)},${h - 18}L${X(0)},${h - 18}Z`);
     const g = $('.pf-campos', pfSvg); g.innerHTML = '';
-    for (const [id, k] of Object.entries(P.campos)) {
-      const m = P.cotas[id], x = X(k), y = Y(m), der = x > w * .8, abajo = id === 'C2';
-      g.insertAdjacentHTML('beforeend',
-        `<line x1="${x}" y1="${y}" x2="${x}" y2="${h - 18}"/><circle cx="${x}" cy="${y}" r="3"/><text x="${der || abajo ? x - 7 : x + 7}" y="${abajo ? y + 17 : y - 9}" text-anchor="${der || abajo ? 'end' : 'start'}">${id === 'Cima' ? 'cima' : id} · ${miles(m)}</text>`);
+    // los rótulos de los campos buscan hueco: arriba o abajo, a un lado o al otro, sin pisarse entre ellos ni salirse
+    // (en pantalla angosta el C1 y el C2 quedan muy juntos)
+    const ns = 'http://www.w3.org/2000/svg', puestos = [];
+    const choca = (a, b) => a[0] < b[2] + 3 && a[2] > b[0] - 3 && a[1] < b[3] + 2 && a[3] > b[1] - 2;
+    const orden = Object.entries(P.campos).sort((a, b) => (b[0] === 'Cima') - (a[0] === 'Cima'));   // la cima, primero
+    for (const [id, k] of orden) {
+      const m = P.cotas[id], x = X(k), y = Y(m);
+      g.insertAdjacentHTML('beforeend', `<line x1="${x}" y1="${y}" x2="${x}" y2="${h - 18}"/><circle cx="${x}" cy="${y}" r="3"/>`);
+      const t = D.createElementNS(ns, 'text'); t.textContent = `${id === 'Cima' ? 'cima' : id} · ${miles(m)}`; g.appendChild(t);
+      const tw = t.getBBox().width || t.textContent.length * 6.8, th = 11;   // sin pintar aún, se estima
+      // el perfil sube hacia la derecha: arriba a la izquierda y abajo a la derecha del punto no se cruza con la línea
+      const cand = [[x - 7, y - 9, 'end'], [x + 7, y + 17, 'start'], [x - 7, y - 24, 'end'], [x + 7, y + 32, 'start'],
+        [x + 7, y - 9, 'start'], [x - 7, y + 17, 'end'], [x + 7, y - 24, 'start'], [x - 7, y + 32, 'end']];
+      // la primera que quepa sin pisar a nadie; si ninguna, la que menos pise sin salirse
+      let elegido = null, caja = null, menos = 1e9;
+      for (const c of cand) {
+        const x0 = c[2] === 'start' ? c[0] : c[0] - tw, b = [x0, c[1] - th, x0 + tw, c[1] + 2];
+        if (b[0] < 0 || b[2] > w || b[1] < 0 || b[3] > h - 18) continue;
+        const pisa = puestos.reduce((sum, q) => sum + (choca(b, q) ? Math.max(0, Math.min(b[2], q[2]) - Math.max(b[0], q[0])) * Math.max(0, Math.min(b[3], q[3]) - Math.max(b[1], q[1])) + 1 : 0), 0);
+        if (pisa < menos) { menos = pisa; elegido = c; caja = b; if (!pisa) break; }
+      }
+      if (!elegido) { elegido = [x - 7, y - 9, 'end']; caja = [x - 7 - tw, y - 20, x - 7, y - 7]; }
+      puestos.push(caja);
+      t.setAttribute('x', elegido[0]); t.setAttribute('y', elegido[1]); t.setAttribute('text-anchor', elegido[2]);
     }
     pfUltimo = -1;
   }
@@ -731,7 +753,10 @@ void main(){
 
     // marcas y ruta: solo con la lámina asentada
     const asentada = t > .97 && intro >= 1;
-    colocarPines(B, rB, asentada && (B.sale > .22 || !B.cab) && !SIN_PINES.has(B.id));
+    // en la ruta los rótulos no esperan a que se vaya el título (la cámara arranca en el campo base, que tiene que verse
+    // con su nombre): esquivan el título como cualquier otro bloque
+    const conTitulo = !(B.sale > .22 || !B.cab);
+    colocarPines(B, rB, asentada && (!conTitulo || (B.ruta && rp > 0)) && !SIN_PINES.has(B.id), conTitulo ? 'CBA' : null);
     dibujarRuta(B.lam, rB, rpCab, B.ruta ? clamp((t - .9) * 10) : 0);
     if (B.id === 'ruta') moverPerfil(rpCab);
     if (luzRasante) { const c2 = caps.find(c => c.id === 'c2'); if (c2) luzRasante((ys - (c2.top - .5 * H)) / (c2.alto * .9)); }

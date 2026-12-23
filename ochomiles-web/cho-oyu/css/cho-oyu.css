@@ -80,7 +80,7 @@ a { color: var(--color-diosa-turquesa); }
 
 /* ---------------------------------------------------------------- capítulos */
 main { position: relative; z-index: 5; }
-.cap { position: relative; min-height: 150vh; padding: 22vh max(20px, 6vw) 30vh; }
+.cap { position: relative; min-height: 150vh; padding: 22vh max(20px, 6vw) 30vh; overflow-x: clip; }   /* el título que se va (4vw a la derecha) no abre scroll horizontal */
 .cap[data-ruta] { min-height: 300vh; }
 .cab-cap { position: sticky; top: 14vh; max-width: 1100px; margin-bottom: 18vh; display: grid; gap: 6px; text-shadow: var(--sombra-texto-sobre-lamina); z-index: 1; pointer-events: none;
   opacity: calc(1 - var(--sale, 0) * .9); transform: translateX(calc(var(--sale, 0) * 4vw)); filter: blur(calc(var(--sale, 0) * 5px)); }
