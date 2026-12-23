@@ -81,6 +81,10 @@ de 5120 × 2880 tarda de 4 a 5 minutos con 4 núcleos y cabe en 15 GB de RAM.
 | VII | co_07_cumbre | Cumbre | 28.098 N, 86.661 E · 8 188 m | ESE (111°) | media mañana |
 | VIII | co_08_ruta | La ruta normal (solo web) | 28.152 N, 86.533 E · 9 800 m, en el aire al ONO | ESE (112°) | tarde |
 
+La VIII se repintó en diciembre de 2026 con más lienzo: campo de 67° (antes 52°) y horizonte en el 8,6 % del alto
+(antes 14 %), para que el Campo Base Avanzado, que caía por debajo del borde, quede entero al 85 % del alto. Tras
+repintarla hay que regenerar `datos/proyecciones.json` (`herramientas/proyectar.py`) y los `data-foco` del capítulo.
+
 **Reencuadrar.** Cada escena es un diccionario en `escenas.py`:
 
 - `rumbo`, `hfov` y `cy` (fila del horizonte) fijan el encuadre;

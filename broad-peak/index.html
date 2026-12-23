@@ -44,7 +44,7 @@ a{color:inherit}
 /* ---------- escenario fijo ---------- */
 .escenario{position:fixed; inset:0; z-index:0; background:var(--grava); overflow:hidden}
 .escenario canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
-.escenario .dom-lam{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transform-origin:50% 50%; will-change:opacity,transform}
+.escenario .dom-lam{position:absolute; left:0; top:0; width:100%; height:100%; max-width:none; object-fit:fill; opacity:0; transform-origin:50% 50%; will-change:opacity,transform}
 .capa-trazo{position:fixed; inset:0; z-index:1; pointer-events:none; width:100%; height:100%}
 .cotas{position:fixed; inset:0; z-index:2; pointer-events:none; overflow:hidden}
 .cota{position:absolute; left:0; top:0; opacity:0; will-change:transform,opacity}
@@ -83,7 +83,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 .indice a[aria-current="true"]{color:var(--nieve)}
 .indice a[aria-current="true"]::after{right:0}
 .capitulo-movil{display:none; color:var(--hielo)}
-@media (max-width:1080px){ .indice{display:none} .capitulo-movil{display:block} }
+@media (max-width:1359px){ .indice{display:none} .capitulo-movil{display:block} }   /* con la vuelta a la antesala, el índice completo cabe desde 1360 px */
 
 .altimetro{position:fixed; right:max(18px, env(safe-area-inset-right,0px)); top:50%; transform:translateY(-50%); z-index:7; width:58px; height:min(52vh,460px);
   pointer-events:none; display:grid; grid-template-rows:1fr auto; grid-template-columns:minmax(0,1fr)}
@@ -1427,6 +1427,11 @@ function fotograma(t) {
       if (i < 0) { img.style.opacity = 0; continue; }
       const e = E[i], z = e.z;
       img.style.opacity = pesos[i];
+      // La lámina entera, no solo el recorte de pantalla que deja object-fit: cover (por eso salían bandas negras al
+      // acercarse la cámara a un borde): mide lo que mide a zoom 1 y se centra en la pantalla.
+      const W1 = VW / (e.fw * z), H1 = VH / (e.fh * z);
+      img.style.width = W1.toFixed(1) + 'px'; img.style.height = H1.toFixed(1) + 'px';
+      img.style.left = ((VW - W1) / 2).toFixed(1) + 'px'; img.style.top = ((VH - H1) / 2).toFixed(1) + 'px';
       img.style.transform = `translate3d(${(-(e.cx - .5) / e.fw * VW).toFixed(1)}px,${(-(e.cy - .5) / e.fh * VH).toFixed(1)}px,0) scale(${z.toFixed(3)})`;
     }
   }

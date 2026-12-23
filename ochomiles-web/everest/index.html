@@ -458,7 +458,7 @@ html.js .palabras:not(.visto) .w > span { transform: translateY(105%); }
 .perfil .info-p { position: absolute; pointer-events: none; transform: translate(-50%, -120%); background: var(--lapis-prof); border: 1px solid var(--linea); padding: .2rem .45rem; font-size: .72rem; white-space: nowrap; border-radius: 2px; opacity: 0; transition: opacity .15s; }
 .perfil .info-p.on { opacity: 1; }
 @media (max-width: 999px) {
-  .perfil { top: calc(env(safe-area-inset-top, 0px) + var(--cab) + 4px); bottom: auto; left: var(--gut-i); right: auto; width: calc(100vw - 32px); padding: .5rem .7rem .3rem; }
+  .perfil { top: calc(env(safe-area-inset-top, 0px) + var(--cab) + 4px); bottom: auto; left: var(--gut-i); right: auto; width: min(calc(100vw - 32px), 460px); padding: .5rem .7rem .3rem; box-sizing: border-box; }
 }
 .tramo { max-width: 30rem; }
 .tramo .marca-tramo { display: inline-flex; align-items: center; gap: .55rem; }
@@ -683,7 +683,7 @@ html.js .macizo:not(.visto) .barra-m { transform: scaleX(0); }
     <div class="prosa">
       <span class="etiqueta">Geología</span>
       <h2 class="palabras">Un fondo de mar a 8 800 metros</h2>
-      <p>La roca de la cima es caliza del Ordovícico, de unos 470 millones de años, con fósiles de trilobites, crinoideos y braquiópodos. El techo del mundo fue el lecho del océano Tetis.</p>
+      <p>La roca de la cima es caliza del Ordovícico, de unos 470 millones de años, con fósiles de trilobites, crinoideos y braquiópodos. El techo del mundo fue el lecho de un mar cálido y poco profundo.</p>
       <p>Debajo asoma la Banda Amarilla, un mármol ocre que se cruza camino del Collado Sur. La India sigue empujando hacia el norte unos cuatro centímetros al año, y la montaña aún gana unos milímetros de altura en ese tiempo.</p>
     </div>
   </div>
@@ -1840,8 +1840,8 @@ html.js .macizo:not(.visto) .barra-m { transform: scaleX(0); }
       sombraLado.style.setProperty('--lado-o', lado === 'no' ? '.55' : '1');
     } else { sombraLado.style.setProperty('--lado-o', '0'); }
 
-    // altímetro
-    altimetro(lerp(A.alt, B.alt, mix), dom.activo.lugar);
+    // altímetro (en la ruta sigue a la cabeza del trazado: más abajo)
+    var altCuadro = lerp(A.alt, B.alt, mix), lugarCuadro = dom.activo.lugar;
 
     // viento
     var va = VIENTO[gA.escena], vb = VIENTO[nombreB] || va;
@@ -1871,9 +1871,13 @@ html.js .macizo:not(.visto) .barra-m { transform: scaleX(0); }
       pAlt.textContent = fmt(cota, Math.abs(cota - 8848.86) < .01 ? 2 : 0) + ' m';
       pKm.textContent = 'km ' + fmt(q.km, 1) + ' de ' + fmt(total, 1);
       pO2.textContent = Math.round(o2(cota));
+      // el altímetro sube con la ruta, de campo en campo, en vez de quedarse en el campo base
+      altCuadro = lerp(altCuadro, cota, pesoRuta);
+      if (pesoRuta > .5) { lugarCuadro = pLugar.textContent; }
     } else {
       svgRuta.style.opacity = 0; escalador.classList.remove('on');
     }
+    altimetro(altCuadro, lugarCuadro);
     var verPerfil = pesoRuta > .7;
     if (verPerfil !== perfilOn) { perfilOn = verPerfil; perfilEl.classList.toggle('on', verPerfil); }
 

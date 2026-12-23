@@ -228,11 +228,13 @@ function encuadre(z, fx, fy, caja = TODA, mg = [0, 0, 0, 0]) {
 }
 // la ruta, de hito en hito: la cámara se acerca a cada campo mientras se lee su ficha y viaja al siguiente con el
 // trazo; con la última ficha se abre a la ruta entera
+const perfilRuta = $('#perfil');
 function camaraRuta(c, T) {
   const cfg = GRUPOS.ruta;
   if (!cfg.L || !cfg.hitos || c.pines !== 'ruta') return T;
-  const Rr = avance(pasosRuta, scrollY, 1), pts = cfg.L.ruta;
-  if (Rr <= 0) return T;
+  // la cámara llega al CBA con su tablón (el primero) y desde ahí sigue a la cabeza del trazo
+  const Rr = avance(pasosRuta, scrollY, 1), R0 = avance(pasosRuta, scrollY, 0) - Rr, pts = cfg.L.ruta;
+  if (R0 <= 0 && Rr <= 0) return T;
   const hasta = rutaHasta(cfg, Rr), k = Math.min(pts.length - 2, Math.floor(hasta)), f = hasta - k;
   const u = lerp(pts[k][0], pts[k + 1][0], f), v = lerp(pts[k][1], pts[k + 1][1], f);
   if (!cfg.caja) {
@@ -240,10 +242,13 @@ function camaraRuta(c, T) {
     const us = dentro.map(q => q[0]), vs = dentro.map(q => q[1]);
     cfg.caja = [Math.min(...us) - .04, Math.min(...vs) - .06, Math.max(...us) + .04, Math.max(...vs) + .02].map(x => clamp(x));
   }
-  const mg = margenes(c), zf = ORI === 'v' ? 1.25 : 1.6;
+  const mg = margenes(c).slice(), zf = ORI === 'v' ? 1.25 : 1.6;
+  // el perfil de la ruta ocupa el pie de la pantalla: la cabeza del trazo se queda por encima de él
+  const pf = perfilRuta && perfilRuta.getBoundingClientRect();
+  if (pf && pf.height && pf.top < VH && pf.bottom > 0) mg[2] = Math.max(mg[2], VH - pf.top + 10);
   const F = encuadre(zf, u, v, [u - .02, v - .03, u + .02, v + .02], mg);
   const A = encuadre(1, (cfg.caja[0] + cfg.caja[2]) / 2, (cfg.caja[1] + cfg.caja[3]) / 2, cfg.caja, mg);
-  const ent = reducido ? 1 : suave(clamp(Rr / .6)), sal = suave(clamp((Rr - 5.4) / .6));
+  const ent = reducido ? 1 : suave(clamp(Math.max(R0, Rr / .6))), sal = suave(clamp((Rr - 5.4) / .6));
   return T.map((x, i) => lerp(lerp(x, F[i], ent), A[i], sal));
 }
 const aPantalla = (T, u, v) => [(u - T[0]) / T[2] * VW, (v - T[1]) / T[3] * VH];
@@ -391,7 +396,9 @@ function escalonar(lista) {
     if (dx !== m.dx) { m.dx = dx; m.el.style.setProperty('--dx', dx + 'px'); }
     const x0 = xc - m.ancho / 2 - 6, x1 = xc + m.ancho / 2 + 6;
     let sitio = null;
-    const puntoLibre = !obst.slice(2).some(c => m.x > c[0] && m.x < c[2] && m.y > c[1] && m.y < c[3]);
+    // si el punto se sale de la pantalla (la cámara ya subió tras la cabeza del trazo), el rótulo se retira con él
+    const enPantalla = m.x > 32 && m.x < der - 32 && m.y > barraH && m.y < VH - 6;
+    const puntoLibre = enPantalla && !obst.slice(2).some(c => m.x > c[0] && m.x < c[2] && m.y > c[1] && m.y < c[3]);
     if (puntoLibre) {
       for (const abajo of [false, true]) {
         for (let h = m.tipo === 'campo' ? 26 : 34; h < 240 && !sitio; h += 10) {
@@ -472,7 +479,7 @@ function actualizarMarcas() {
   capaMarcas.style.opacity = pleno;
   if (cfg && cfg.ruta && pleno > 0) { dibujarTrazo(cfg.L, S.TB, hasta); trazo.svg.style.opacity = pleno; }
   else trazo.svg.style.opacity = 0;
-  if (g === 'ruta') actualizarPerfil(Rr);
+  if (g === 'ruta') { actualizarPerfil(Rr); S.plenoRuta = pleno; }
 }
 
 // ------------------------------------------------------------------------------------------ perfil
@@ -509,6 +516,7 @@ function actualizarPerfil(Rr) {
   $('.hecho', perfil.svg).setAttribute('d', d);
   const p = $('.punto', perfil.svg); p.setAttribute('cx', PX(km)); p.setAttribute('cy', PY(z));
   perfil.dato.textContent = `${km.toFixed(1).replace('.', ',')} km · ${miles(z)} m`;
+  EST.altRuta = Math.max(5620, z);       // en la ruta, la cota de la mala sube con la cabeza del trazo
 }
 
 // ------------------------------------------------------------------------------------------ piezas colgadas: péndulo
@@ -583,11 +591,13 @@ function colocarCuentas() {
 }
 let altPrev = null;
 function actualizarMala() {
-  const a = EST.alt;
+  const a = EST.altRuta ? lerp(EST.alt, EST.altRuta, EST.plenoRuta || 0) : EST.alt;
   cotaEl.style.setProperty('--y', ((ALT1 - a) / (ALT1 - ALT0) * 100).toFixed(2) + '%');
   cotaEl.style.setProperty('--x', ((a - ALT0) / (ALT1 - ALT0) * 100).toFixed(2) + '%');
   // de camino, la cota corre de diez en diez; al llegar, se para en la del capítulo (8 027, no 8 030)
-  const ver = Math.abs(a - EST.E.alt) < 6 ? EST.E.alt : Math.round(a / 10) * 10;
+  // (también en la ruta: al pasar por un campo o por la cima, la cota es la suya)
+  const parada = [EST.E.alt, ...cuentas.map(li => +li.dataset.alt)].find(v => Math.abs(a - v) < 6);
+  const ver = parada !== undefined ? parada : Math.round(a / 10) * 10;
   if (String(ver) !== cotaEl.dataset.v) { cotaEl.dataset.v = ver; cotaEl.firstChild.textContent = miles(ver); }
   for (const li of cuentas) {
     const b = +li.dataset.alt;

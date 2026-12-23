@@ -234,7 +234,10 @@ ESCENAS['ruta'] = dict(
     texto='La vertiente tibetana desde el aire: la arista noroeste del Campo 1, la barrera de hielo, las palas del '
           'Campo 2 y del Campo 3, la banda amarilla y la meseta cimera; detrás, en fila, el Everest, el Lhotse y el '
           'Makalu.',
-    xy=(-12500.0, 6000.0), z_abs=9800.0, rumbo=112.0, hfov=52.0, cy=0.14, dlod=60000.0,
+    # más lienzo (como en el Dhaulagiri): el campo abierto de 52° a 67° y el horizonte más alto (0,14 → 0,086) para que
+    # el Campo Base Avanzado, que caía un 18 % por debajo del borde, quede entero al 85 % del alto, y el Everest, el
+    # Lhotse y el Makalu sigan en la fila del fondo, al 12 %
+    xy=(-12500.0, 6000.0), z_abs=9800.0, rumbo=112.0, hfov=67.0, cy=0.086, dlod=60000.0,
     sol=(240.0, 30.0), paleta='dorada', cielo='dorada', acabado='dia', cielo_E=12.0, bruma_D=140000.0,
     resplandor=(255, 230, 196), resplandor_k=0.14, linea_firn=5800.0, nieve_sesgo=11.0, cirros=0.12,
     bump=0.4, bruma_valle=0.06, intensidad_luz=1.2, objetos=[])

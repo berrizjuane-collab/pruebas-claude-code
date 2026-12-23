@@ -522,7 +522,7 @@ function colocar(lista) {
       if (r[1] < barraH + 2 || r[3] > VH - 6) continue;
       if (libre(r)) { elegido = [h, b, r]; break; }
     }
-    const fuera = m.x < -4 || m.x > VW + 4 || m.y < barraH || m.y > VH;
+    const fuera = m.x < 32 || m.x > VW - 32 || m.y < barraH || m.y > VH - 6;   // un punto en el mismo borde no arrastra su rótulo
     const tapado = fuera || !elegido || (!rasgo && obs.some(o => toca([m.x - 5, m.y - 5, m.x + 5, m.y + 5], o)));
     if (elegido && !tapado) {
       cajas.push(elegido[2]);
@@ -681,8 +681,10 @@ function actualizarAltimetro() {
   const a = EST.altRuta ? lerp(EST.alt, EST.altRuta, EST.plenoRuta || 0) : EST.alt;
   cotaEl.style.setProperty('--y', ((ALT1 - a) / (ALT1 - ALT0) * 100).toFixed(2) + '%');
   cotaEl.style.setProperty('--x', ((a - ALT0) / (ALT1 - ALT0) * 100).toFixed(2) + '%');
-  const txt = miles(a / 10) === miles(altPrev / 10) ? null : miles(Math.round(a / 10) * 10);
-  if (txt) cotaEl.firstChild.textContent = txt;
+  // de camino corre de diez en diez; al pasar por un campo o por la cima (también en la ruta), marca la suya: 8 167
+  const parada = [EST.E.alt, ...campanas.map(li => +li.dataset.alt)].find(v => Math.abs(a - v) < 6);
+  const ver = parada !== undefined ? parada : Math.round(a / 10) * 10;
+  if (String(ver) !== cotaEl.dataset.v) { cotaEl.dataset.v = ver; cotaEl.firstChild.textContent = miles(ver); }
   for (const li of campanas) {
     const b = +li.dataset.alt;
     const pasada = a >= b - 15;

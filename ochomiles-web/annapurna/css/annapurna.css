@@ -41,6 +41,9 @@ img, svg { max-width: 100%; }
 @supports (height: 100lvh) { .escenario { height: 100lvh; } }
 .escenario__capas, .escenario__lienzo, .escenario__aire, .escenario__velo {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Sin WebGL las pinturas son <img> con z-index 1 y 2: la capa las encierra (z-index 0) para que el aire, la ruta
+   del mapa y el velo sigan encima, en el mismo orden que con WebGL. */
+.escenario__capas { z-index: 0; }
 .escenario__capas img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; opacity: 0; }
 /* El velo de la marca: Tinta de noche arriba, nada a la altura de la cumbre. */
 .escenario__velo { background: var(--velo); opacity: var(--velo-o, 0); transition: opacity 1s ease; }
@@ -121,6 +124,11 @@ main { position: relative; z-index: 1; }
   transform: scaleX(var(--avance, 0)); }
 .sin-js .cabecera { position: absolute; }
 
+/* Con la vuelta a la antesala, el menú completo solo cabe en una línea desde 1280 px: por debajo, el botón «Índice». */
+@media (max-width: 1279px) {
+  .cabecera__nav { display: none; }
+  .cabecera__menu { display: block; }
+}
 @media (max-width: 900px) {
   .cabecera__nav { display: none; }
   .cabecera__menu { display: block; }

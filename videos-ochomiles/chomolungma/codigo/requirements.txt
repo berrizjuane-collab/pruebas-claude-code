@@ -6,3 +6,6 @@ tifffile
 imagecodecs
 soundfile
 mido
+opencv-python-headless
+bpy
+contourpy
