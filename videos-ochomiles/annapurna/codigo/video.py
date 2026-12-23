@@ -59,6 +59,19 @@ def recorre(k, quiero=None, graba=None):
         s.est.guarda(os.path.join(MONT, k + '_fin.npz'))
 
 
+def junta(sale, mbps=8.0):
+    """une las escenas, pone la música y cierra el archivo por debajo de 100 MB"""
+    lista = os.path.join(MONT, 'lista.txt')
+    with open(lista, 'w') as h:
+        h.writelines(f"file '{os.path.abspath(os.path.join(MONT, k + '.mkv'))}'\n" for k in ORDEN)
+    x = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lista]
+    c = ['-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-b:v', f'{mbps}M', '-maxrate', f'{2.6 * mbps}M', '-bufsize', f'{4 * mbps}M', '-x264-params', 'aq-mode=3:deblock=-1,-1',
+         '-pix_fmt', 'yuv420p', '-r', str(FPS), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-passlogfile', os.path.join(MONT, 'pasada')]
+    subprocess.run(x + c + ['-pass', '1', '-an', '-f', 'null', '/dev/null'], check=True)
+    subprocess.run(x + ['-i', os.path.join(MONT, '..', 'musica.wav')] + c + ['-pass', '2', '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k', '-t', str(DURACION), '-movflags', '+faststart',
+                   '-metadata', 'title=Annapurna, la diosa de la abundancia', '-metadata', 'language=spa', '-metadata', 'comment=' + letras.ATRIBUCION, sale], check=True)
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'escena':
         k = sys.argv[2]
@@ -69,6 +82,14 @@ if __name__ == '__main__':
         p.stdin.close()
         p.wait()
         print('fin', flush=True)
+    elif sys.argv[1] == 'fin':                                           # solo el lienzo final de cada escena, sin revelar fotogramas
+        for k in sys.argv[2:] or ORDEN:
+            s = abre(k)
+            s.paso(-99.0, 99.0)
+            s.est.guarda(os.path.join(MONT, k + '_fin.npz'))
+            print(k, flush=True)
+    elif sys.argv[1] == 'junta':
+        junta(sys.argv[2])
     elif sys.argv[1] == 'mira':
         k = sys.argv[2]
         q = sorted({round((T[k][0] + float(x)) * FPS) for x in sys.argv[3:]})

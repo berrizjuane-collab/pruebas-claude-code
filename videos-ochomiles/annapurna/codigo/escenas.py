@@ -80,16 +80,66 @@ class Viento:
         return haz(P, self.w[k] * np.sin(np.pi * q) ** 0.7, self.c[k], sem=k * 97 + 5, seco=0.6)
 
 
+class Desprende:
+    """trazos del cuadro que pierden agarre: se despegan en s0, caen (o se los lleva algo) y se gastan. tope: hasta cuándo se ven en cada sitio"""
+
+    def __init__(self, A, s0, vida, va, giro=2.4, estira=0.8, fin=0.25, tope=None, color=None, seed=0):
+        g = rng(seed)
+        self.P, self.w, self.c = A
+        n = len(self.w)
+        self.s0, self.vida, self.va, self.tope = np.asarray(s0), vida, va, tope
+        self.om, self.m, self.estira, self.fin, self.color = g.normal(0, giro, n), g.uniform(0.8, 1.25, n), estira, fin, color
+
+    def en(self, t):
+        s = t - self.s0
+        k = np.flatnonzero((s > 0) & (s < self.vida))
+        if not len(k):
+            return None
+        z, ce = s[k], self.P[k, self.P.shape[1] // 2]
+        a = self.om[k] * z ** 1.4
+        q = self.P[k] - ce[:, None]
+        q = np.stack([q[..., 0] * np.cos(a)[:, None] - q[..., 1] * np.sin(a)[:, None], q[..., 0] * np.sin(a)[:, None] + q[..., 1] * np.cos(a)[:, None]], -1)
+        d = ce + self.va(z, self.m[k]) * U
+        w = self.w[k] * (1 - (1 - self.fin) * z / self.vida)
+        w = w * smooth(self.vida, self.vida - 0.12, z)
+        if self.tope is not None:
+            w = w * np.clip((self.tope(d[:, 0] / W, d[:, 1] / H) - t) / 0.12, 0, 1)
+        v = w > 0.4
+        c = self.c[k]
+        if self.color is not None:
+            c = c + (np.asarray(self.color, F32) - c) * smooth(0.1, 0.7, z / self.vida)[:, None]
+        return haz((q * (1 + self.estira * z)[:, None, None] + d[:, None])[v], w[v], c[v], sem=k[v] * 13 + 1, seco=0.5)
+
+
+def hasta(r, n):
+    """los n primeros trazos de un registro"""
+    return {k: (v if k == 'P' else v[:n]) for k, v in r.items()}
+
+
 class Escena:
     ant = 0.0
 
     def __init__(self, est):
-        self.est, self.actos, self.vuelos = est, [], []
+        self.est, self.actos, self.vuelos, self.cortes = est, [], [], []
         self.prepara()
 
     def paso(self, t0, t1):
-        for a in self.actos:
-            a.cae(self.est, t0, t1)
+        """avanza de fotograma en fotograma, aunque se le pida un salto: así el lienzo sale idéntico se mire lo que se mire"""
+        v = [a.t for a in self.actos if len(a.t)]
+        lo, hi = min(x[0] for x in v), max(x[-1] for x in v)
+        i0, i1 = int(np.floor(max(t0, lo - 0.1) * FPS + 0.5)), int(np.floor(min(t1, hi + 0.1) * FPS + 0.5))
+        antes = t0
+        for i in range(i0 + 1, i1 + 1):
+            t = i / FPS
+            for tc, ac in self.cortes:                                 # dentro de una escena también puede empezar otro cuadro, con su grano
+                if antes < tc <= t:
+                    self.est.acabado(ac)
+            for a in self.actos:
+                a.cae(self.est, antes, t)
+            antes = t
+        if t1 > hi:
+            for a in self.actos:
+                a.cae(self.est, antes, t1)
 
     def encima(self, t):
         return [v.en(t) for v in self.vuelos]
@@ -446,7 +496,7 @@ class Guantes(Escena):
             pl = np.where(pl == 7, 2, pl).astype(np.uint8)
             return T, reg, rumbo, pl, cam, ac, np.where(I == 4, 6, I)
         L = Lamina('guantes', hace('guantes'), lambda: lienzo(W, H), cambia=sin)
-        G = Lamina('guantes_solos', hace('guantes'), lambda: lienzo(W, H), solo=lambda I: cv2.dilate((I == 4).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
+        G = Lamina('guantes_solos', hace('guantes'), lambda: lienzo(W, H), solo=lambda I: I == 4)
         e.acabado(L.ac)
         # la nieve de la cumbre no agarra: se despega y cae
         n = 3400
@@ -454,7 +504,6 @@ class Guantes(Escena):
         P, w, c = arranca(A, n, ancho=21, largo=110, seed=21)
         v = P[:, 3, 1] / H
         self.s0 = -0.02 + 0.95 * g.random(n) ** 1.3 * (0.45 + 0.55 * (1 - v)) + 0.0
-        self.S = P, w, c, g.normal(0, 2.4, n), g.uniform(0.8, 1.25, n)
         co = centros(dict(P=o[0].reshape(-1, 2), ini=np.arange(len(o[1])) * 5, cnt=np.full(len(o[1]), 5)))
         to = 0.02 + 0.80 * g.random(len(co)) ** 1.2 * (0.45 + 0.55 * (1 - co[:, 1] / H))
         self.actos = [Acto(haz(*o, seco=0.5), to)]
@@ -463,6 +512,7 @@ class Guantes(Escena):
         def campo(u, v):
             d = np.min(np.hypot((np.asarray(u)[:, None] - x[None, :, 0] / W) * 1.6, np.asarray(v)[:, None] - x[None, :, 1] / H) + np.linspace(0, 0.35, 40), 1)
             return 0.62 + 0.95 * d
+        self.vuelos.append(Desprende((P, w, c), self.s0, 0.95, lambda z, m: np.stack([-190 * z - 500 * z ** 2, 60 * z + 1500 * m * z ** 2.2], -1), tope=lambda u, v: campo(u, v) + 0.10, seed=31))
         tau = frente(L.r, campo, cola=0.9)
         self.actos.append(Acto(L.r, tau))
         b = centros(L.r)[:L.n1]
@@ -470,16 +520,19 @@ class Guantes(Escena):
         pa = b + np.c_[0.35 * h, -h]
         A2 = arranca(A, L.n1, pos=np.clip(pa, 1, (W - 2, H - 2)), ancho=13, largo=60, seed=22)
         A2 = (A2[0] + (pa - np.clip(pa, 1, (W - 2, H - 2)))[:, None]).astype(F32), A2[1], np.clip(L.r['c0'][:L.n1] * 0.9 + 14, 0, 255)
-        self.primera(L, tau, 0.38, A2, lambda k, q, a, b: a + (b - a) * q[:, None], ease=lambda q: q ** 2.0, estela=1.1)
+        self.primera(L, tau, 0.38, A2, lambda k, q, a, b: a + (b - a) * q[:, None], ease=lambda q: np.maximum(q, 0) ** 2.0, estela=1.1)
         # los dos guantes, cada uno con sus trazos
         r = G.r
         c = centros(r)
         self.g = []
         for a, b_, ce in ((0, 0.19 * W, (230, 826)), (0.19 * W, W, (521, 860))):
-            q = (c[:, 0] >= a) & (c[:, 0] < b_)
+            q = (c[:, 0] >= a) & (c[:, 0] < b_) & (lum(r['c0']) < 118) & (r['c0'][:, 0] > r['c0'][:, 2] - 6)      # el pincel del borde recogió nieve: fuera
             k = elige(r, q)
             k['masc'][:] = 0
             self.g.append((k, np.array(ce, float)))
+        self.fin = T['guantes'][1] - T['guantes'][0] - 0.36                       # aquí acaba su escena: los guantes se quedan en el lienzo
+        for r in self.guantes(self.fin):
+            self.actos.append(Acto(r, np.full(len(r['cnt']), self.fin)))
         self.vuelos.append(Viento(420, lambda g, n: np.c_[g.uniform(0.0, 1.0, n) * W, g.uniform(0.3, 1.0, n) * H], lambda g, n, p: np.c_[g.uniform(-420, -160, n), g.uniform(20, 130, n)], (0.6, 1.5), 2.8, (236, 236, 242), 1.2, 4.7, 23, largo=0.05, turb=14))
 
     @staticmethod
@@ -489,19 +542,10 @@ class Guantes(Escena):
         return np.c_[560 - 330 * q, -120 + 946 * q ** 1.9]
 
     def encima(self, t):
-        P, w, c, om, m = self.S
-        s = t - self.s0
-        k = np.flatnonzero((s > 0) & (s < 0.95))
+        return super().encima(t) + (self.guantes(t) if t < self.fin else [])
+
+    def guantes(self, t):
         r = []
-        if len(k):
-            z = s[k]
-            d = np.stack([-190 * z - 500 * z ** 2, 60 * z + 1500 * m[k] * z ** 2.2], -1) * U
-            ce = P[k, 3]
-            a = om[k] * z ** 1.4
-            q = P[k] - ce[:, None]
-            q = np.stack([q[..., 0] * np.cos(a)[:, None] - q[..., 1] * np.sin(a)[:, None], q[..., 0] * np.sin(a)[:, None] + q[..., 1] * np.cos(a)[:, None]], -1)
-            r.append(haz(q * (1 + 0.8 * z)[:, None, None] + (ce + d)[:, None], w[k] * (1 - 0.75 * z / 0.95), c[k], sem=k * 13 + 1, seco=0.5))
-        r += super().encima(t)
         for i, (g, ce) in enumerate(self.g):
             t0 = 0.05 + 0.24 * i
             q = np.clip((t - t0) / self.CAIDA, 0, 1)
@@ -525,4 +569,588 @@ class Guantes(Escena):
         return r
 
 
-ESCENAS = dict(cuenco=Cuenco, montana=Montana, rios=Rios, shiva=Shiva, mapas=Mapas, cumbre=Cumbre, guantes=Guantes)
+def blanco():
+    ctx = Ctx(W, H, 1951)
+    u, v = ctx.uv()
+    r = np.hypot((u - 0.505) * 1.5, v - 0.15)
+    T_ = c_(238, 238, 236) + (c_(214, 220, 232) - c_(238, 238, 236)) * smooth(0.1, 1.1, r)[..., None] + ((ctx.fbm(4, 4) - 0.5) * 22)[..., None]
+    th = np.arctan2(v - 0.15, (u - 0.505) * W / H).astype(F32)
+    return ctx, T_, np.full((H, W), 1, np.uint8), th, np.zeros((H, W), np.uint8), {}, dict(k_tiza=0.0, k_hueco=0.10), np.zeros((H, W), int)
+
+
+def desnudo():
+    """el acabado del lienzo sin pintar: casi nada"""
+    return Lamina('blanco', blanco, lambda: lienzo_doble()).ac
+
+
+def lienzo_doble():
+    return np.repeat(np.repeat(lienzo(W, H), SS, 0), SS, 1).astype(F32)
+
+
+# ================================================================== 8 · la bajada
+def quebrada(pts, seed, amp=16, m=7, por=10):
+    """una línea rota, como rompe la nieve dura"""
+    g = rng(seed)
+    p = np.array(pts, float)
+    d = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+    n = int(d[-1] / por)
+    t = np.linspace(0, d[-1], n)
+    x = np.c_[np.interp(t, d, p[:, 0]), np.interp(t, d, p[:, 1])]
+    q = np.sort(g.random(n // 3)) * n
+    z = np.stack([np.interp(np.arange(n), q, g.normal(0, amp, len(q))) for _ in (0, 1)], -1)
+    return x + z * U
+
+
+class Bajada(Escena):
+    ant = 0.35
+    G, B, N = 2.25, 4.95, 6.95                                                       # la grieta, el blanco, la nada
+
+    def prepara(self):
+        e, g = self.est, rng(20)
+        A = e.limpio()
+        # ---- a) rompe por encima del hombre; las placas bajan enteras y al llegar son el alud
+        f = tramos(quebrada([(1945, 215), (1800, 238), (1650, 300), (1500, 306), (1385, 362)], 3))
+        n = len(f)
+        for k, (w, c, d) in enumerate(((15, (44, 58, 118), 0), (8, (26, 36, 84), 3), (6, (250, 244, 232), -9))):
+            self.actos.append(Acto(haz(f + (0, d * U), w * U, c, seco=0.35, sem=np.arange(n) * 7 + k), np.linspace(-0.33, -0.08, n) + 0.03 * k))
+        L = Lamina('alud', hace('alud'), lambda: e.C)
+        e.acabado(L.ac)
+        ce = np.c_[g.uniform(-0.05, 1.05, 90) * W, g.uniform(-0.05, 1.05, 90) * H]
+        s_ = lambda x, y: 0.72 * (1 - x / W) + 0.42 * y / H
+        c = centros(L.r)
+        j = np.concatenate([((c[i:i + 20000, None] - ce[None]) ** 2).sum(-1).argmin(1) for i in range(0, len(c), 20000)])
+        sc = s_(ce[:, 0], ce[:, 1]) + g.normal(0, 0.03, len(ce))
+        cielo = L.I[np.clip(c[:, 1].astype(int), 0, H - 1), np.clip(c[:, 0].astype(int), 0, W - 1)] == 0
+        t1 = 0.16 + 0.80 * sc[j]
+        tau = t1 + np.array([0, 0, .26, .42, .58, .72, .86, .95])[L.r['fase']] + g.normal(0, 0.018, len(c)) + 0.10 * g.random(len(c))
+        self.actos.append(Acto(L.r, tau))
+        n = L.n1
+        b = c[:n]
+        d = np.array((330, -205)) * U
+        pa = np.clip(b + d, 1, (W - 2, H - 2))
+        P, w, col = arranca(A, n, pos=pa, ancho=17, largo=60, seed=41)
+        P = P + (b + d - pa)[:, None]
+        cb = L.r['c0'][:n]
+        col = np.where((lum(col) < 120)[:, None], cb, col)                                   # solo baja nieve
+        self.primera(L, tau, 0.46, (P.astype(F32), w, col), lambda k, q, a, b: a + (b - a) * q[:, None], ease=lambda q: np.maximum(q, 0) ** 2.1, estela=0.25, alinea=0.0, color=(0.2, 1.0))
+        self.vuelos.append(Viento(900, lambda g, n: np.c_[g.uniform(-0.05, 0.75, n) * W, (0.42 + g.normal(0, 0.10, n)) * H], lambda g, n, p: np.c_[g.uniform(-420, -90, n), g.uniform(-190, 60, n)], (0.5, 1.4), 6.5, (222, 228, 244), 0.5, 1.9, 24, largo=0.05, turb=40))
+        alud = list(self.actos)
+
+        # ---- b) y caen: las paredes suben a los lados y se cierran
+        K = Lamina('grieta', hace('grieta'), self.con_todo(*alud))
+        self.cortes.append((self.G - 0.02, K.ac))
+        c = centros(K.r)
+        q = np.abs(c[:, 0] / W - 0.515) / 0.515
+        hom = (K.I[np.clip(c[:, 1].astype(int), 0, H - 1), np.clip(c[:, 0].astype(int), 0, W - 1)] > 0) & (K.I[np.clip(c[:, 1].astype(int), 0, H - 1), np.clip(c[:, 0].astype(int), 0, W - 1)] < 6)
+        tau = frente(K.r, lambda u, v: self.G + 0.02 + 0.52 * np.maximum(1 - q, 0) ** 0.8 + 0.16 * (1 - v) + 0.10 * hom, off={1: 0, 2: .16, 3: .30, 4: .46, 5: .62, 6: .78, 7: .9}, cola=0.45)
+        self.actos.append(Acto(K.r, tau))
+        n = K.n1
+        b = c[:n]
+        lado = np.sign(b[:, 0] - 0.515 * W)
+        h = g.uniform(620, 1150, n) * U
+        A2 = arranca(A, n, pos=np.clip(b, 1, (W - 2, H - 2)), ancho=16, largo=80, seed=42)
+        pa = b + np.c_[lado * 200 * U, h]
+        A2 = (A2[0] + (pa - b)[:, None]).astype(F32), A2[1], np.clip(c_(150, 166, 214) + g.normal(0, 22, (n, 1)), 0, 255).astype(F32)
+        self.primera(K, tau, 0.34, A2, lambda k, q, a, b: np.stack([a[:, 0] + (b[:, 0] - a[:, 0]) * q ** 2, a[:, 1] + (b[:, 1] - a[:, 1]) * q], -1), ease=lambda q: sale(q, 2.0), estela=1.2, color=(0.0, 0.6))
+        # el aliento de los dos
+        for x, y in ((0.408, 0.475), (0.552, 0.495)):
+            self.vuelos.append(Viento(46, lambda g, n, x=x, y=y: np.c_[g.normal(x, 0.004, n) * W, g.normal(y, 0.004, n) * H], lambda g, n, p: np.c_[g.normal(-14, 16, n), g.uniform(-66, -30, n)], (0.8, 1.5), 7.0, (128, 150, 190), 3.3, 4.5, int(x * 100), largo=0.10, turb=16))
+        # polvo de nieve que entra por la rendija
+        self.vuelos.append(Viento(150, lambda g, n: np.c_[g.normal(0.505, 0.02, n) * W, g.uniform(-0.05, 0.3, n) * H], lambda g, n, p: np.c_[g.normal(0, 26, n), g.uniform(50, 130, n)], (1.2, 2.4), 2.4, (214, 226, 240), 2.5, 4.2, 26, largo=0.03, turb=20))
+
+        # ---- c) el blanco sale de la rendija y se lo come todo
+        Z = Lamina('blanco', blanco, self.con_todo(*self.actos))
+        self.cortes.append((self.B - 0.30, Z.ac))
+        radio = lambda u, v: np.hypot((u - 0.505) * 1.5, np.maximum(np.abs(v - 0.12) - 0.10, 0) * 1.0)
+        tau = frente(Z.r, lambda u, v: self.B - 0.22 + 0.62 * np.clip(radio(u, v), 0, 1.2) ** 0.7, off={1: 0, 2: .14, 3: .26, 4: .36, 5: .46}, cola=0.25)
+        self.actos.append(Acto(Z.r, tau))
+        n = Z.n1
+        b = centros(Z.r)[:n]
+        pa = np.c_[(0.505 + g.normal(0, 0.012, n)) * W, g.uniform(-0.02, 0.22, n) * H]
+        A3 = arranca(A, n, pos=np.clip(pa, 1, (W - 2, H - 2)), ancho=9, largo=60, seed=43)
+        self.primera(Z, tau, 0.32, (A3[0], A3[1], np.clip(c_(246, 246, 242) + g.normal(0, 5, (n, 1)), 0, 255).astype(F32)), lambda k, q, a, b: a + (b - a) * q[:, None], ease=lambda q: sale(q, 1.8), estela=0.9, color=(0, 0.5))
+
+        # ---- d) la luz se retira y no queda nada: el lienzo sin pintar
+        P, w, c = barrido(34, seed=44)
+        m = P[:, 2] / (W, H)
+        ti = self.N - 0.05 + 0.75 * g.random(len(w)) ** 1.1 * (0.55 + 0.45 * np.abs(m[:, 0] - 0.5) * 2)
+        self.actos.append(Acto(haz(P, w, c, seco=0.45), ti))
+        n = 2600
+        P = np.c_[g.uniform(0, W, n), g.uniform(0, H, n)]
+        an = g.normal(-0.30, 0.16, n)
+        P = P[:, None] + np.linspace(-1, 1, 5)[None, :, None] * np.stack([np.cos(an), np.sin(an)], -1)[:, None] * g.uniform(24, 46, n)[:, None, None] * U
+        q = np.abs(P[:, 2, 0] / W - 0.5) * 2
+        s0 = self.N - 0.02 + 0.85 * g.random(n) * (0.55 + 0.45 * q)
+        self.vuelos.append(Desprende((P.astype(F32), np.full(n, 20 * U, F32), np.clip(c_(228, 230, 234) + g.normal(0, 9, (n, 1)), 0, 255).astype(F32)), s0, 1.25, lambda z, m: np.stack([-24 * z, 26 * z + 95 * m * z ** 2], -1), giro=0.3, estira=-0.72, fin=0.02, color=(120, 134, 172), seed=45))
+
+
+# ================================================================== 9 · la cara sur
+class Sur(Escena):
+    ant = 0.15
+    X = 0.552
+
+    @classmethod
+    def cuerda(cls, m=61):
+        s = np.linspace(0, 1, m)
+        return np.c_[cls.X * W + (7 * np.sin(5.1 * s + 0.6) + 4 * np.sin(13 * s)) * U, 1100 - 1125 * s]
+
+    def prepara(self):
+        e, g = self.est, rng(30)
+        L = Lamina('sur', hace('sur'), lambda: e.C)
+        e.acabado(L.ac)
+        c = centros(L.r)
+        fr = lambda u, v: 0.10 + 1.02 * (1 - v) + 0.10 * np.sin(9 * u) * (1 - v) + 0.20 * np.abs(u - 0.5)
+        tau = frente(L.r, fr, off={1: 0, 2: .22, 3: .40, 4: .60, 5: .82, 6: 1.0, 7: 1.2}, cola=0.9)
+        self.actos.append(Acto(L.r, tau))
+        n = L.n1
+        b = c[:n]
+        h = g.uniform(520, 1000, n) * U
+        pa = b + np.c_[g.normal(0, 16, n), h]
+        s = np.linspace(-1, 1, 7)[None, :, None] * np.array((0.0, 1.0)) * 46 * U
+        cb = L.r['c0'][:n]
+        A = (pa[:, None] + s).astype(F32), np.full(n, 11 * U, F32), np.clip(cb * 0.75 + c_(46, 48, 58), 0, 255)
+        self.primera(L, tau, 0.62, A, lambda k, q, a, b: a + (b - a) * q[:, None], ease=lambda q: vaiven(q, 2.4), estela=1.3, color=(0.2, 0.9))
+        # nieve suelta que arrastra el viento cara arriba
+        self.vuelos.append(Viento(420, lambda g, n: np.c_[g.uniform(0.05, 1.0, n) * W, g.uniform(0.25, 1.0, n) * H], lambda g, n, p: np.c_[g.normal(10, 26, n), g.uniform(-330, -120, n)], (0.6, 1.5), 2.6, (240, 236, 226), 0.9, 4.8, 33, largo=0.06, turb=12))
+
+    def encima(self, t):
+        r = super().encima(t)
+        q = float(vaiven(np.clip((t - 2.70) / 1.15, 0, 1), 1.8))                             # una cuerda fija, de abajo arriba, largo a largo
+        r.append(soga(self.cuerda(), 0, q))
+        return r
+
+
+def soga(L, a, b, w=6.0, c=(214, 186, 132)):
+    """una cuerda: el cuerpo, su sombra y la torsión"""
+    if b - a < 0.01:
+        return None
+    n = max(1, int(np.ceil((b - a) * 22)))
+    s = np.linspace(a, b, n + 1)
+    k = np.linspace(0, 1, len(L))
+    P = np.stack([np.stack([np.interp(np.linspace(max(a, x - 0.006), y, 7), k, L[:, i]) for i in (0, 1)], -1) for x, y in zip(s[:-1], s[1:])])
+    P = np.concatenate([P + (2.4 * U, 2.0 * U), P, P - (0.9 * U, 1.0 * U)])
+    ww = np.repeat([w, w, w * 0.34], n) * U
+    cc = np.repeat([(40, 38, 58), c, (250, 232, 196)], n, 0)
+    return haz(P, ww, cc, seco=0.25, sem=np.arange(3 * n) * 31 + 5)
+
+
+# ================================================================== 10 · las mujeres
+class Mujeres(Escena):
+    ant = 0.80
+    VAN = ((11, 4.75), (13, 5.12))
+
+    def prepara(self):
+        e, g = self.est, rng(40)
+        A = e.limpio()
+        _, T1, _, _, _, _, _, I1 = HACE['mujeres'](W, H)
+        g_ = lienzo(W, H)
+        hue = {i: I1 == i for i, _ in self.VAN}
+
+        L = Lamina('mujeres', hace('mujeres', quitan=True), lambda: e.C)
+        e.acabado(L.ac)
+        self.cordel = self.linea_cordel(I1)
+        # la cuerda gira; por donde pasa, lo vertical se vuelve horizontal
+        px = Sur.X * W
+        py = np.interp(px, self.cordel[:, 0], self.cordel[:, 1])
+        c = centros(L.r)
+        an = np.arctan2(c[:, 0] - px, -(c[:, 1] - py))                                     # 0 = arriba; crece hacia la derecha
+        an = np.mod(-an, np.pi)                                                            # la cuerda gira hacia la izquierda: 0 … π/2 la barre
+        q = an / (np.pi / 2)
+        gi = np.interp(np.clip(q, 0, 1), vaiven(np.linspace(0, 1, 80), 2.2), np.linspace(0, 1, 80))
+        base = np.where(q <= 1, -0.70 + 0.80 * gi, 0.12 + 0.42 * (2 - q))
+        I = L.I[np.clip(c[:, 1].astype(int), 0, H - 1), np.clip(c[:, 0].astype(int), 0, W - 1)]
+        prend = np.isin(I, (10, 12, 14))
+        ellas = (I > 0) & (I < 9)
+        base = np.where(prend, 0.10 + 0.55 * c[:, 0] / W, base)
+        base = np.where(ellas, 0.35 + 0.75 * (1 - c[:, 1] / H) + 0.45 * (c[:, 0] / W - 0.6), base)
+        base = np.where(I == 9, 1.75 + 0.45 * c[:, 0] / W, base)                           # la cuerda que gira sigue ahí hasta que el cuadro pinta la suya
+        off = np.array([0, 0, .20, .36, .54, .74, .95, 1.1])[L.r['fase']] * np.where(I == 9, 0.12, 1)
+        tau = base + off + g.normal(0, 0.025, len(c)) + 0.12 * g.random(len(c)) * (I != 9) + 0.55 * (L.r['fase'] >= 4) * (I != 9) * g.random(len(c)) ** 1.6
+        self.actos.append(Acto(L.r, tau))
+        n = L.n1
+        b = c[:n]
+        P, w, col = arranca(A, n, pos=np.clip(b, 1, (W - 2, H - 2)), ancho=13, largo=70, seed=51)
+        an = g.normal(np.pi / 2, 0.10, n)                                                  # todavía apuntan arriba
+        P = b[:, None] + np.linspace(-1, 1, 7)[None, :, None] * np.stack([np.cos(an), np.sin(an)], -1)[:, None] * 36 * U
+        self.primera(L, tau, 0.30, (P.astype(F32), w, col), lambda k, q, a, b: a + (b - a) * q[:, None], ease=lambda q: vaiven(q, 1.8), estela=0.0, alinea=0.0, color=(0.1, 1.0))
+        # las dos camisetas que se van, con sus propios trazos
+        S = Lamina('mujeres_dos', hace('mujeres'), lambda: np.repeat(np.repeat(np.where(np.isin(I1, (11, 13))[..., None], g_, np.clip(T1, 0, 255)), SS, 0), SS, 1).astype(F32), solo=lambda I: np.isin(I, (11, 13)))
+        cs = centros(S.r)
+        self.c = []
+        for i, sale_ in self.VAN:
+            y, x = np.nonzero(hue[i])
+            x0, x1, y0, y1 = x.min(), x.max(), y.min(), y.max()
+            k = elige(S.r, (cs[:, 0] > x0 - 12) & (cs[:, 0] < x1 + 12) & (cs[:, 1] > y0 - 12))
+            k['masc'][:] = 0
+            ta = 0.10 + 0.55 * x.mean() / W + np.linspace(0, 0.75, len(k['cnt']))
+            self.c.append((k, ta, sale_, (x0, x1, y0, y1)))
+        # empieza a nevar
+        self.vuelos.append(Viento(520, lambda g, n: np.c_[g.uniform(-0.2, 1.05, n) * W, g.uniform(-0.1, 0.8, n) * H], lambda g, n, p: np.c_[g.uniform(90, 330, n), g.uniform(70, 190, n)], (0.8, 1.9), 3.4, (238, 238, 240), 4.6, 6.9, 52, largo=0.022, turb=22))
+
+    @staticmethod
+    def linea_cordel(I):
+        m = cv2.morphologyEx((I == 9).astype(np.uint8), cv2.MORPH_OPEN, np.ones((1, 5), np.uint8))
+        x = np.arange(0, W, 6)
+        y = np.array([np.median(np.nonzero(m[:int(0.25 * H), i])[0]) if m[:int(0.25 * H), i].any() else np.nan for i in x])
+        k = ~np.isnan(y)
+        p = np.polyfit(x[k], y[k], 3)
+        q = np.abs(np.polyval(p, x) - y) < 8
+        p = np.polyfit(x[k & q], y[k & q], 5)
+        s = np.linspace(-20, W + 20, 61)
+        return np.c_[s, np.polyval(p, s)]
+
+    def encima(self, t):
+        r = super().encima(t)
+        if t < 2.35:
+            q = float(vaiven(np.clip((t + 0.74) / 0.80, 0, 1), 2.2))
+            a, b = Sur.cuerda()[::-1], self.cordel                                          # arriba → izquierda, abajo → derecha
+            px = np.array((Sur.X * W, np.interp(Sur.X * W, b[:, 0], b[:, 1])))
+            i = np.interp(np.linspace(0, 1, 61), [0, 0.5, 1], [0, np.argmin(np.abs(a[:, 1] - px[1])), 60])
+            a = np.c_[np.interp(i, np.arange(61), a[:, 0]), np.interp(i, np.arange(61), a[:, 1])]
+            i = np.interp(np.linspace(0, 1, 61), [0, 0.5, 1], [0, np.argmin(np.abs(b[:, 0] - px[0])), 60])
+            b = np.c_[np.interp(i, np.arange(61), b[:, 0]), np.interp(i, np.arange(61), b[:, 1])]
+            ra, rb = np.hypot(*(a - px).T), np.hypot(*(b - px).T)
+            si = np.where(np.arange(61) < 30.5, 1, -1)
+            ta, tb = np.arctan2(*(((a - px) * si[:, None])[:, ::-1].T)), np.arctan2(*(((b - px) * si[:, None])[:, ::-1].T))
+            tb = ta + np.mod(tb - ta + np.pi, 2 * np.pi) - np.pi
+            th, ra = ta + (tb - ta) * q, (ra + (rb - ra) * q) * (1 + 0.55 * np.sin(np.pi * q))
+            y = np.c_[np.cos(th), np.sin(th)] * (ra * si)[:, None]
+            la = np.linspace(-1, 1, 61)
+            y = y + np.c_[0 * la, 90 * U * np.sin(np.pi * q) * (la ** 2)]                    # el látigo: las puntas llegan tarde
+            r.append(soga(px + y, 0, 1, 6.0 - 1.4 * q))
+        for k, ta, ts, (x0, x1, y0, y1) in self.c:
+            n = int(np.searchsorted(ta, t))
+            if n and t < ts + 1.9:
+                r.append(hasta(mueve(k, lambda p: self.vuela(p, t - ts, x0, x1, y0, y1)) if t > ts - 0.9 else k, n))
+        return r
+
+    @staticmethod
+    def vuela(p, s, x0, x1, y0, y1):
+        """el viento la hincha, suelta una pinza, luego la otra, y se la lleva"""
+        an, al = x1 - x0, y1 - y0
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        u, v = (p[:, 0] - x0) / an, (p[:, 1] - y0) / al
+        inf = float(smooth(-0.9, 0.0, s))
+        x, y = p[:, 0].copy(), p[:, 1].copy()
+        # colgada: ondea desde la cuerda hacia abajo
+        w = v * inf
+        x += an * w * (0.30 * inf + 0.07 * np.sin(9 * s - 3.0 * v + 1.0))
+        y += -al * w * 0.05 * np.sin(11 * s - 4 * v + 2 * u)
+        if s > 0:
+            suelta = float(smooth(0, 0.45, s))
+            a = -0.95 * suelta * (1 - 0.35 * float(smooth(0.5, 1.4, s))) + 0.18 * np.sin(6.0 * s) * suelta
+            pl = 1 - 0.42 * suelta * (0.5 + 0.5 * np.sin(8.5 * s + 0.6))                       # gira sobre sí: se ve más estrecha
+            dx, dy = x - x0 - an * 0.86, y - y0                                               # pivota en la pinza que aguanta
+            dx = dx * pl + an * 0.10 * suelta * np.sin(7 * v + 10 * s)
+            dy = dy + al * 0.09 * suelta * np.sin(6 * u + 12 * s)
+            c_a, s_a = np.cos(a), np.sin(a)
+            x, y = x0 + an * 0.86 + dx * c_a - dy * s_a, y0 + dx * s_a + dy * c_a
+            z = max(0.0, s - 0.34)                                                            # y se suelta del todo
+            x += (260 * z + 1250 * z ** 2.1) * U
+            y += (-150 * z - 160 * z ** 2 + 60 * np.sin(5 * z)) * U
+        return np.stack([x, y], -1)
+
+
+# ================================================================== 11 · la invernal
+class Invierno(Escena):
+    ant = 0.55
+
+    def prepara(self):
+        e, g = self.est, rng(60)
+        L = Lamina('invierno', hace('invierno'), lambda: e.C)
+        A = e.limpio()
+        e.acabado(L.ac)
+        tau = frente(L.r, lambda u, v: -0.24 + 0.72 * u + 0.09 * np.sin(11 * v + 2) + 0.05 * np.sin(29 * v), off={1: 0, 2: .14, 3: .26, 4: .40, 5: .56, 6: .70, 7: .8}, cola=0.6)
+        self.actos.append(Acto(L.r, tau))
+        n = L.n1
+        b = centros(L.r)[:n]
+        h = g.uniform(500, 900, n) * U
+        pa = b - np.c_[h, 0.10 * h * np.sin(b[:, 1] / H * 14)]
+        s = np.linspace(-1, 1, 7)[None, :, None] * np.array((1.0, 0.04)) * 60 * U
+        z = arranca(A, n, pos=np.clip(b, 1, (W - 2, H - 2)), seed=61)[2]
+        self.primera(L, tau, 0.36, ((pa[:, None] + s).astype(F32), np.full(n, 10 * U, F32), np.clip(z * 0.6 + 86, 0, 255)), lambda k, q, a, b: a + (b - a) * q[:, None], ease=lambda q: sale(q, 1.7), estela=1.4, color=(0.1, 0.8))
+        self.vuelos.append(Viento(1500, lambda g, n: np.c_[g.uniform(-0.5, 0.95, n) * W, g.uniform(0.05, 1.0, n) * H], lambda g, n, p: np.c_[g.uniform(700, 1500, n), g.uniform(-40, 120, n)], (0.4, 1.0), 2.7, (220, 226, 238), -0.5, 2.0, 62, largo=0.028, turb=16))
+
+
+# ================================================================== 12 · la cifra
+def cuenco_de_granos(n=559, cx=1300, y0=262, y1=846, ax=500):
+    """dónde se queda cada grano: juntos dibujan un cuenco. Los primeros, en el fondo"""
+    g = rng(559)
+    dentro = lambda x, y: np.where(y < y1 - 40, np.abs(x - cx) < ax * np.clip(1 - ((y - y0) / (y1 - 40 - y0 + 26)) ** 2.5, 0, 1) ** 0.5, np.abs(x - cx) < 0.27 * ax) & (y > y0) & (y < y1)
+
+    def malla(s):
+        gx, gy = np.meshgrid(np.arange(-30, 31), np.arange(0, 60))
+        x, y = cx + (gx + 0.5 * (gy % 2)) * s, y1 - 8 - gy * s * 0.866
+        q = dentro(x, y)
+        return np.c_[x[q], y[q]]
+    a, b = 10.0, 60.0
+    for _ in range(40):
+        m = (a + b) / 2
+        a, b = (m, b) if len(malla(m)) >= n else (a, m)
+    p = malla(a)
+    p = p[np.argsort(-p[:, 1] + g.normal(0, 3, len(p)))][:n]                                 # si sobra alguno, falta arriba
+    o = np.argsort(-p[:, 1] + g.normal(0, 22, n))
+    return p[o] + g.normal(0, 2.2, (n, 2)), g.uniform(-1.2, 1.2, n), g.uniform(0.85, 1.2, n), np.clip(c_(240, 212, 158) + g.normal(0, 13, (n, 1)), 0, 255)
+
+
+def grano(p, a, tam, col, w=8.4, L=10.0, sem=None):
+    P = np.asarray(p, F32)[:, None] + np.linspace(-1, 1, 5)[None, :, None] * np.stack([np.cos(a), np.sin(a)], -1)[:, None] * (L * U * np.asarray(tam))[:, None, None]
+    return haz(P, w * U * np.asarray(tam), col, seco=0.0, sem=sem)
+
+
+class Cifra(Escena):
+    ant = 0.45
+    APAGADO = c_(74, 82, 116)
+
+    def prepara(self):
+        e, g = self.est, rng(70)
+        A = e.limpio()
+        n = 3000
+        P, w, c = arranca(A, n, ancho=17, largo=66, seed=71)
+        v = P[:, 3, 1] / H
+        s0 = -0.44 + 0.85 * g.random(n) ** 1.2 * (0.4 + 0.6 * v)
+        self.vuelos.append(Desprende((P, w, c), s0, 1.5, lambda z, m: np.stack([60 * z + 24 * np.sin(5 * z + 9 * m), 40 * z + 420 * m * z ** 1.7], -1), giro=0.9, estira=-0.62, fin=0.14, color=(214, 218, 228), seed=72))
+        e.acabado(desnudo())
+        P, w, c = barrido(34, seed=73)
+        self.actos.append(Acto(haz(P, w, c, seco=0.45, masc=1), -0.42 + 0.85 * g.random(len(w)) ** 1.2 * (0.4 + 0.6 * P[:, 2, 1] / H)))
+        self.p, self.a, self.tam, self.col = cuenco_de_granos()
+        self.caen, self.apagan = granos_cifra()
+        self.x0 = self.p[:, 0] + g.normal(0, 26, 559)
+        self.vuelos.append(Viento(230, lambda g, n: np.c_[g.uniform(0, 1, n) * W, g.uniform(-0.1, 0.8, n) * H], lambda g, n, p: np.c_[g.uniform(-10, 40, n), g.uniform(60, 150, n)], (1.0, 2.2), 2.4, (176, 182, 200), -0.2, 2.6, 74, largo=0.02, turb=18))
+
+    def granos(self, t):
+        """→ posición, giro y color de cada grano en el segundo t"""
+        s = np.clip((t - self.caen + 0.62) / 0.62, 0, 1)
+        y = -30 + (self.p[:, 1] + 30) * s ** 2
+        x = self.x0 + (self.p[:, 0] - self.x0) * s
+        z = np.clip((t - self.caen) / 0.22, 0, 1)                                             # bota un poco y se acomoda
+        y = y - 9 * U * np.sin(np.pi * z) * (1 - z)
+        a = np.where(s < 1, np.pi / 2, self.a + (np.pi / 2 - self.a) * (1 - z) ** 2)
+        k = smooth(0, 0.40, t - self.apagan)[:, None]
+        c = self.col + (self.APAGADO - self.col) * k
+        c = np.clip(c + 40 * (np.clip(1 - (t - self.caen) / 0.25, 0, 1) * (s >= 1))[:, None], 0, 255)
+        return np.c_[x, y], a, self.tam * (1 - 0.14 * k[:, 0]) * np.where(s < 1, 1.25, 1), c, s > 0
+
+    def encima(self, t):
+        p, a, m, c, q = self.granos(t)
+        return super().encima(t) + ([grano(p[q], a[q], m[q], c[q], sem=np.flatnonzero(q) * 29 + 3)] if q.any() else [])
+
+
+# ================================================================== 13 · las banderas
+class Lungta(Escena):
+    ant = 0.50
+    COL = [c_(92, 136, 212), c_(240, 236, 224), c_(190, 56, 64), c_(82, 136, 92), c_(230, 182, 74)]
+    NB = 22                                                                                    # 22 banderas de 22 hilos: los 484 que siguen encendidos
+    AN, AL, X0, PASO = 68.0, 92.0, 24.0, 86.6
+
+    @classmethod
+    def colgada(cls, x, t):
+        """el cordel de las banderas y cómo lo mueve el aire"""
+        u = np.asarray(x, float) / W
+        return 74 + 330 * u * (1 - u) * 0.36 + (5 + 6 * np.sin(np.pi * u)) * np.sin(2.1 * t + 5 * u) * U
+
+    def prepara(self):
+        e, g = self.est, rng(80)
+        L = Lamina('lungta', hace('lungta'), lambda: e.C)
+        e.acabado(L.ac)
+        # se teje: una pasada desde la izquierda, otra desde la derecha
+        n = L.n1
+        c = centros(L.r)
+        fila = np.floor(c[:, 1] / H * 26).astype(int)
+        lado = np.where(fila % 2 == 0, 1, -1)
+        tau = frente(L.r, lambda u, v: 0.02 + 0.62 * np.where(lado > 0, u, 1 - u) + 0.34 * (1 - v), off={1: 0, 2: .34, 3: .54, 4: .76, 5: 1.0, 6: 1.2, 7: 1.4}, cola=0.9, ruido=0.03)
+        self.actos.append(Acto(L.r, tau))
+        b = c[:n]
+        h = g.uniform(420, 760, n) * U * lado[:n]
+        pa = b - np.c_[h, 0 * h]
+        s = np.linspace(-1, 1, 7)[None, :, None] * np.array((1.0, 0.0)) * 80 * U
+        col = np.array(self.COL)[g.integers(0, 5, n)] * 0.55 + L.r['c0'][:n] * 0.45
+        self.primera(L, tau, 0.48, ((pa[:, None] + s).astype(F32), np.full(n, 5 * U, F32), np.clip(col, 0, 255).astype(F32)), lambda k, q, a, b: a + (b - a) * q[:, None], ease=lambda q: vaiven(q, 1.8), estela=0.8, color=(0.45, 1.0))
+        # de grano a hilo
+        self.gr = Cifra.__new__(Cifra)
+        self.gr.p, self.gr.a, self.gr.tam, self.gr.col = cuenco_de_granos()
+        self.gr.caen, self.gr.apagan = granos_cifra()
+        self.gr.x0 = self.gr.p[:, 0]
+        viva = np.flatnonzero(np.isinf(self.gr.apagan))
+        assert len(viva) == self.NB ** 2
+        self.muertos = np.flatnonzero(~np.isinf(self.gr.apagan))
+        o = viva[np.argsort(self.gr.p[viva, 0])]
+        self.o = np.concatenate([g.permutation(o[i * 22:i * 22 + 22]) for i in range(22)])
+        self.b, self.h = np.repeat(np.arange(22), 22), np.tile(np.arange(22), 22)
+        self.t0 = -0.48 + 0.42 * np.abs(self.b - 13) / 13 + 0.12 * g.random(484)
+        self.dt = 0.62 + 0.10 * g.random(484)
+        self.f = g.random(484)
+        # el rito: unos hilos se sueltan de abajo, y el viento se los lleva
+        borde = np.abs(self.h - 10.5) / 10.5
+        self.rompe = np.where(g.random(484) < 0.30 + 0.45 * borde ** 2, 1.3 + 3.2 * g.random(484), 99.0)
+        self.queda = g.uniform(0.48, 0.90, 484)
+
+    def hilos(self, t, m=9):
+        """los 484 hilos colgando y ondeando → (484, m, 2)"""
+        v = np.linspace(0, 1, m)[None]
+        l = np.where(t > self.rompe, self.queda, 1.0)[:, None]
+        d = v * l
+        x0 = self.X0 + self.b * self.PASO + (self.h + 0.5) * self.AN / 22
+        y0 = self.colgada(x0, t)
+        fa = 3.4 * t - 2.2 * d - 0.55 * self.b[:, None] - 0.05 * self.h[:, None]
+        soplo = 0.55 + 0.45 * np.sin(0.9 * t - 0.23 * self.b)[:, None]
+        x = x0[:, None] + d ** 1.35 * self.AL * U * (0.34 * soplo + 0.13 * np.sin(fa)) + (self.f[:, None] - 0.5) * 7 * d ** 2 * np.clip(t / 3, 0, 1)
+        y = y0[:, None] + d * self.AL * (1 - 0.10 * soplo) + d * 5.0 * np.sin(fa + 1.3 + 0.16 * self.h[:, None])
+        luz = 0.84 + 0.22 * np.sin(fa[:, m // 2] + 0.22 * self.h)
+        c = np.array(self.COL)[self.b % 5] * luz[:, None]
+        return np.stack([x, y], -1), np.clip(c, 0, 255)
+
+    def encima(self, t):
+        r = super().encima(t)
+        off = 7.2                                                                              # los granos ya están quietos
+        k = self.muertos[self.gr.p[self.muertos, 1] > (t + 0.5) * 900 - 900] if t < 1.2 else self.muertos[:0]
+        if len(k):                                                                             # los apagados no se ensartan: la tela los va tapando
+            z = np.clip((t + 0.35 + 0.0) / 0.9, 0, 1)
+            q = np.clip(1 - z * 1.2, 0, 1)
+            if q > 0.05:
+                r.append(grano(self.gr.p[k] + (0, 26 * z ** 2), self.gr.a[k], self.gr.tam[k] * 0.86 * q, np.repeat(Cifra.APAGADO[None], len(k), 0), sem=k * 29 + 3))
+        P, c = self.hilos(t)
+        q = np.clip((t - self.t0) / self.dt, 0, 1)
+        e = vaiven(q, 2.3)
+        a = np.c_[self.gr.p[self.o], self.gr.a[self.o]]
+        L = 10.0 * U * self.gr.tam[self.o]
+        G = a[:, None, :2] + np.linspace(-1, 1, 9)[None, :, None] * np.stack([np.cos(a[:, 2]), np.sin(a[:, 2])], -1)[:, None] * L[:, None, None]
+        X = G + (P - G) * e[:, None, None]
+        X[..., 1] -= (80 * np.sin(np.pi * e) * (0.5 + self.f))[:, None]
+        w = 8.4 * U * self.gr.tam[self.o] * (1 - e) + 4.6 * U * e
+        col = self.gr.col[self.o] + (c - self.gr.col[self.o]) * smooth(0.35, 1, e)[:, None]
+        # el cordel
+        x = np.linspace(-20, W + 20, 61)
+        r.append(soga(np.c_[x, self.colgada(x, t)], 0.0, float(sale(np.clip((t + 0.30) / 0.75, 0, 1), 2)), 3.4, (196, 170, 132)))
+        r.append(haz(X, w, col, seco=0.22, sem=self.o * 29 + 3))
+        # los cabos sueltos
+        s = t - self.rompe
+        k = np.flatnonzero((s > 0) & (s < 1.6))
+        if len(k):
+            P0, c0 = self.hilos(float(t))
+            z = s[k][:, None]
+            fin = P0[k, -1]
+            la = self.AL * (1 - self.queda[k])[:, None] * np.linspace(0, 1, 6)[None]
+            an = 0.5 - 0.9 * np.clip(z, 0, 1) + 0.5 * np.sin(5 * z + 6 * self.f[k][:, None])
+            fx = fin[:, :1] + 150 * z + 330 * z ** 2 + la * np.cos(an) + 6 * np.sin(la / 9 + 9 * z)
+            fy = fin[:, 1:] - 34 * z - 46 * z ** 2 + 22 * np.sin(4 * z + 6 * self.f[k][:, None]) + la * np.sin(an) + 5 * np.cos(la / 9 + 8 * z)
+            r.append(haz(np.stack([fx, fy], -1), 3.6 * U * smooth(1.6, 1.0, s[k]), c0[k], seco=0.3, sem=k * 41))
+        return r
+
+
+# ================================================================== 14 · la cita
+class Cita(Escena):
+    ant = 0.90
+    CU = np.array((0.36 * W, 0.80 * H))                                                         # el centro de la cuenca
+
+    def prepara(self):
+        e, g = self.est, rng(90)
+        A = e.limpio()
+        L = Lamina('santuario', hace('santuario'), lambda: e.C)
+        e.acabado(L.ac)
+        c = centros(L.r)
+        ce = self.CU
+        rad = lambda x, y: np.hypot((x - ce[0]) / (0.66 * W), (y - ce[1]) / (0.82 * H))
+        tau = frente(L.r, lambda u, v: -0.22 + 1.30 * np.clip(1 - rad(u * W, v * H), 0, 1), cola=1.3)
+        self.actos.append(Acto(L.r, tau))
+        n = L.n1
+        b = c[:n]
+        # todo cruza la arista y cae hacia dentro
+        d = b - ce
+        de = d / np.maximum(np.hypot(*d.T), 1)[:, None]
+        pa = b + de * (g.uniform(260, 560, n) * U)[:, None] + np.c_[0 * h_(n), -120 * U * np.ones(n)]
+        q = np.clip(pa, 1, (W - 2, H - 2))
+        P, w, col = arranca(A, n, pos=q, ancho=13, largo=80, seed=91)
+        self.primera(L, tau, 0.62, ((P + (pa - q)[:, None]).astype(F32), w, col), lambda k, q, a, b: a + (b - a) * q[:, None] - np.stack([0 * q, 110 * U * np.sin(np.pi * q)], -1), ease=lambda q: vaiven(q, 1.9), estela=0.9, color=(0.25, 0.95))
+        # el alba entra en el cuenco
+        m = cv2.GaussianBlur((L.reg == 1).astype(F32), (0, 0), 9)
+        self.nie = m
+
+        def luz(ctx, T_, reg, rumbo, pl, cam, ac, I):
+            u, v = ctx.uv()
+            l = lum(T_)
+            k = np.clip(m * 1.25, 0, 1) * smooth(0.40, 0.56, v)
+            oro = c_(206, 150, 128) + (c_(255, 238, 200) - c_(206, 150, 128)) * smooth(120, 226, l)[..., None]
+            T2 = T_ + (oro - T_) * (0.86 * k)[..., None]
+            h = blur(np.clip(k, 0, 1), 60) * (1 - k)                                          # y su reflejo en las laderas
+            T2 = T2 + (np.clip(T_ * c_(1.22, 1.10, 0.92) + 12, 0, 255) - T2) * (0.75 * h * smooth(0.35, 0.6, v))[..., None]
+            return T2, reg, rumbo, pl, cam, dict(ac), I
+        base = self.con_todo(*self.actos)
+        Z = Lamina('santuario_luz', hace('santuario'), base, cambia=luz, solo=lambda I: cv2.dilate((blur(np.clip(m * 1.25, 0, 1), 60) > 0.06).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
+        cz = centros(Z.r)
+        r = np.hypot((cz[:, 0] - ce[0]) / (0.62 * W), (cz[:, 1] - ce[1]) / (0.60 * H))
+        f = np.array([0, 0, .35, .6, .85, 1.1, 1.3, 1.5])[Z.r['fase']]
+        self.actos.append(Acto(Z.r, 2.5 + 2.1 * np.clip(r, 0, 1.3) ** 0.9 + f * 0.8 + 0.25 * g.random(len(cz))))
+        # los hilos de las banderas saltan la arista y se pierden en la luz
+        self.lu = Lungta.__new__(Lungta)
+        self.lu.est, self.lu.actos, self.lu.vuelos, self.lu.cortes = SinLienzo(e), [], [], []
+        self.lu.prepara()
+        self.t0 = -0.88 + 0.70 * (21 - self.lu.b) / 21 + 0.22 * g.random(484)
+        self.fin = np.c_[g.normal(0.36, 0.085, 484) * W, g.normal(0.80, 0.055, 484) * H]
+        self.dt = g.uniform(1.0, 1.5, 484)
+        # vaho que se enciende
+        self.vuelos.append(Viento(330, lambda g, n: np.c_[g.normal(0.33, 0.13, n) * W, g.normal(0.80, 0.07, n) * H], lambda g, n, p: np.c_[g.uniform(-6, 26, n), g.uniform(-34, -8, n)], (1.0, 2.2), 2.8, (255, 236, 200), 3.0, 6.0, 92, largo=0.05, turb=10))
+        # y al final el lienzo se cierra hacia dentro, hasta un solo grano
+        P, w, c = barrido(34, seed=93)
+        m = P[:, 2]
+        r = np.hypot((m[:, 0] - 0.5 * W) / (0.5 * W), (m[:, 1] - 0.62 * H) / (0.62 * H)) / 1.414
+        # primero se apaga el mundo; el cuenco de luz se queda solo un momento, y luego se va cerrando
+        lz = cv2.GaussianBlur(self.nie * (np.indices((H, W))[0] > 0.42 * H), (0, 0), 7)[np.clip(m[:, 1].astype(int), 0, H - 1), np.clip(m[:, 0].astype(int), 0, W - 1)] > 0.42
+        rc = np.clip(np.hypot((m[:, 0] - 0.42 * W) / (0.46 * W), (m[:, 1] - 0.76 * H) / (0.36 * H)), 0, 1.1)
+        ci = np.where(lz, 6.98 + 0.46 * (1 - rc / 1.1), 6.28 + 0.62 * np.clip(1 - r, 0, 1) ** 0.8)
+        self.cortes.append((6.22, desnudo()))
+        self.actos.append(Acto(haz(P, w, c, seco=0.45, masc=1), ci + g.normal(0, 0.035, len(w))))
+        A_ = None
+        self.TG = DURACION - 0.95 - T['cita'][0]                                                # el último grano suena aquí
+
+    def encima(self, t):
+        r = super().encima(t)
+        s = (t + 0) - self.t0
+        k = np.flatnonzero(s < self.dt)
+        if len(k):
+            off = T['cita'][0] - T['lungta'][0]
+            P, c = self.lu.hilos(t + off)
+            q = np.clip(s[k] / self.dt[k], 0, 1)
+            e = vaiven(q, 2.0)
+            fin = self.fin[k]
+            an = -0.4 + 6.0 * self.lu.f[k] + 3 * q
+            F = fin[:, None] + np.linspace(-1, 1, 9)[None, :, None] * np.stack([np.cos(an), np.sin(an)], -1)[:, None] * 7 * U
+            X = P[k] + (F - P[k]) * e[:, None, None]
+            X[..., 0] += (210 * np.sin(np.pi * e) * (0.6 + self.lu.f[k]))[:, None]
+            X[..., 1] += (26 * np.sin(np.pi * e) * np.sin(7 * q + 6 * self.lu.f[k]))[:, None]
+            col = c[k] + (c_(250, 226, 188) - c[k]) * smooth(0.55, 1, e)[:, None]
+            x = np.linspace(-20, W + 20, 61)
+            z = float(np.clip((t + 0.75) / 0.75, 0, 1))
+            if z < 1:
+                r.append(soga(np.c_[x, self.lu.colgada(x, t + off)], 0.0, 1 - float(entra(z, 1.6)), 3.4, (196, 170, 132)))
+            r.append(haz(X, 4.6 * U * (1 - 0.35 * e) * smooth(1.0, 0.9, q), col, seco=0.22, sem=self.lu.o[k] * 29 + 3))
+        # el último grano
+        s = t - self.TG
+        if s > -0.80:
+            x, y1 = 0.5 * W, 0.62 * H
+            q = np.clip((s + 0.80) / 0.80, 0, 1)
+            z = np.clip(s / 0.24, 0, 1)
+            y = -30 + (y1 + 30) * q ** 2 - 12 * U * np.sin(np.pi * z) * (1 - z)
+            a = np.pi / 2 if s < 0 else -0.35 + (np.pi / 2 + 0.35) * (1 - z) ** 2
+            r.append(grano(np.array([(x, y)]), np.array([a]), np.array([1.7]), np.clip(c_(244, 216, 160) + 12 * (1 - z), 0, 255)[None], sem=[2700]))
+        return r
+
+
+def h_(n):
+    return np.ones(n)
+
+
+class SinLienzo:
+    """para usar los hilos de una escena sin volver a tocar el lienzo"""
+
+    def __init__(self, e):
+        self.C, self.ac = e.C, e.ac
+
+    def acabado(self, ac):
+        pass
+
+    def limpio(self):
+        return np.zeros((H, W, 3), F32)
+
+
+ESCENAS = dict(cuenco=Cuenco, montana=Montana, rios=Rios, shiva=Shiva, mapas=Mapas, cumbre=Cumbre, guantes=Guantes, bajada=Bajada, sur=Sur, mujeres=Mujeres, invierno=Invierno, cifra=Cifra, lungta=Lungta, cita=Cita)

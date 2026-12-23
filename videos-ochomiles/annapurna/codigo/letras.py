@@ -16,6 +16,8 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 FU = os.path.join(AQUI, '..', '..', '..', 'ochomiles-web', 'annapurna', 'fonts')
 CA = os.path.join(AQUI, '..', 'cache')
 W, H = 1920, 1080
+ATRIBUCION = ('Relieve: Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, facilitado en el marco de COPERNICUS por la Unión Europea y la ESA; '
+              'todos los derechos reservados · Color: datos modificados de Copernicus Sentinel 2020')
 NIEVE, TINTA, AMANECER, BRUMA = (240, 236, 224), (34, 36, 47), (232, 164, 138), (193, 193, 191)
 
 
@@ -132,9 +134,9 @@ def todos():
     pon('guantes', 0, 110, 200, parte(('Cerca de la cima,', 'i500', 66, 0, 76), ('Herzog perdió los guantes', 'i500', 66, 0, 0)))
     pon('bajada', 0, 130, 210, parte(('Un alud', 'i500', 96, 0, 0)))
     pon('bajada', 1, 110, 300, parte(('Una noche', 'i500', 80, 0, 88), ('en una grieta', 'i500', 80, 0, 0)))
-    pon('bajada', 2, 960, 560, parte(('La ceguera de la nieve', 'i500', 84, 0, 0)), color=(96, 108, 138), ancla='c', velo=0)
+    pon('bajada', 2, 960, 560, parte(('La ceguera de la nieve', 'i500', 84, 0, 0)), color=(66, 76, 108), ancla='c', velo=0)
     pon('bajada', 3, 960, 560, parte(('El precio: dedos de pies y manos', 'i500', 80, 0, 0)), ancla='c', velo=0.45)
-    pon('sur', 0, 960, 190, anno(('1970', 'r500', 140, 4, 78), ('La cara sur: tres kilómetros de roca y hielo', 'i500', 56, 0, 0)), ancla='c')
+    pon('sur', 0, 110, 146, anno(('1970', 'r500', 128, 4, 66), ('La cara sur: tres', 'i500', 56, 0, 60), ('kilómetros de roca y hielo', 'i500', 56, 0, 0)))
     pon('mujeres', 0, 90, 700, anno(('1978', 'r500', 132, 4, 78), ('Una expedición femenina,', 'i600', 54, 0, 62), ('pagada con camisetas', 'i600', 54, 0, 0)))
     pon('mujeres', 1, 90, 730, parte(('Dos de ellas', 'i600', 58, 0, 66), ('hacen cumbre.', 'i600', 58, 0, 92), ('Otras dos', 'i600', 58, 0, 66), ('no vuelven.', 'i600', 58, 0, 0)))
     pon('invierno', 0, 130, 230, anno(('1987', 'r500', 140, 4, 78), ('La primera invernal', 'i500', 60, 0, 0)), ritmo=0.7)
@@ -143,6 +145,8 @@ def todos():
     pon('cifra', 2, 130, 985, parte(('Fuente: Himalayan Database', 'i500', 30, 0.5, 0)), color=BRUMA, velo=0)
     pon('lungta', 0, 960, 980, parte(('Que se deshilachen forma parte del rito', 'i500', 64, 0, 0)), ancla='c')
     pon('cita', 0, 960, 112, lambda t: [(t.split(' / ')[0], 'i500', 70, 0, 56), (t.split(' / ')[1], 'r500', 32, 4, 0)], ancla='c', velo=0.45, ritmo=1.6)
+    # el relieve no es nuestro: se dice en pantalla
+    out.append(Texto(T['cita'][0] + 1.4, T['cita'][0] + 6.2, 960, 1046, [(ATRIBUCION, 'r500', 20, 0.3, 0)], color=NIEVE, ancla='c', velo=0.40, ritmo=1.2, seed=99))
     return out
 
 
