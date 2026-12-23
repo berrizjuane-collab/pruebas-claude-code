@@ -75,10 +75,30 @@ Todos salen de `ochomiles-web/annapurna/`. `codigo/comprueba.py` contrasta cada 
 0 problemas. El mito va siempre con su «cuenta el mito que». En 1978 el texto dice «dos de ellas» porque a la cima llegaron
 también los sherpas Mingma Tsering y Chewang Ringjing.
 
+## Dos ilustraciones terminadas
+
+| | Cuadro | Pintándose, en 5 s |
+|---|---|---|
+| Paisaje: el Santuario al alba, desde el sureste | `santuario.jpg` | `santuario_pintandose.mp4` |
+| Personas: Herzog acaba de perder los guantes | `guantes.jpg` | `guantes_pintandose.mp4` |
+
+Los dos videos no llevan sonido. Repiten el registro de trazos en el orden en que se pintó: del fondo a lo cercano y de la
+brocha ancha a la fina. No hay fundidos ni máscaras. El grano y la tiza entran al final, sobre lo ya pintado.
+
+El Santuario es la última escena del enfoque A. Las montañas salen del relieve real y las cimas tienen la altura de la web.
+En primer término está el Machapuchare; al fondo a la izquierda, el Dhaulagiri. La niebla que llena la cuenca es invención.
+
+La figura de Herzog es una interpretación, no un retrato: ni la cara ni los colores de la ropa salen de una fotografía.
+El fondo sí es lo que se ve desde la cumbre hacia el noroeste, con los Nilgiri.
+
 ## Encuadres
 
 `encuadres_relieve.jpg` muestra seis puntos de vista sobre el relieve real, en gris: no es pintura. Ninguno repite los de la
 web. El relieve de 30 m redondea las cumbres (la cima principal sale unos 135 m baja), así que las puntas se corrigen al pintar.
 
-Relieve: Copernicus DEM GLO-30. © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado en el marco
-de COPERNICUS por la Unión Europea y la ESA; todos los derechos reservados.
+## Fuentes y licencias
+
+- Relieve: Copernicus DEM GLO-30. © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado en el marco
+  de COPERNICUS por la Unión Europea y la ESA; todos los derechos reservados.
+- Nieve y roca: contiene datos modificados de Copernicus Sentinel 2020.
+- Anatomía de partida: malla base de MakeHuman (CC0). La pose, la ropa, el equipo y la pintura son propios.
