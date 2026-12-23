@@ -20,7 +20,7 @@ PASADAS = [(34, 72, None), (17, 62, 14), (8.5, 52, 13), (4.6, 46, 12.5), (3.0, 4
 REPASO = [(6.5, 64), (3.8, 50), (2.5, 42)]
 SECO = {1: 0.95, 2: 0.80, 3: 0.55, 4: 0.30, 5: 0.12, 7: 0.25}
 
-PINCEL, PLANO, HEBRA = 0, 1, 2           # tipos de trazo
+PINCEL, PLANO, HEBRA, GOMA = 0, 1, 2, 3  # tipos de trazo. GOMA no pone color: levanta la pintura y deja ver lo que hay en el lienzo B
 
 _TAB = np.random.default_rng(20210709).random(65536).astype(F32)
 
@@ -74,7 +74,7 @@ def _r(tab, k):
 
 
 @njit(fastmath=True)
-def _trazo(C, M, G, diente, tab, P, w0, w1, c0, c1, tipo, sem, seco, masc, SS, U, p, y0b, y1b, dm, ar, la):
+def _trazo(C, B, M, G, diente, tab, P, w0, w1, c0, c1, tipo, sem, seco, masc, SS, U, p, y0b, y1b, dm, ar, la):
     """dibuja un trazo (o su fracción p) dentro de la franja [y0b, y1b) del lienzo"""
     H, W = C.shape[0], C.shape[1]
     n = P.shape[0]
@@ -140,7 +140,7 @@ def _trazo(C, M, G, diente, tab, P, w0, w1, c0, c1, tipo, sem, seco, masc, SS, U
     wm = 0.5 * SS * (w0 + w1)
     # cerdas marcadas del README: 3 si w ≥ 14 px, 2 si ≥ 7, 1 si ≥ 4
     nb = 0
-    if tipo == 0:
+    if tipo == 0 or tipo == 3:
         nb = 3 if wm >= 14 else (2 if wm >= 7 else (1 if wm >= 4 else 0))
     s = int(sem)
     nf = max(5.0, wm / (0.85 * U * SS))          # cerdas finas a lo ancho
@@ -168,7 +168,7 @@ def _trazo(C, M, G, diente, tab, P, w0, w1, c0, c1, tipo, sem, seco, masc, SS, U
             cg = c0[1] + (c1[1] - c0[1]) * f
             cb = c0[2] + (c1[2] - c0[2]) * f
             alto = 0.0
-            if tipo == 0 and wm >= 3.0:
+            if (tipo == 0 or tipo == 3) and wm >= 3.0:
                 q = la[i, j] / max(r, 1e-6)      # −1 … 1 a lo ancho
                 fi = (q * 0.5 + 0.5) * nf
                 k0 = int(np.floor(fi))
@@ -206,6 +206,8 @@ def _trazo(C, M, G, diente, tab, P, w0, w1, c0, c1, tipo, sem, seco, masc, SS, U
                 cov *= _ss(Lp + 1.0, Lp - 1.0, a_)
             if cov <= 0.003:
                 continue
+            if tipo == 3:
+                cr, cg, cb = float(B[y, x, 0]), float(B[y, x, 1]), float(B[y, x, 2])
             C[y, x, 0] += (cr - C[y, x, 0]) * cov
             C[y, x, 1] += (cg - C[y, x, 1]) * cov
             C[y, x, 2] += (cb - C[y, x, 2]) * cov
@@ -218,7 +220,7 @@ def _trazo(C, M, G, diente, tab, P, w0, w1, c0, c1, tipo, sem, seco, masc, SS, U
 
 
 @njit(parallel=True, fastmath=True, cache=True)
-def _dibuja(C, M, G, diente, tab, P, ini, cnt, w0, w1, c0, c1, tipo, sem, seco, masc, SS, U, prog, i0, i1, nfr, perm):
+def _dibuja(C, B, M, G, diente, tab, P, ini, cnt, w0, w1, c0, c1, tipo, sem, seco, masc, SS, U, prog, i0, i1, nfr, perm):
     H = C.shape[0]
     alto = (H + nfr - 1) // nfr
     n = i1 - i0
@@ -236,9 +238,9 @@ def _dibuja(C, M, G, diente, tab, P, ini, cnt, w0, w1, c0, c1, tipo, sem, seco, 
         y0, y1 = f * alto, min(H, (f + 1) * alto)
         if y1 <= y0:
             continue
-        dm = np.empty((alto, 2600), np.float32)
-        ar = np.empty((alto, 2600), np.float32)
-        la = np.empty((alto, 2600), np.float32)
+        dm = np.empty((alto, C.shape[1] + 8), np.float32)
+        ar = np.empty((alto, C.shape[1] + 8), np.float32)
+        la = np.empty((alto, C.shape[1] + 8), np.float32)
         for k in range(n):
             if yb[k] < y0 or ya[k] > y1:
                 continue
@@ -246,20 +248,21 @@ def _dibuja(C, M, G, diente, tab, P, ini, cnt, w0, w1, c0, c1, tipo, sem, seco, 
             p = prog[k] if prog.shape[0] > 1 else 1.0
             if p <= 0:
                 continue
-            _trazo(C, M, G, diente, tab, P[ini[i]:ini[i] + cnt[i]], w0[i], w1[i], c0[i], c1[i], tipo[i], sem[i],
+            _trazo(C, B, M, G, diente, tab, P[ini[i]:ini[i] + cnt[i]], w0[i], w1[i], c0[i], c1[i], tipo[i], sem[i],
                    seco[i], masc[i], SS, U, p, y0, y1, dm, ar, la)
 
 
 _NADA = np.zeros((1, 1), F32)
+_NADA3 = np.zeros((1, 1, 3), np.uint8)
 _UNO = np.ones(1, F32)
 
 
-def dibuja(C, reg, i0, i1, diente, SS, U, M=None, G=None, prog=None, franjas=48):
-    """dibuja los trazos [i0, i1) del registro juntado `reg` sobre C (float32, a SS), en su orden"""
+def dibuja(C, reg, i0, i1, diente, SS, U, M=None, G=None, prog=None, franjas=48, B=None):
+    """dibuja los trazos [i0, i1) del registro juntado `reg` sobre C (float32, a SS), en su orden. B: lo que deja ver la goma (uint8, a SS)"""
     if i1 <= i0:
         return
     perm = np.arange(franjas).reshape(4, -1).T.ravel() if franjas % 4 == 0 else np.arange(franjas)
-    _dibuja(C, _NADA if M is None else M, _NADA if G is None else G, diente, _TAB, reg['P'], reg['ini'], reg['cnt'],
+    _dibuja(C, _NADA3 if B is None else B, _NADA if M is None else M, _NADA if G is None else G, diente, _TAB, reg['P'], reg['ini'], reg['cnt'],
             reg['w0'], reg['w1'], reg['c0'], reg['c1'], reg['tipo'], reg['sem'], reg['seco'], reg['masc'], int(SS),
             float(U), _UNO if prog is None else prog.astype(F32), int(i0), int(i1), franjas, perm)
 

@@ -472,7 +472,7 @@ def piolet(pie, eje, frente):
 
 
 # ------------------------------------------------------------------ nieve
-def nieve(pend, marcas, surcos, hoyos=(), x=(-3.2, 3.4), z=(-4.5, 3.2), paso=0.012, seed=9, forma=None):
+def nieve(pend, marcas, surcos, hoyos=(), x=(-3.2, 3.4), z=(-4.5, 3.2), paso=0.012, seed=9, forma=None, rug=1.0):
     """ladera con costra de viento. marcas: [(x, z, rx, rz, giro, hondo)]; surcos: [(puntos xz, ancho, hondo)]"""
     r = np.random.default_rng(seed)
     nx, nz = int((x[1] - x[0]) / paso), int((z[1] - z[0]) / paso)
@@ -483,6 +483,7 @@ def nieve(pend, marcas, surcos, hoyos=(), x=(-3.2, 3.4), z=(-4.5, 3.2), paso=0.0
     Y = 0.075 * ru(1.5, 1.2) + 0.040 * ru(0.60, 0.30) + 0.018 * ru(0.22, 0.09) + 0.006 * ru(0.05, 0.035)
     s = 1 - np.abs(2 * ru(0.42, 0.16))                                       # sastrugi: crestas cortas talladas por el viento
     Y += 0.030 * np.clip(s - 0.62, 0, 1) * 2
+    Y *= rug
     for cx, cz, rr, h in hoyos:                                              # hondonadas suaves, sin reborde
         Y -= h * np.exp(-((X - cx) ** 2 + (Z - cz) ** 2) / (rr * rr) * 2)
     for (cx, cz, rx, rz, g, h) in marcas:

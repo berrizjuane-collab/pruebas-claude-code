@@ -7,6 +7,8 @@ COMPAS = 10 * CORCHEA
 #         escena: (compás de entrada, compás de salida)
 ESCENAS = dict(cuento=(0, 5), desnuda=(5, 8), treintayuno=(8, 14), uno=(14, 18), noche=(18, 23), devuelve=(23, 26), suben=(26, 29), cierre=(29, 33))
 DURACION = 33 * COMPAS
+FPS = 30
+T = {k: (a * COMPAS, b * COMPAS) for k, (a, b) in ESCENAS.items()}
 TITULOS = dict(cuento='El cuento', desnuda='La desnuda', treintayuno='Treinta y uno', uno='Uno', noche='La noche', devuelve='Lo que devuelve', suben='Los que suben', cierre='Lo que queda')
 
 #  (entra, sale) en segundos de la pieza
@@ -18,7 +20,7 @@ TEXTOS = [
     (17.8, 21.4, '4600 metros de pared. La nieve no se sostiene.'),
     (22.4, 26.4, '1895. Mummery, Ragobir Thapa y Goman Singh. Nunca se les volvió a ver.'),
     (27.0, 30.6, '1934. El sherpa Gaylay pudo bajar. No quiso.'),
-    (31.2, 33.8, '1937. Dieciséis, mientras dormían.'),
+    (31.2, 33.5, '1937. Dieciséis, mientras dormían.'),
     (34.2, 37.6, 'Treinta y un muertos antes de la primera cumbre.'),
     (38.6, 42.0, '3 de julio de 1953. Hermann Buhl sigue solo.'),
     (42.4, 45.0, 'Sin oxígeno. Sin cuerda.'),

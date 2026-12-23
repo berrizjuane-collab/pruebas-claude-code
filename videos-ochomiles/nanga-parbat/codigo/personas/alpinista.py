@@ -110,7 +110,7 @@ def cuello(c, tela, m):
     P, F, R = lee_tela(tela)
     n = Counter(tuple(sorted((f[i], f[(i + 1) % len(f)]))) for f in F for i in range(len(f)))
     b = np.unique([k for k, v in n.items() if v == 1])
-    b = b[(R[b, 1] > 0.60) & (np.abs(R[b, 0]) < 0.16)]
+    b = b[(R[b, 1] > c.cab['neck01'][1] - 0.06) & (np.abs(R[b, 0]) < 0.16)]
     a = np.arctan2(R[b, 0], R[b, 2] - R[b, 2].mean())
     t = np.linspace(-np.pi, np.pi, 73)[:-1]
     L = np.array([np.average(P[b], 0, np.exp(-(np.angle(np.exp(1j * (a - x))) / 0.14) ** 2) + 1e-9) for x in t])
@@ -141,24 +141,29 @@ def asentada(c, p, r, nombre, cual, cuadros=22, sosten=0.30, encoge=0.07):
     print('tela', nombre, cual, flush=True)
 
 
-def viste_a(c, quien, nombre, mira=None, baja=0.0, capucha=False, gaf=None, guantes=True, bulto=True, frio=0.5, bufanda=True, botas=True, crampones=True, vello=None, escarcha=0.0):
+def viste_a(c, quien, nombre, mira=None, baja=0.0, capucha=False, gaf=None, guantes=True, bulto=True, frio=0.5, bufanda=True, botas=True, crampones=True, vello=None, escarcha=0.0, tono='clara', sombra=0.65):
     """de la piel hacia fuera. c ya posado"""
     q = QUIEN[quien]
     ta = f'../../cache/{nombre}_%s.npz'
-    zona = lambda V: ((V[:, 1] > 0.625) & (np.abs(V[:, 0]) < 0.085)) | (np.abs(V[:, 0]) > (0.41 if not guantes else 9))
-    _, malla = piel(c, 'clara', zona, frio=frio, barba=0.65)
+    d = ojo_ref(c) - np.array((0.031, 0.8115, 0.120))                          # cada cual con su estatura: la cara se mide desde los ojos
+    ba = lambda v: K.barba(v - d * (0, 1, 1))
+    zona = lambda V: ((V[:, 1] > 0.625 + d[1]) & (np.abs(V[:, 0]) < 0.085)) | (np.abs(V[:, 0]) > (0.41 if not guantes else 9))
+    _, malla = piel(c, tono, zona, frio=frio, barba=sombra)
     abajo = lambda v: np.c_[np.sign(v[:, 0]) * 0.18, np.full(len(v), -1.0), np.full(len(v), 0.25)]
     pe = (0.050, 0.030, 0.020)
     k_b, largo_b, pe = vello or (1.0, 0.0062, pe)                              # vello: densidad, largo y color de la barba
-    K.pelo('barba', c, malla, K.barba, 1.5e6 * k_b, largo_b, abajo, 0.00008, pe, 1, 0.45)
+    K.pelo('barba', c, malla, ba, 1.5e6 * k_b, largo_b, abajo, 0.00008, pe, 1, 0.45)
     cejas(c, malla, tuple(0.65 * x for x in pe), **({} if vello is None else dict(grueso=0.0029, dens=1.5e6, largo=0.0085)))
     if escarcha:                                                               # el aliento, helado en el bigote y la barbilla
-        K.pelo('escarcha', c, malla, lambda v: K.barba(v) * ss(0.045, 0.012, np.abs(v[:, 0])) * ss(0.715, 0.745, v[:, 1]), 1.5e6 * escarcha, 1.05 * largo_b, abajo, 0.00016, (0.72, 0.76, 0.82), 5, 0.6)
+        K.pelo('escarcha', c, malla, lambda v: ba(v) * ss(0.045, 0.012, np.abs(v[:, 0])) * ss(0.715, 0.745, v[:, 1] - d[1]), 1.5e6 * escarcha, 1.05 * largo_b, abajo, 0.00016, (0.72, 0.76, 0.82), 5, 0.6)
     ojos(c, mira, baja)
     if capucha:
         an = K.material('capucha', q['anorak'], 0.78, brillo=0.2, relieve=((700, 0.0005), (55, 0.0035)), tinte=0.16)
         casquete(c, K.material('gorro', q['gorro'], 0.95, brillo=0.1, relieve=((380, 0.0016), (90, 0.0025)), tinte=0.22, pelusa=0.4), 2, baja=-0.30, frente=0.62, holgura=0.007, canal=0.0014)
         casquete(c, an, 2, baja=-0.95, frente=1.50, holgura=0.024, pliegue=0.0035, seed=5, bulto=lambda az, el: 0.012 * np.exp(-((el - 0.2) / 0.5) ** 2) * max(0, -np.cos(az)))
+    elif abs(d[1]) > 0.02:
+        lana = K.material('gorro', q['gorro'], 0.95, brillo=0.1, relieve=((380, 0.0016), (90, 0.0025)), tinte=0.22, pelusa=0.4)
+        casquete(c, lana, 2, baja=-0.14, frente=0.52, holgura=0.013, canal=0.0016, nuca=0.26, bulto=lambda az, el: 0.007 * (el < 0.52 * max(0, np.cos(az)) ** 1.1 - 0.14 + 0.26) + 0.012 * np.exp(-((el - 1.35) / 0.5) ** 2))
     else:
         o = K.gorro(c)
         o.data.materials.clear()

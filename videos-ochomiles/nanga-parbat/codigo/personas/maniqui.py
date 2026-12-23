@@ -12,7 +12,7 @@ for q, f in M.QUE.items():
     c = Cuerpo(M.formas(q) if hasattr(M, 'formas') else M.QUIEN[q]['formas'])
     f(c)
     for g, col in (('body', (.55, .5, .48)), ('helper-tights', (.25, .28, .35))):
-        i, F = recorta(c.V, c.G[g], np.zeros(len(c.V), bool))
+        i, F = recorta(c.V, c.G[g], M.fuera(c.V) if hasattr(M, 'fuera') else np.zeros(len(c.V), bool))
         K.pon(nueva(g, bl(c.piel(i) + (0.004 * normales(c.piel(i), F) if g != 'body' else 0)), F), K.material(g, col, 0.9), 1)
     print(q, 'cabeza', c.punto('head').round(2), 'hombros', c.punto('upperarm01.L').round(2), c.punto('upperarm01.R').round(2), 'rodillas', c.punto('lowerleg01.L').round(2), c.punto('lowerleg01.R').round(2))
 if hasattr(M, 'atrezo'):

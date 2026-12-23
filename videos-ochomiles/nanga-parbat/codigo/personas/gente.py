@@ -27,7 +27,7 @@ def peso(c, huesos, W=None):
     return sum(W[:, c.ib[b]] for b in huesos)
 
 
-def piel(c, tono='clara', zona=None, frio=0.0, barba=0.0, labios=0.5, sub=2, unas=True):
+def piel(c, tono='clara', zona=None, frio=0.0, barba=0.0, labios=0.5, sub=2, unas=True, retoca=None):
     """zona(V) → bool: qué vértices del cuerpo se ven. frio: nariz, pómulos y nudillos; barba: sombra de la barba"""
     base, sangre, sombra = (np.array(q) for q in PIEL[tono])
     ve = np.ones(len(c.V), bool) if zona is None else zona(c.V)
@@ -46,7 +46,7 @@ def piel(c, tono='clara', zona=None, frio=0.0, barba=0.0, labios=0.5, sub=2, una
     mez(sombra, cab * 0.30 * d((.030 + ex, -.009, .015), (.018, .006, .02)))
     mez(sangre * (0.72, 0.62, 0.70), cab * (0.55 + labios) * d((0, -.0605, .038), (.021, .0068, .016)))
     if barba:
-        mez(sombra, barba * K.barba(V))
+        mez(sombra, barba * K.barba(V - (ojo_ref(c) - np.array((0.031, 0.8115, 0.120))) * (0, 1, 1)))
     man = ~cab
     nud, un = np.zeros(len(V)), np.zeros(len(V))
     for l in 'LR':
@@ -55,6 +55,8 @@ def piel(c, tono='clara', zona=None, frio=0.0, barba=0.0, labios=0.5, sub=2, una
                 nud += 0.55 * np.exp(-((V - c.cab[f'finger{f}-{k}.{l}']) ** 2).sum(1) / 0.0095 ** 2)
             nud += 0.6 * np.exp(-((V - c.col[f'finger{f}-3.{l}']) ** 2).sum(1) / 0.013 ** 2)
     mez(sangre, man * np.clip(nud, 0, 0.45 + 0.35 * frio))
+    if retoca is not None:
+        retoca(V, C)
     ob = nueva('piel', bl(c.piel(V=V, W=W)), F)
     colorea_(ob, C)
     return K.pon(ob, K.material('piel', rug=0.50, atributo='tono', sss=0.30, brillo=0.40, relieve=((900, 0.0004), (240, 0.0009), (70, 0.0010)), tinte=0.10), 1, sub), (V, F, W)

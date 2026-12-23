@@ -10,8 +10,8 @@ import numpy as np
 
 import superficie as S
 from base import F32, Ctx, blur, lum, mix, ramp, smooth
-from cuadro import Cuadro, camino, guarda, lienzo
-from montes import km
+from cuadro import Cuadro, camino, guarda
+from montes import km, lienzo_noche, monte
 from paisajes import CERCANO, CIELO, LEJANO, MONTANA, ROCA, c_, material
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -116,7 +116,7 @@ def noche(W, H):
     baja = smooth(0.93, 0.60, v + 0.34 * (nb - 0.5) + 0.30 * (ctx.fbm(38, 3, sx=0.6, sy=1.5) - 0.5))
     M = np.clip(an, 0, 1) * (1 - blur(pe.astype(F32), 0.7)) * baja
     # la imprimación, igual en todo el cuadro y sin vetas: así, al empezar a pintar, nadie sabe todavía dónde va a faltar pintura
-    B = blur(lienzo(W, H), 14 * ctx.U) * (0.70 + 0.62 * ctx.fbm(14, 5, sx=1.6, sy=0.8))[..., None] * c_(0.80, 0.86, 1.14)
+    B = lienzo_noche(W, H)
     T = T + (B - T) * (0.94 * smooth(0.10, 0.75, M))[..., None]
     q = blur(np.clip(an, 0, 1) * (1 - pe), 1.2 * ctx.U)
     gy, gx = np.gradient(q)
@@ -148,7 +148,222 @@ def noche(W, H):
     return ctx, T, reg, ru, pl, cam, dict(protege=pr, foco=fo, sin=void, base=B, firme=np.where(ro, 3.2, np.where(I > 0, 1.0, 2.4)).astype(F32), tiza=c_(176, 190, 226), k_tiza=0.50, k_hueco=0.55), I
 
 
-ESCENAS = dict(noche=noche)
+def companero(W, H):
+    """el alba llena el hueco: no es una cara ni un hombre, es luz con la forma de alguien"""
+    ctx, T, reg, ru, pl, cam, ac, I = noche(W, H)
+    u, v = ctx.uv()
+    e = int(34 * ctx.U) | 1
+    M = cv2.morphologyEx(ac['sin'].astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (e, e)))      # sin hilachas
+    M = blur((blur(M.astype(F32), 5 * ctx.U) > .5).astype(F32), 1.5 * ctx.U)
+    d = cv2.distanceTransform((M > .5).astype(np.uint8), cv2.DIST_L2, 5) / ctx.U
+    n = ctx.fbm(9, 4, sx=1.5, sy=.6)
+    L = c_(150, 92, 74) + (c_(255, 214, 156) - c_(150, 92, 74)) * np.clip(smooth(0, 60, d + 40 * (n - .5)) * (1.18 - 0.75 * v) + 0.25 * (n - .5), 0, 1)[..., None]
+    T = T + (L - T) * (0.96 * smooth(.25, .75, M))[..., None]
+    solo = cv2.dilate((M > .4).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    reg = np.where(solo, CERCANO, reg).astype(np.uint8)
+    ru = np.where(solo, np.pi / 2 + 0.9 * (ctx.fbm(5, 3) - .5), ru).astype(F32)
+    ac = {k: q for k, q in ac.items() if k not in ('sin', 'base', 'firme')}
+    return ctx, T, reg, ru, np.zeros_like(pl), {-1: camino([(.62, 1), (.60, .6), (.62, .1)], .05)}, dict(ac, solo=solo), I
+
+
+FRIA = dict(tiza=c_(176, 190, 226), k_tiza=0.50, k_hueco=0.55)
+
+
+def contrasta(ctx, F, k=0.40, r=14):
+    return F + (F - blur(F, r * ctx.U)) * k
+
+
+def gaylay(W, H):
+    """julio de 1934: los dos, en la tormenta. Alrededor no se pinta nada: es lo que se ve cuando no se ve"""
+    ctx = Ctx(W, H, 1934)
+    u, v = ctx.uv()
+    B = lienzo_noche(W, H)
+    F, a, I = trae('gaylay.exr', W, H, 1.12)
+    lado = np.array([[1, 0, 0.105 * W], [0, 1, 0]], np.float64)                       # algo a la derecha: a su izquierda va la palabra
+    F, a = (cv2.warpAffine(q, lado, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for q in (F, a))
+    I = cv2.warpAffine(I.astype(np.uint8), lado, (W, H), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
+    pe = (I > 0) & (I < 6)
+    n_, e_, st, _ = cv2.connectedComponentsWithStats(pe.astype(np.uint8))              # fuera los restos sueltos
+    I = np.where(pe & (e_ != 1 + np.argmax(st[1:, 4])), 6, I)
+    pe = (I > 0) & (I < 6)
+    G = contrasta(ctx, F, 0.45)
+    l = lum(F) / 255
+    G = G + (c_(22, 30, 70) - G) * (np.where(I == 1, 0.10, 0.40) * smooth(0.42, 0.06, l))[..., None]
+    G = np.where((I == 1)[..., None], F * 1.12 + 6, G)
+    G = G * (1 - 0.42 * smooth(0.62, 1.0, v))[..., None]
+    # la nieve solo existe cerca de ellos: el asiento, la espalda y lo que se les va echando encima
+    n = ctx.fbm(9, 4, sx=0.6, sy=1.8)
+    d = cv2.distanceTransform((~pe).astype(np.uint8), cv2.DIST_L2, 5) / ctx.U
+    ce = smooth(215, 10, d + 260 * (n - 0.5) + 330 * smooth(0.62, 0.12, v))
+    N = c_(168, 182, 222) * (0.22 + 0.80 * np.clip(l * 1.4, 0, 1))[..., None]
+    M = np.clip(ce, 0, 1) * (I == 6) * smooth(1.02, 0.84, v + 0.12 * (n - .5))
+    T = B + (N - B) * (0.92 * M)[..., None]
+    T = T + (G - T) * (np.clip(a, 0, 1) * blur(pe.astype(F32), 0.6))[..., None]
+    # nieve posada en hombros, gorros y rodillas: lo que mira al cielo
+    gy = np.gradient(blur(pe.astype(F32), 2.2 * ctx.U), axis=0)
+    po = smooth(0.05, 0.13, gy) * smooth(0.44, 0.58, ctx.fbm(24, 3)) * pe * (I != 1) * smooth(.62, .5, v)
+    T = T + (c_(226, 230, 240) - T) * (0.85 * po)[..., None]
+    pinta = pe | (M > 0.10)
+    reg = np.full((H, W), CIELO, np.uint8)
+    reg[M > 0.1] = LEJANO
+    reg[pe] = CERCANO
+    fo, pr = focos(ctx, I, (1,), (2, 4))
+    pl = np.zeros((H, W), np.uint8)
+    for i, k in ((3, 1), (2, 2), (4, 3), (1, 4)):
+        pl[I == i] = k
+    cam = {0: camino([(.45, .5), (.2, .8), (.8, .8)]), 2: camino([(.45, .4), (.3, .5), (.6, .5)]), 4: camino([(.35, .3), (.45, .35)])}
+    ru = np.where(pe, forma(ctx, T, 9), np.where(M > 0.1, -0.25 + 0.6 * (n - 0.5), np.nan)).astype(F32)
+    return ctx, T, reg, ru, pl, cam, dict(FRIA, protege=pr, foco=fo, sin=~pinta, base=B), I
+
+
+def campo(W, H):
+    """1937: el campo IV desde arriba. Dieciséis luces"""
+    ctx = Ctx(W, H, 1937)
+    u, v = ctx.uv()
+    F, a, I = trae('campo.exr', W, H, 1.0)
+    l = lum(F)
+    ti = I == 2
+    N = l[..., None] * c_(0.62, 0.76, 1.22) + c_(2, 6, 20)
+    ca = np.clip((F[..., 0] - F[..., 2] + 34) / 60, 0, 1)                    # donde el resplandor de las tiendas toca la nieve
+    N = N + (F * c_(1.10, 0.90, 0.80) - N) * (0.85 * ca)[..., None]
+    N = contrasta(ctx, N, 0.5, 20)
+    G = contrasta(ctx, F, 0.35) * c_(1.04, 0.96, 0.86)
+    T = np.where(ti[..., None], G, N)
+    T = T * (1 - 0.30 * smooth(0.55, 1.0, np.hypot((u - .5) * 1.25, (v - .5) * 1.35) * 1.5))[..., None]
+    reg = np.full((H, W), LEJANO, np.uint8)
+    reg[ti] = CERCANO
+    pl = np.where(I == 6, 0, np.where(ti, 1, 2)).astype(np.uint8)
+    ru = np.where(ti, forma(ctx, T, 7), -0.12 + 0.8 * (ctx.fbm(5, 3) - 0.5)).astype(F32)
+    ru = np.where((I == 6) & (np.abs(lum(T) - blur(lum(T), 12 * ctx.U)) > 5), np.nan, ru).astype(F32)
+    fo = cv2.dilate((I == 3).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(F32)
+    cam = {0: camino([(0, 0), (1, 0), (1, .5), (0, .5), (0, 1), (1, 1)], .06), 1: camino([(.15, .2), (.45, .2), (.7, .25), (.85, .7), (.55, .65), (.3, .7)], .04)}
+    return ctx, T, reg, ru, pl, cam, dict(FRIA, foco=fo, protege=(0.7 * blur(ti.astype(F32), 2 * ctx.U)).astype(F32)), I
+
+
+def cumbre(W, H):
+    """3 de julio de 1953, al anochecer, desde la cumbre hacia el oeste: el piolet y su sombra"""
+    ctx, V, T, hay, lit, t = monte('oeste', W, H, 1999, [(0, (30, 38, 84)), (0.40, (84, 76, 118)), (0.72, (186, 104, 92)), (0.93, (240, 160, 92)), (1, (252, 200, 128))],
+                                   ((66, 74, 128), (222, 150, 124)), ((34, 32, 62), (140, 78, 68)), ((40, 44, 72), (124, 82, 78)), ((150, 104, 112), 30000, 0.86), roca_u=(1.1, 1.4), mota=0.2, nubes=22)
+    u, v = ctx.uv()
+    so = np.exp(-(((u - 0.86) / 0.30) ** 2 + ((v - 0.375) / 0.11) ** 2))
+    T = T + (c_(255, 204, 130) - T) * (0.62 * so * np.where(hay, 0.42, 1))[..., None]
+    F, a, I = trae('cumbre.exr', W, H, 1.0)
+    l = lum(F)[..., None]
+    N = np.where(l > 120, F * c_(1.05, .97, .88), F * c_(0.92, 0.94, 1.06))
+    N = contrasta(ctx, N, 0.35, 18)
+    pi = I == 5
+    F = np.where(pi[..., None], contrasta(ctx, F, .5) * 1.12 + 6, N)
+    T = T + (F - T) * a[..., None]
+    reg = _regiones(hay, V)
+    reg[I == 6], reg[pi] = LEJANO, CERCANO
+    pl = hay.astype(np.uint8)
+    pl[I == 6], pl[pi] = 2, 3
+    ru = np.where(I == 6, -0.06, V.caida()).astype(F32)
+    ru = np.where(pi, np.where(v > 0.33, np.pi / 2 + 0.06, 0.1), ru)
+    ru = np.where((I == 6) & (np.abs(lum(T) - blur(lum(T), 14 * ctx.U)) > 7), np.nan, ru).astype(F32)
+    fo, pr = focos(ctx, I, (), (5,))
+    cam = {0: camino([(1, .3), (.6, .35), (0, .3), (0, .05), (1, .05)], .05), 1: camino([(1, .5), (0, .5), (0, .7), (1, .7)]), 2: camino([(1, .75), (0, .75), (0, 1), (1, 1)]), 3: camino([(.68, .75), (.69, .3), (.62, .3), (.77, .33)])}
+    return ctx, T, reg, ru, pl, cam, dict(tiza=c_(236, 206, 196), k_tiza=0.7, k_hueco=0.7, foco=fo, protege=pr), I
+
+
+def _regiones(hay, V):
+    reg = np.zeros(hay.shape, np.uint8)
+    reg[hay] = MONTANA
+    reg[hay & (V.D > 20000)] = LEJANO
+    return reg
+
+
+def manos(W, H):
+    """las manos de la viuda y el piolet, sobre el lienzo desnudo"""
+    ctx = Ctx(W, H, 46)
+    u, v = ctx.uv()
+    B = lienzo_noche(W, H)
+    F, a, I = trae('manos.exr', W, H, 1.75)
+    pe = I > 0
+    G = contrasta(ctx, F, 0.50, 12)
+    l = lum(F) / 255
+    G = G + (c_(24, 28, 60) - G) * (np.where(I == 1, 0.22, 0.40) * smooth(0.36, 0.04, l))[..., None]
+    G = np.where((I == 1)[..., None], G * c_(1.00, 1.04, 1.03) + 4, G)
+    G = np.where((I == 5)[..., None], G * 1.10 + 3, np.where((I == 4)[..., None], F * c_(1.0, 1.02, 1.06) * 1.05, G))
+    n = ctx.fbm(12, 3, sx=1.6, sy=.7)
+    M = np.clip(a, 0, 1) * np.where(I == 2, smooth(1.0, 0.80, v + 0.10 * (n - .5) + 0.13 * smooth(.80, 1.0, u)), 1)
+    T = B + (G - B) * M[..., None]
+    reg = np.full((H, W), CIELO, np.uint8)
+    reg[pe] = CERCANO
+    fo, pr = focos(ctx, I, (1, 4), (5,))
+    pl = np.where(I == 2, 1, np.where((I == 5) | (I == 4), 2, np.where(I == 1, 3, 0))).astype(np.uint8)
+    ru = np.where(I == 5, -0.265, np.where(pe, forma(ctx, T, 8), np.nan)).astype(F32)
+    cam = {1: camino([(.2, 1), (.3, .8), (.9, 1), (.65, .7)]), 2: camino([(0, .3), (1, .1)], .02), 3: camino([(.25, .5), (.33, .4), (.55, .4), (.6, .25)])}
+    return ctx, T, reg, ru, pl, cam, dict(FRIA, protege=pr, foco=fo, sin=~pe | (M < 0.08), base=B), I
+
+
+def glaciar(W, H):
+    """el glaciar del Diamir devuelve una bota. Solo la bota"""
+    ctx = Ctx(W, H, 4300)
+    u, v = ctx.uv()
+    B = lienzo_noche(W, H)
+    F, a, I = trae('bota.exr', W, H, 0.92)
+    pe = I > 0
+    bo = (I == 3) | (I == 4)
+    G = contrasta(ctx, F, 0.40, 14)
+    l = lum(F)[..., None]
+    G = np.where(bo[..., None], G * 1.12 + 4, l + (G - l) * 0.80)
+    # hacia abajo el hielo se hunde en su propio azul; hacia los lados, en el lienzo
+    G = np.where(bo[..., None], G, G + (c_(26, 48, 92) - G) * (0.62 * smooth(0.62, 1.04, v))[..., None])
+    T = B + (G - B) * np.clip(a, 0, 1)[..., None]
+    reg = np.full((H, W), CIELO, np.uint8)
+    reg[pe] = LEJANO
+    reg[bo] = CERCANO
+    fo, pr = focos(ctx, I, (), (3, 4, 7), 3)
+    pl = np.where(bo, 1, np.where(I == 7, 2, 0)).astype(np.uint8)
+    ru = np.where(bo, forma(ctx, T, 8), np.where(pe, -0.22 + 0.5 * (ctx.fbm(6, 3) - .5), np.nan)).astype(F32)
+    ru = np.where((I == 6) & (np.abs(lum(T) - blur(lum(T), 12 * ctx.U)) > 9), np.nan, ru).astype(F32)
+    cam = {0: camino([(0, .7), (1, .3), (1, .5), (0, .85), (0, 1), (1, 1)], .05), 1: camino([(.52, .4), (.6, .6), (.75, .7)])}
+    return ctx, T, reg, ru, pl, cam, dict(tiza=c_(206, 222, 240), k_tiza=0.65, k_hueco=0.6, protege=pr, foco=fo, sin=~pe, base=B), I
+
+
+def suben(W, H):
+    """25 de enero de 2018: dos luces en la noche. Solo se pinta lo que alumbran"""
+    ctx = Ctx(W, H, 2018)
+    u, v = ctx.uv()
+    B = lienzo_noche(W, H)
+    F, a, I = trae('suben.exr', W, H, 1.45)
+    pe = ((I > 0) & (I < 6)) | (I == 8)
+    l = lum(F)
+    G = contrasta(ctx, F, 0.45, 12)
+    G = G + (c_(18, 26, 62) - G) * (0.34 * smooth(70, 8, l))[..., None]
+    G = np.where((I == 1)[..., None], F * 1.2 + 8, G)
+    N = l[..., None] * c_(0.42, 0.54, 0.92) + c_(4, 8, 24)                        # la nieve que solo ve la luna
+    ca = smooth(-0.42, 0.02, (F[..., 0] - F[..., 2]) / (l + 12))[..., None] * smooth(40, 90, l)[..., None]
+    N = N + (F * c_(1.16, 1.02, .82) * 1.1 - N) * ca
+    luces = [tuple(q * (W, H)) for q in np.load(os.path.join(SAL, 'suben_luces.npy'))]            # la de arriba la tapa la cabeza: se ve lo que alumbra
+    # lejos de las luces la nieve se va al lienzo
+    d = np.min([np.hypot((u * W - x) / 1.25, v * H - y) for x, y in luces], 0) / ctx.U
+    M = np.where(I == 6, np.clip(smooth(620, 150, d + 240 * (ctx.fbm(7, 4) - .5)) + 0.0, 0, 1), 1.0) * np.clip(a, 0, 1)
+    T = B + (np.where(pe[..., None], G, N) - B) * M[..., None]
+    # el haz de cada frente: aire con nieve menuda, a brochazos
+    haz = np.zeros((H, W), F32)
+    for (x, y), an, ab, la in ((luces[0], -0.80, .30, 430), (luces[1], -0.72, .27, 470)):
+        r, th = np.hypot(u * W - x, v * H - y) / ctx.U, np.arctan2(v * H - y, u * W - x)
+        haz = np.maximum(haz, np.exp(-(np.angle(np.exp(1j * (th - an))) / ab) ** 4) * smooth(la, 20, r) * smooth(0, 14, r))
+    haz = haz * (0.55 + 0.9 * ctx.fbm(20, 3, sx=.7, sy=1.4)) * ~pe
+    T = T + (c_(255, 214, 154) - T) * np.clip(0.40 * haz, 0, .8)[..., None]
+    for x, y in luces:
+        g = np.exp(-((u * W - x) ** 2 + (v * H - y) ** 2) / (15 * ctx.U) ** 2)
+        T = T + (c_(255, 246, 222) - T) * np.clip(1.4 * g, 0, 1)[..., None]
+    pinta = pe | (M > .06) | (haz > .05)
+    reg = np.full((H, W), CIELO, np.uint8)
+    reg[(I == 6) & (M > .06)] = LEJANO
+    reg[pe] = CERCANO
+    fo, pr = focos(ctx, I, (1, 8), (2, 3, 4, 5), 3)
+    pl = np.where(pe, 2, np.where(haz > .05, 1, 0)).astype(np.uint8)
+    pl[I == 8] = 3
+    ru = np.where(pe, forma(ctx, T, 7), np.where(haz > .05, -0.76, -0.82 + 0.4 * (ctx.fbm(6, 3) - .5))).astype(F32)
+    cam = {0: camino([(.45, .85), (.75, .1), (.6, .8), (.9, .2)], .06), 2: camino([(.35, .85), (.4, .6), (.6, .4), (.66, .1)], .05)}
+    return ctx, T, reg, ru, pl, cam, dict(FRIA, protege=pr, foco=fo, sin=~pinta, base=B), (I, luces)
+
+
+ESCENAS = dict(noche=noche, companero=companero, gaylay=gaylay, campo=campo, cumbre=cumbre, manos=manos, glaciar=glaciar, suben=suben)
 
 if __name__ == '__main__':
     nom, W, H, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
