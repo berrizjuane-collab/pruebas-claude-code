@@ -26,7 +26,7 @@ def figura(exr, W, H, exposicion):
     f = lambda q, m=cv2.INTER_AREA: q if q.shape[:2] == (H, W) else cv2.resize(q, (W, H), interpolation=m if q.shape[1] > W else cv2.INTER_CUBIC)
     p = np.load(exr.replace('.exr', '.npz'))
     idx = np.stack([f(((np.round(I) == k) & (a > .5)).astype(F32)) for k in range(8)])
-    return f(rgb), np.clip(f(a), 0, 1), idx, f(np.minimum(Z, 200)), {k: (float(p[k][0]), 1 - float(p[k][1])) for k in p.files}
+    return f(rgb), np.clip(f(a), 0, 1), idx, f(np.minimum(Z, 200)), {k: (float(p[k][0]), 1 - float(p[k][1])) for k in p.files if p[k].shape == (2,)}
 
 
 def rachas(ctx, ang, largo, fino, seed):

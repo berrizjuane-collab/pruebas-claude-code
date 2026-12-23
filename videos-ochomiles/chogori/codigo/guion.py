@@ -29,7 +29,7 @@ ESCENAS = [
      'La cuerda de la carga pega un tirón y sale recta del cuadro.',
      [(22.4, 25.9, 'Agosto de 1953. Bajan a un compañero enfermo, en plena tormenta.'), (26.2, 29.4, 'Uno resbala y arrastra a los demás.'),
       (30.9, 33.8, 'Pete Schoening detiene él solo a cinco.'), (34.0, 36.8, 'Horas después, un alud se lleva a Art Gilkey.')]),
-    ('repisa', VUELTAS[4], 'Una repisa tallada en el hielo, de noche. Dos hombres muy juntos, uno tapa las manos del otro; dos botellas en la nieve. Arriba, una luz que no baja.',
+    ('repisa', VUELTAS[4], 'Una repisa tallada en el hielo, de noche. Dos hombres muy juntos, uno tapa las manos del otro; dos botellas en la nieve. Encima, solo las estrellas, que giran.',
      'El alud borra la cuerda de abajo arriba; lo que queda de ella, un palmo de línea, es el borde de la repisa.',
      [(37.4, 40.5, '1954. Bonatti y Mehdi suben el oxígeno a otros dos.'), (40.7, 43.9, 'Pasan la noche al raso, a más de ocho mil metros.'),
       (44.1, 46.0, 'Mehdi perdió los dedos de los pies.'), (46.1, 47.9, 'El acuerdo tardó cincuenta años.')]),
@@ -65,6 +65,19 @@ DATOS = [
     ('una por cada cuatro', 'Durante medio siglo, por cada cuatro personas en la cumbre moría una'), ('una por cada diez', 'ronda una muerte por cada diez cumbres, según quién lleve la cuenta'),
     ('Maraini', '«…solo el esqueleto de un nombre, todo roca y hielo y tormenta y abismo.'), ('8-6-1-1', '8 611 m'),
 ]
+
+# los cuadros de los que se compone la pieza: cuándo es suyo el compás y cuánto antes empieza a moverse la pintura
+PLANOS = [('norte', 0, 0), ('teodolito', 3, .90), ('libreta', 7.4, .50), ('porteador', 13, .80), ('cinco', 22, .80), ('cuerda', 30, 0), ('repisa', 37, 1.90), ('serac', 48, .75),
+          ('diez_lejos', 58, 0), ('diez', 66.6, .50), ('cuenta', 74, .70), ('esqueleto', 83, .70)]
+ORDEN = [p[0] for p in PLANOS]
+
+
+def corte(k):
+    """fotogramas [a, b) que pinta cada cuadro"""
+    i = ORDEN.index(k)
+    f = lambda j: round((PLANOS[j][1] - PLANOS[j][2]) * FPS)
+    return f(i), (f(i + 1) if i + 1 < len(PLANOS) else round(DURACION * FPS))
+
 
 T = {k: (a, (ESCENAS[i + 1][1] if i + 1 < len(ESCENAS) else DURACION)) for i, (k, a, *_) in enumerate(ESCENAS)}
 

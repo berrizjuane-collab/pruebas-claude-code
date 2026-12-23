@@ -166,6 +166,70 @@ def alud(t0, largo, dur, seed=9):
     return y
 
 
+def rasgueo(trazos, dur, banda=(1800, 7000), grano=95.0, seed=4):
+    """tiza o lápiz: el roce salta a tirones, como salta la mina sobre el papel. (t, segundos, fuerza, pan)"""
+    r = np.random.default_rng(seed)
+    y = np.zeros((int(dur * SR), 2), F32)
+    for t0, d, v, pan in trazos:
+        n0, n = int(t0 * SR), int((d + .02) * SR)
+        n = min(n, len(y) - n0)
+        t = np.arange(n) / SR
+        x = sosfilt(butter(2, banda, 'band', fs=SR, output='sos'), r.standard_normal(n + 400))[400:]
+        f = grano * (1 + .35 * np.sin(np.pi * np.clip(t / d, 0, 1)))
+        tir = .45 + .55 * np.clip(np.sin(2 * np.pi * np.cumsum(f) / SR + r.uniform(0, 6)), 0, 1) ** .7
+        tir *= .7 + .5 * np.interp(t, np.linspace(0, d + .02, 9), r.random(9))
+        env = np.clip(t / .006, 0, 1) * np.clip((d + .02 - t) / .02, 0, 1) * np.sin(np.pi * np.clip(.12 + .80 * t / d, 0, 1)) ** .6
+        p = (pan + 1) * np.pi / 4
+        y[n0:n0 + n] += (v * x * tir * env)[:, None].astype(F32) * np.array([np.cos(p), np.sin(p)], F32)
+    return y
+
+
+def soplo(ts, dur, seed=6):
+    """aire que pasa: un aliento, una ráfaga, algo grande que se mueve. (t, segundos, fuerza, frecuencia al empezar, al acabar, dónde está el máximo 0..1, pan)"""
+    r = np.random.default_rng(seed)
+    y = np.zeros((int(dur * SR), 2), F32)
+    for t0, d, v, f0, f1, m, pan in ts:
+        n0 = int(t0 * SR)
+        n = min(int(d * SR), len(y) - n0)
+        u = np.arange(n) / n
+        env = np.where(u < m, (u / m) ** 2, np.clip((1 - u) / (1 - m), 0, 1) ** 1.6)
+        for lado, g in ((0, np.cos((pan + 1) * np.pi / 4)), (1, np.sin((pan + 1) * np.pi / 4))):
+            x, out = r.standard_normal(n + 2000), np.zeros(n)
+            for k in range(8):                                                                                # el centro de la banda se mueve: ocho tramos que se cruzan
+                f = f0 * (f1 / f0) ** (k / 7)
+                b = sosfilt(butter(2, (f * .62, min(f * 1.6, 20000)), 'band', fs=SR, output='sos'), x)[2000:]
+                out += b * np.clip(1 - np.abs(u * 7 - k), 0, 1)
+            y[n0:n0 + n, lado] += (v * g * out * env).astype(F32)
+    return y
+
+
+def latigo(ts, dur, seed=12):
+    """una cuerda que se tensa de golpe. (t, fuerza, nota)"""
+    r = np.random.default_rng(seed)
+    y = np.zeros((int(dur * SR), 2), F32)
+    for t0, v, nota in ts:
+        n0, n = int(t0 * SR), int(.9 * SR)
+        t = np.arange(n) / SR
+        x = r.standard_normal((n, 2))
+        s = sosfilt(butter(2, (700, 9000), 'band', fs=SR, output='sos'), x, axis=0) * (np.exp(-t / .006) + .12 * np.exp(-t / .05))[:, None]
+        f = hz(nota) * (1 + .20 * np.exp(-t / .05))
+        fase = 2 * np.pi * np.cumsum(f) / SR
+        q = sum(a * np.sin(h * fase + h) * np.exp(-t * (5 + 3 * h)) for h, a in ((1, 1.0), (2, .7), (3, .5), (4, .35), (5, .25), (7, .15)))
+        y[n0:n0 + n] += (v * (.55 * s + .30 * q[:, None]) * np.clip(t / .0006, 0, 1)[:, None]).astype(F32)
+    return y
+
+
+def cae(t0, d, dur, n0=88, n1=64, v=1.0):
+    """la línea que se suelta: la misma nota, cayendo como cae un palo"""
+    y = np.zeros((int(dur * SR), 2), F32)
+    i, n = int(t0 * SR), int(d * SR)
+    u = np.arange(n) / n
+    f = hz(n0 + (n1 - n0) * u ** 2.1)
+    fase = 2 * np.pi * np.cumsum(f) / SR
+    y[i:i + n] += (.08 * v * (np.sin(fase) + .22 * np.sin(2 * fase + 1) + .06 * np.sin(3 * fase)) * np.clip(u / .02, 0, 1) * np.clip((1 - u) / .03, 0, 1) * (.35 + .65 * u))[:, None].astype(F32)
+    return y
+
+
 # ---------------------------------------------------------------- mezcla
 def sala(rt, brillo, pre, seed):
     r = np.random.default_rng(seed)
