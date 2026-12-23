@@ -74,7 +74,7 @@ def hielo(W, H, seed=6065, cual='doctor'):
     pers = elipse_(u, v, P['cara'], .30, .42, W, H) < 1
     cal = (C[..., 0] > C[..., 2] * .92) | (np.ptp(C, axis=-1) < 34) & pers                 # ropa, cuerda, metal: conservan su color
     m = blur(cal.astype(F32), 1.2 * U)
-    X = hi + (C * 1.12 - hi) * np.clip(m * 1.4, 0, 1)[..., None]
+    X = hi + (255 * np.clip(C / 255 * 1.10, 0, 1) ** .74 * COL(1.02, 1.0, .98) - hi) * np.clip(m * 1.4, 0, 1)[..., None]
     T = cielo * (1 - a[..., None]) + X * a[..., None]
     T = mixc(T, (4, 7, 22), .70 * smooth(.62, 1.08, v))                                    # el fondo de la grieta no se ve
     f = P['foco']
@@ -123,6 +123,24 @@ def blanco(W, H, seed=6400):
     return dict(T=np.clip(T, 0, 255), reg=np.full((H, W), 3, np.uint8), rumbo=rumbo, detalle=np.zeros((H, W), F32), tono='NIEVE', seed=seed, orden=[(.5, .0), (.1, .2), (.9, .3), (.2, .5), (.8, .7), (.1, .9), (.9, 1)])
 
 
+def ojos_castanos(T, P, u, v, W, H, rx=.055, ry=.030, baja=(.012, .034), luz=(.30, -.35)):
+    """el iris, castaño oscuro, con el punto de luz que hace que alguien mire"""
+    U = np.sqrt(W * H) / 1946
+    for k in ('ojo_d', 'ojo_i'):
+        z = elipse_(u, v, P[k] + np.array(baja), rx, ry, W, H) < 1
+        ir = z & (T[..., 0] > T[..., 1] * 1.75) & (T.mean(-1) < 105)
+        if ir.sum() < 20 * U * U:
+            continue
+        s = blur(ir.astype(F32), 1.0 * U)[..., None]
+        l = T.mean(-1, keepdims=True)
+        T = T + (l * COL(1.10, .80, .60) * .80 - T) * s
+        yy, xx = np.nonzero(ir)
+        cx, cy, r = xx.mean(), yy.mean(), np.sqrt(len(xx) / np.pi)
+        b = np.exp(-(((u * W - cx - luz[0] * r) / (1.7 * U)) ** 2 + ((v * H - cy - luz[1] * r) / (1.9 * U)) ** 2) ** 1.6)[..., None]
+        T = T + (COL(246, 244, 240) - T) * .9 * b
+    return T.astype(F32)
+
+
 def tabei(W, H, seed=1975):
     ctx = Ctx(W, H, seed)
     U, (u, v) = ctx.U, ctx.uv()
@@ -132,19 +150,22 @@ def tabei(W, H, seed=1975):
     T = mixc(N, (150, 166, 208), .52 * smooth(.95, .35, r))                                # el hueco del que sale, en sombra azul
     T = mixc(T, (84, 98, 150), .50 * np.exp(-((r - .40) / .16) ** 2) * smooth(.95, .2, v))
     T = T * (1 - a[..., None]) + C * a[..., None]
+    T = ojos_castanos(T, P, u, v, W, H)
     # nieve prendida en la piel de la capucha, el pelo, el gorro y las gafas
     lu = blur((C.mean(-1) * a).astype(F32), 2 * U)
     piel = (C[..., 0] > C[..., 2] * 1.22) & (C[..., 0] > 70)
-    gr = ctx.fbm(11, 4) + .55 * (ctx.fbm(38, 3) - .5) + .16 * smooth(.75, .1, v)
-    pr = smooth(.60, .68, gr) * (a > .5) * (1 - blur(piel.astype(F32), 2.5 * U))
-    cj = np.zeros((H, W), F32)                                                  # y un poco en cejas, pestañas y pómulo
+    gr = ctx.fbm(15, 5) + .60 * (ctx.fbm(70, 3) - .5) + .10 * smooth(.75, .1, v)
+    ros = smooth(1.0, 1.22, elipse_(u, v, (P['cara'][0] + .012, P['cara'][1] - .005), .150, .245, W, H))      # la cara, despejada: acaba de limpiársela
+    pr = smooth(.55, .66, gr) * (a > .5) * (1 - blur(piel.astype(F32), 2.5 * U)) * ros
+    cj = np.zeros((H, W), F32)                                                  # y un poco en las cejas y el pómulo
     rg = np.random.default_rng(4)
-    for k, dy_, n_ in (('ojo_d', -.052, 26), ('ojo_i', -.052, 26), ('ojo_d', .012, 12), ('ojo_i', .012, 12), ('boca', -.10, 7)):
+    for k, dx_, dy_, sx_, sy_, n_ in (('ojo_d', 0, -.056, .017, .004, 30), ('ojo_i', 0, -.056, .017, .004, 30), ('ojo_i', .030, .075, .012, .012, 9), ('ojo_d', -.02, .08, .012, .010, 6)):
         for _ in range(n_):
-            q = P[k] + (rg.normal(0, .020), dy_ + rg.normal(0, .007))
-            cv2.circle(cj, (int(q[0] * W), int(q[1] * H)), max(1, int(rg.uniform(.7, 2.6) * U)), float(rg.uniform(.5, 1)), -1, cv2.LINE_AA)
+            q = P[k] + (dx_ + rg.normal(0, sx_), dy_ + rg.normal(0, sy_))
+            cv2.circle(cj, (int(q[0] * W), int(q[1] * H)), max(1, int(rg.uniform(.6, 1.9) * U)), float(rg.uniform(.35, .9)), -1, cv2.LINE_AA)
     pr = np.clip(np.maximum(pr, blur(cj, .8 * U)), 0, 1)
-    ni = ramp([(0, (150, 164, 204)), (.6, (222, 226, 236)), (1, (252, 250, 244))], np.clip(.45 + .5 * (gr - .6) * 4 + .3 * (lu / 160 - .4), 0, 1))
+    gy_, gx_ = np.gradient(blur(gr.astype(F32), 1.5 * U))
+    ni = ramp([(0, (128, 144, 192)), (.45, (186, 196, 222)), (.75, (232, 234, 238)), (1, (253, 251, 246))], np.clip(.72 + (gy_ * .8 - gx_ * .9) * H / 26 + .25 * (lu / 160 - .4), 0, 1))
     T = T + (ni - T) * (pr * .95)[..., None]
     # la nieve que aún la cubre por abajo
     x = u[0]
@@ -171,15 +192,16 @@ def tabei(W, H, seed=1975):
 VISTA_NE = dict(latlon=(27.9985, 86.9370), z_abs=8480, rumbo=213.5, hfov=50, cy=.60, sol=(250, 38))
 
 
-def foto(W, H, seed=1924):
+def foto(W, H, seed=1924, corre=0.0):
     ctx = Ctx(W, H, seed)
     U, (u, v) = ctx.U, ctx.uv()
+    pasa = lambda F, k=1.0: F if not corre else cv2.remap(F.astype(F32), ((u + corre * k) * W - .5).astype(F32), (v * H - .5).astype(F32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     m = PA.monte(VISTA_NE, W, H, seed)
     luz = np.clip(m['l'] * 1.0 - .02, 0, 1)
     c = ramp([(0, (22, 24, 40)), (.25, (48, 52, 76)), (.5, (92, 96, 118)), (.75, (160, 158, 164)), (1, (222, 214, 200))], luz)
     lejos = 1 - np.exp(-np.where(m['terr'], m['d'], 0) / 900.0)
-    niebla = np.clip(.55 * smooth(.36, .72, ctx.fbm(1.8, 5, sx=.55) + .22 * (v - .35)) + .30 * smooth(.45, .8, ctx.fbm(3.5, 4, sx=.4)), 0, 1)
-    gris = ramp([(0, (74, 78, 104)), (.5, (112, 114, 134)), (1, (164, 158, 158))], np.clip(.95 - v * .9 + .35 * (ctx.fbm(1.5, 4, sx=.5) - .5), 0, 1))
+    niebla = np.clip(.55 * smooth(.36, .72, pasa(ctx.fbm(1.8, 5, sx=.55)) + .22 * (v - .35)) + .30 * smooth(.45, .8, pasa(ctx.fbm(3.5, 4, sx=.4), 1.5)), 0, 1)
+    gris = ramp([(0, (74, 78, 104)), (.5, (112, 114, 134)), (1, (164, 158, 158))], np.clip(.95 - v * .9 + .35 * (pasa(ctx.fbm(1.5, 4, sx=.5), .7) - .5), 0, 1))
     T = np.where(m['terr'][..., None], mixc(c, (118, 120, 140), .62 * lejos), gris).astype(F32)
     T = T + (gris * 1.06 - T) * (niebla * np.where(m['terr'], .30 + .55 * lejos, .5))[..., None]
     reg = np.where(m['terr'], 3, 0).astype(np.uint8)
@@ -187,8 +209,8 @@ def foto(W, H, seed=1924):
     # Irvine, en la arista, ya medio en la niebla
     ys = np.where(m['terr'], np.arange(H)[:, None], H).min(0) / H                          # el perfil
     ui = .845
-    pie = (ui, float(np.interp(ui, u[0], ys)) + .055)
-    T, ai, Pi = coloca(T, 'irvine', W, H, pie, .355, tinte=(.88, .90, 1.0), vela=.30, aire=(112, 114, 134))
+    pie = (ui, float(np.interp(ui, u[0], ys)) + .034)
+    T, ai, Pi = coloca(T, 'irvine', W, H, pie, .235, tinte=(.88, .90, 1.0), vela=.34, aire=(112, 114, 134))
     s = np.exp(-(((u - ui) / .035) ** 2 + ((v - pie[1] + .004) / .012) ** 2)) * m['terr'] * (1 - ai)
     T = T * (1 - .45 * s)[..., None]
     fi = ai > .5
@@ -217,8 +239,8 @@ def foto(W, H, seed=1924):
 
 
 # ------------------------------------------------------------------ los que bajan
-def volver(W, H, seed=8848):
-    e = PA.sombra(W, H, seed)
+def volver(W, H, seed=8848, sol=2.1):
+    e = PA.sombra(W, H, seed, sol)
     U = Ctx(W, H, seed).U
     T, reg, rumbo, det, yl = e['T'], e['reg'], e['rumbo'], e['detalle'], e['yl']
     v = (np.arange(H)[:, None] + .5) / H

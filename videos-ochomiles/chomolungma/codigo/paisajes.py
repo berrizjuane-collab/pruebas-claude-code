@@ -108,18 +108,20 @@ def banderas(T, reg, det, puntos, n, ancho, seed, viento=(-.55, .35), luz=(-.5, 
     det[z_] = np.maximum(det[z_], cv2.dilate(al, np.ones((3, 3))))
 
 
-def sombra(W, H, seed=8848):
+def sombra(W, H, seed=8848, sol=2.1):
     ctx = Ctx(W, H, seed)
     U = ctx.U
     niv0, cum, extra = ES.terreno()
     niv, _ = mar(niv0, 6120.0, 430.0)
-    esc = dict(en_cumbre='Everest', ojo=30, rumbo=271, hfov=66, cy=.335, sol=(79.0, 2.1), paleta='alba', cielo='alba', acabado='alba',
+    esc = dict(en_cumbre='Everest', ojo=30, rumbo=271, hfov=66, cy=.335, sol=(79.0, sol), paleta='alba', cielo='alba', acabado='alba',
                cielo_E=14.0, bruma_D=150000.0, resplandor_k=0.0, linea_firn=5800.0, nieve_sesgo=11.0, bump=0.4, bruma_valle=0.0, intensidad_luz=1.35, objetos=[], sombra_tmax=170000.0)
     ES._TERR['niv'] = niv
     ES._TERR.pop('g', None)
     cam = ES.camara_de(esc, W, H)
     buf = R3.render(cam, niv, sol=R3.vector_sol(*esc['sol']), pen=0.012, tmax=170000.0)
     T, reg, theta, cam, buf, info = ES.componer_T(esc, W, H, np.random.default_rng(seed), log=lambda *a: None, buf=buf)
+    ES._TERR['niv'] = niv0                                                       # el terreno se devuelve sin nubes
+    ES._TERR.pop('g', None)
     T, reg = T.astype(F32), reg.astype(np.uint8)
     d, terr = np.where(np.isfinite(buf['dist']), buf['dist'], 1e9), np.isfinite(buf['dist'])
     u, v = ctx.uv()
@@ -274,7 +276,7 @@ def piedra(W, H, seed=29):
                 orden=[(m['punta'][0], .22), (.40, .40), (.62, .45), (.5, .6), (.2, .55), (.85, .6), (.2, .22), (.05, .2), (.7, .1), (.95, .2), (.9, .9), (.5, .95), (.05, .9)])
 
 
-def nombres(W, H, cual, seed=1856):
+def nombres(W, H, cual, seed=1856, corre=0.0):
     """la misma montaña desde el oeste. cual: cumbre (el mar recién hecho roca) · mapa · cielo · cuerpo"""
     ctx = Ctx(W, H, seed)
     U, (u, v) = ctx.U, ctx.uv()
@@ -309,14 +311,15 @@ def nombres(W, H, cual, seed=1856):
         h = np.clip((p[1] + .62 - v) / (p[1] + .62), 0, 1)
         cielo = ramp([(0, (226, 226, 226)), (.18, (196, 210, 226)), (.45, (112, 148, 196)), (.75, (56, 92, 158)), (1, (31, 58, 124))],
                      np.clip(h + .30 * (ctx.fbm(1.7, 4, sx=.45) - .5), 0, 1))
-        ci = smooth(.50, .80, ctx.fbm(2.6, 5, sx=.28, sy=2.0)) * smooth(0, .25, h)
+        pasa = lambda F, k=1.0: F if not corre else cv2.remap(F.astype(F32), ((u - corre * k) * W - .5).astype(F32), (v * H - .5).astype(F32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        ci = smooth(.50, .80, pasa(ctx.fbm(2.6, 5, sx=.28, sy=2.0), .5)) * smooth(0, .25, h)
         cielo = mixc(cielo, (242, 240, 234), .62 * ci)
         roca = ramp([(0, (58, 78, 128)), (.4, (112, 136, 180)), (.7, (196, 208, 224)), (1, (255, 250, 238))], np.clip(l * 1.12 - .06, 0, 1))
         roca = mixc(roca, (150, 176, 210), .28)
-        ola = v + .16 * (ctx.fbm(2.2, 5, sx=.6) - .5) + .05 * (ctx.fbm(7, 4) - .5)
-        nub = smooth(p[1] + .105, p[1] + .235, ola + .03 * np.sin(9 * u))                                                        # el mar de nubes que se traga las faldas
+        ola = v + .16 * (pasa(ctx.fbm(2.2, 5, sx=.6)) - .5) + .05 * (pasa(ctx.fbm(7, 4), 1.4) - .5)
+        nub = smooth(p[1] + .105, p[1] + .235, ola + .03 * np.sin(9 * (u - corre)))                                                        # el mar de nubes que se traga las faldas
         T = np.where(terr[..., None], roca, cielo)
-        n_ = ctx.fbm(3.2, 5, sx=.55, kind='billow')
+        n_ = pasa(ctx.fbm(3.2, 5, sx=.55, kind='billow'), 1.2)
         cn = ramp([(0, (118, 142, 188)), (.35, (172, 188, 214)), (.65, (224, 226, 230)), (1, (255, 250, 240))], np.clip(.95 - 1.25 * n_ + .42 * smooth(1.05, .4, v), 0, 1))
         cn = mixc(cn, (58, 88, 150), .74 * smooth(.62, 1.0, v))
         T = T + (cn - T) * nub[..., None]
@@ -476,7 +479,7 @@ def crinoideo(x, y, abre=1.0, brazos=9, seed=0, mece=0.0):
 
 
 #           clase, u, v, tamaño (fracción del alto), giro en grados, semilla
-FOSILES = [('tri', .36, .47, .215, -28, 0), ('tri', .615, .70, .115, 38, 1), ('tri', .17, .80, .090, 74, 2), ('tri', .515, .175, .070, -62, 5),
+FOSILES = [('tri', .36, .47, .215, -28, 0), ('tri', .535, .775, .115, -52, 1), ('tri', .155, .755, .090, 74, 2), ('tri', .515, .175, .070, 58, 5),
            ('cri', .815, 1.02, .93, -5, 3), ('cri', .945, 1.03, .70, 7, 4), ('cri', .695, 1.02, .56, -9, 8)]
 
 

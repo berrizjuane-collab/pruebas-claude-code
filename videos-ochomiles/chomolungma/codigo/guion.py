@@ -37,8 +37,8 @@ ESCENAS = [
               (4.2, 7.6, 'nombre', 'Sagarmatha · La frente del cielo'), (8.2, 11.6, 'nombre', 'Chomolungma · Diosa madre del mundo')],
          web=['Por sir George Everest, topógrafo general de la India', 'Sir George Everest se opuso a que la montaña llevara su apellido', '«La frente del cielo». Nombre nepalí', '«Diosa madre del mundo». Nombre tibetano y sherpa']),
     dict(id='humo', nom='El humo', resp=[5.0, 5.0], alt='5 364 m',
-         ve='La puja. Una mujer sherpa, de frente y muy cerca, echa enebro al fuego; el humo le cruza la cara y la luz de la brasa le toca los pómulos. '
-            'Detrás, un lama y los piolets apoyados en el altar. Las cinco banderas se tensan una a una.',
+         ve='La puja. Una mujer sherpa, de frente y muy cerca, echa enebro al fuego; el humo sube a su lado y la luz de la brasa le toca los pómulos. '
+            'Las banderas de oración se tensan una a una, siempre en el mismo orden: azul, blanco, rojo, verde, amarillo.',
          pasa='El penacho de nieve de la cumbre se curva, baja y es el humo del enebro.',
          txt=[(0.3, 4.9, 'voz', 'Los sherpas le dejan enebro y caballos de viento.'), (5.4, 9.6, 'voz', 'No se conquista. Se le pide permiso.')],
          web=['se quema enebro y se tienden las banderas', 'una montaña así no se conquista; se le pide permiso para subirla', 'un caballo que lleva en el lomo la joya llameante']),
@@ -55,9 +55,9 @@ ESCENAS = [
          txt=[(1.0, 4.2, 'voz', 'Una avalancha sepultó a Junko Tabei.'), (4.5, 8.8, 'voz', 'Doce días después fue la primera mujer en la cumbre.')],
          web=['Junko Tabei es la primera mujer en la cumbre, doce días después de quedar sepultada por una avalancha en el Campo 2']),
     dict(id='foto', nom='La foto', resp=[2.5, 2.5, 2.5, 2.5], alt='8 155 m',
-         ve='1924. George Mallory, de medio cuerpo, con lana y gabardina de la época, se lleva la mano al bolsillo del pecho. Detrás, Irvine espera en la arista noreste '
-            'y la niebla empieza a llevárselos. Al final solo queda, donde estaba el bolsillo, un rectángulo sin pintar: el lienzo desnudo.',
-         pasa='De tanta nieve solo queda un rectángulo blanco. Es del tamaño de una fotografía.',
+         ve='1924. George Mallory, de medio cuerpo, con lana y gabardina de la época, mira la fotografía que lleva en la mano. Detrás, Irvine espera en la arista noreste '
+            'y la niebla empieza a llevárselos. Los trazos se retiran, de lo lejano a lo cercano. Al final solo queda, donde estaba la foto, su rectángulo en blanco.',
+         pasa='Toda la nieve se encoge hasta caber en un rectángulo blanco. Es del tamaño de una fotografía, y alrededor se pinta 1924.',
          txt=[(0.3, 5.2, 'voz', 'Mallory llevaba una foto de su mujer para dejarla en la cima.'), (5.7, 9.7, 'voz', 'En 1999 lo encontraron. La foto no estaba.')],
          web=['Mallory llevaba una fotografía de su mujer para dejarla en la cima', 'No estaba entre sus cosas cuando apareció su cuerpo en 1999']),
     dict(id='aire', nom='El aire', resp=[2.0, 1.8, 1.6, 1.4, 1.2], alt='8 000 m',

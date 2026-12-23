@@ -21,10 +21,12 @@ from animador import (CACHE, FPS, H, K, SS, U, W, Cuadro, Paso, Pintando, Serie,
 from base import F32, smooth
 from guion import DURACION, T as TIEMPO
 from pintor import PINCEL
+from vivos import Vivo
 
 E = {k: v[0] for k, v in TIEMPO.items()}
 RESP = [r for k in TIEMPO for r in TIEMPO[k][2]]
 q = functools.lru_cache(None)(Cuadro)
+vivo_de = functools.lru_cache(None)(lambda n: Vivo(n, q(n)))
 KHATA, ROJO, AZUL = np.array((242, 237, 226), F32), np.array((196, 44, 40), F32), np.array((44, 84, 190), F32)
 
 
@@ -73,10 +75,34 @@ def hacer(puntos, w0, w1, col, seco=.2, tipo=PINCEL, seed=0):
                   sem=np.random.default_rng(seed).integers(0, 2 ** 31, n).astype(np.uint32), seco=e(seco), masc=np.zeros(n, np.int8))
 
 
+def fondo_de(C):
+    """el color que hay en cada sitio del lienzo, un poco difuso: de ahí sale el tono de los velos"""
+    return cv2.GaussianBlur(cv2.resize(C, (W, H), interpolation=cv2.INTER_AREA), (0, 0), 6)
+
+
+def _corre(t, T_, fa, ve, largo=.42, entra=1.0):
+    """hebras que corren por su recorrido y vuelven a nacer; nunca todas a la vez"""
+    f = (fa + ve * t) % 1.0
+    a, b = np.clip(f * (1 + largo) - largo, 0, 1), np.clip(f * (1 + largo), 0, 1)
+    k = np.sin(np.pi * np.clip(f, 0, 1)) ** .6 * entra
+    v = ventana(T_, a, b)
+    return v.copia(w0=(v.w0 * k).astype(F32), w1=(v.w1 * k).astype(F32))
+
+
+def velo(t, sendas, pc, mezcla, largo=.30, entra=1.0):
+    """humo, nube o ventisca: brocha ancha y casi seca que toma el color de debajo y lo aclara un poco. mezcla: cuánto"""
+    T_, fa, ve = sendas
+    f = (fa + ve * t) % 1.0
+    v = ventana(T_, np.clip(f * (1 + largo) - largo, 0, 1), np.clip(f * (1 + largo), 0, 1))
+    k = (np.sin(np.pi * f) ** 1.2 * mezcla * entra).astype(F32)[:, None]
+    a, b = mira(pc, v.P[:, 1]), mira(pc, v.P[:, -2])
+    return v.copia(c0=(a + (v.c0 - a) * k).astype(F32), c1=(b + (v.c1 - b) * k).astype(F32))[k[:, 0] > .015]
+
+
 # ================================================================== la cámara: (t, acercamiento, u, v)
 CAMARA = [(0, 1.000, .50, .50), (2.4, 1.035, .47, .47), (5.2, 1.02, .45, .50), (6.4, 1.055, .42, .49), (9.4, 1.012, .52, .50), (12.6, 1.075, .52, .42), (14.6, 1.03, .50, .47),
           (17.8, 1.050, .53, .45), (21.8, 1.015, .50, .47), (25.6, 1.085, .55, .44), (28.0, 1.02, .52, .50), (31.0, 1.045, .46, .47), (35.4, 1.085, .43, .44), (37.4, 1.01, .50, .50), (42.6, 1.060, .47, .44),
-          (44.6, 1.09, .50, .50), (47.6, 1.10, .50, .50), (50.6, 1.02, .47, .50), (53.0, 1.075, .42, .49), (55.4, 1.015, .50, .50), (59.0, 1.060, .47, .52), (62.8, 1.10, .46, .56), (64.2, 1.01, .48, .53),
+          (44.6, 1.09, .50, .50), (47.6, 1.10, .50, .50), (50.6, 1.02, .47, .50), (53.0, 1.075, .42, .49), (55.4, 1.012, .50, .48), (59.0, 1.052, .47, .44), (62.8, 1.10, .46, .56), (64.2, 1.01, .48, .53),
           (70.6, 1.095, .51, .42), (72.0, 1.03, .50, .47), (76.6, 1.085, .53, .53), (79.8, 1.10, .55, .55), (82.6, 1.000, .50, .50), (89.5, 1.055, .53, .53)]
 _cam = PchipInterpolator([c[0] for c in CAMARA], np.array([c[1:] for c in CAMARA]))
 GOLPES = [(E['mar'] + 6.6, 5.0), (E['hielo'] + .25, 1.6), (E['hielo'] + 2.1, 1.1), (E['hielo'] + 4.4, 1.8), (E['hielo'] + 5.9, 1.2), (E['hielo'] + 7.3, 3.2), (E['nieve'] + .1, 9.0), (E['volver'], 3.0)]
@@ -163,6 +189,14 @@ def _vivos():
     c = t.centro()
     ok = mira(m['sil'], c) > .5
     t = t[ok]
+    # la brocha gorda no se sale del animal: se estrecha hasta caber, o no se usa
+    si = (m['sil'] > .5).astype(np.uint8)
+    dn = cv2.distanceTransform(si, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - si, cv2.DIST_L2, 5)
+    y, x = np.clip(t.P[..., 1].astype(int), 0, H - 1), np.clip(t.P[..., 0].astype(int), 0, W - 1)
+    cabe_ = 2 * (dn[y, x].min(1) + 2.6 * U)
+    t = t[cabe_ > 1.6 * U]
+    f = np.minimum(1, cabe_[cabe_ > 1.6 * U] / np.maximum(t.w0, t.w1)).astype(F32)
+    t.w0, t.w1 = t.w0 * f, t.w1 * f
     return t, mira(m['id'], t.centro()).astype(int)
 
 
@@ -365,18 +399,26 @@ def traga():
 
 
 def cielo():
-    B = q('cielo')
-    p = sigue(B, limpio(B.lienzo(), (1, 2, 3), B), 4, {4: (19.3, 20.1, .12, .3), 5: (19.6, 20.9, .1, .3), 6: (20.0, 21.0, .08, .3)})
-    return lambda t: acaba(p.en(t), B.cap)
+    """mientras se afina, las nubes ya pasan"""
+    B, v = q('cielo'), vivo_de('cielo')
+    f = B.R['fase']
+    t0, du = reparte(f, {1: (0, .1, .1, .1), 2: (0, .1, .1, .1), 3: (0, .1, .1, .1), 4: (19.3, 20.1, .12, .3), 5: (19.6, 20.9, .1, .3), 6: (20.0, 21.0, .08, .3), 7: (20.4, 21.0, .06, .3)})
+
+    def en(t):
+        C = B.lienzo()
+        v.trazos(t).pinta(C, B.diente, np.clip((t - t0) / du, 0, 1).astype(F32))
+        return acaba(C, B.cap)
+    return en
 
 
 def cuerpo():
     """vuelve la materia: aquí no se transforma nada, se pinta encima, a brochazos, desde la cima"""
     A, B = q('cielo'), q('cuerpo')
-    C0 = limpio(A.lienzo(), tuple(A.fin), A)
-    t0, du = reparte(B.R['fase'], {1: (21.75, 22.65, .20, .35), 2: (22.0, 23.0, .16, .35), 3: (22.3, 23.5, .13, .4), 4: (22.7, 24.0, .10, .4), 5: (23.1, 24.5, .08, .4), 6: (23.6, 24.7, .06, .3)}, pulso=(22.0,), empuje=1.2)
+    C0 = A.lienzo()
+    vivo_de('cielo').trazos(TRAMO['cuerpo'][0]).pinta(C0, A.diente)
+    t0, du = reparte(B.R['fase'], {1: (21.75, 22.95, .30, .35), 2: (22.1, 23.2, .20, .35), 3: (22.5, 23.7, .15, .4), 4: (22.95, 24.15, .10, .4), 5: (23.4, 24.6, .08, .4), 6: (23.8, 24.7, .06, .3)}, pulso=(22.0,), empuje=1.2)
     p = Pintando(B, C0, t0, du)
-    return lambda t: acaba(p.en(t), mezcla_capas(A.cap, B.cap, smooth(21.9, 23.0, t)))
+    return lambda t: acaba(p.en(t), mezcla_capas(A.cap, B.cap, smooth(21.9, 23.2, t)))
 
 
 # ================================================================== 4 · el humo
@@ -418,7 +460,7 @@ def baja():
     rng = np.random.default_rng(4)
     t0 = 25.55 + 1.05 * np.clip(mira(D, c) / .85, 0, 1) ** .75 + np.array([fs.get(int(f), 0) for f in b.fase]) + rng.normal(0, .035, len(b))
     ba, nb = _banderas_humo()
-    ib = mira(ba, c)
+    ib = np.where(mira(m['reg'], c) == 5, -1, mira(ba, c))
     t0 = np.where(ib >= 0, np.maximum(t0, 26.75 + .065 * ib + .14 * (b.fase - 1)), t0)            # las banderas se tensan una a una
     es = np.zeros(len(b), bool)
     es[ih] = True
@@ -438,49 +480,6 @@ def baja():
 
 
 @functools.lru_cache(None)
-def _hebras_humo(seed=8):
-    """el humo que sigue subiendo: recorridos largos por los que corre un trozo de trazo"""
-    m = mapas('humo')
-    rng = np.random.default_rng(seed)
-    hum = cv2.GaussianBlur((m['reg'] == 1).astype(F32), (0, 0), 5)
-    b = q('humo')
-    f0 = np.array((.566, .945))
-    P, w, c, fa = [], [], [], []
-    for i in range(150):
-        k = rng.integers(3)
-        fase, amp, an = ((.3, .050, .075), (2.4, .075, .095), (4.4, .045, .055))[k]
-        h = np.linspace(rng.uniform(.02, .5), rng.uniform(.75, 1.15), K)
-        s = rng.normal(0, .55)
-        x = f0[0] + .012 + .16 * h ** 1.5 + amp * np.sin(6 * h + fase) * h ** .8 + s * (.010 + an * h ** .75 * 1.6) + .012 * np.sin(9 * h + rng.uniform(0, 6))
-        P.append(np.stack([x * W, (f0[1] - h * f0[1]) * H], -1))
-        cal = np.exp(-(h.mean() / .28) ** 2)
-        w.append(rng.uniform(1.6, 4.6) * U)
-        c.append(np.array((206, 208, 224)) * rng.uniform(.62, 1.0) * (1 - cal) + np.array((255, 190, 130)) * cal)
-        fa.append(rng.uniform(0, 1))
-    # algunas hebras se desvían hacia la cara y la cruzan
-    for i in range(16):
-        h = np.linspace(0, 1, K)
-        y = np.interp(h, (0, .4, 1), (.66, .36, .02)) + rng.normal(0, .02)
-        x = np.interp(h, (0, .35, .7, 1), (.545, .41, .335, .37)) + rng.normal(0, .022) + .015 * np.sin(7 * h + i)
-        P.append(np.stack([x * W, y * H], -1))
-        w.append(rng.uniform(1.4, 3.2) * U)
-        c.append(np.array((196, 190, 200)) * rng.uniform(.6, .9))
-        fa.append(rng.uniform(0, 1))
-    n = len(P)
-    ve = np.r_[rng.uniform(.10, .20, 150), rng.uniform(.09, .13, 16)]
-    return hacer(np.array(P), np.array(w), np.array(w) * .5, np.array(c), .82, seed=5), np.array(fa), ve
-
-
-def _corre(t, T_, fa, ve, largo=.42, entra=1.0):
-    """hebras que corren por su recorrido y vuelven a nacer; nunca todas a la vez"""
-    f = (fa + ve * t) % 1.0
-    a, b = np.clip(f * (1 + largo) - largo, 0, 1), np.clip(f * (1 + largo), 0, 1)
-    k = np.sin(np.pi * np.clip(f, 0, 1)) ** .6 * entra
-    v = ventana(T_, a, b)
-    return v.copia(w0=(v.w0 * k).astype(F32), w1=(v.w1 * k).astype(F32))
-
-
-@functools.lru_cache(None)
 def _chispas(n=46, seed=21):
     rng = np.random.default_rng(seed)
     P = []
@@ -490,17 +489,41 @@ def _chispas(n=46, seed=21):
     return hacer(np.array(P), rng.uniform(1.5, 2.8, n) * U, 1.2 * U, np.array((255, 190, 96)) * rng.uniform(.75, 1.05, (n, 1)), 0, seed=6), rng.uniform(0, 1, n), rng.uniform(.28, .55, n)
 
 
+@functools.lru_cache(None)
+def _humo_vivo():
+    """el humo corre por dentro de los trazos; el paño de las banderas ondea, más cuanto más lejos de la cuerda"""
+    v = vivo_de('humo')
+    b = v.b
+    ba, nb = _banderas_humo()
+    c = b.centro()
+    ib = np.where(mira(mapas('humo')['reg'], c) == 5, -1, mira(ba, c))
+    s = np.nonzero(ib >= 0)[0]
+    ib = ib[s]
+    y0 = np.array([np.nonzero((ba == i).any(1))[0].min() for i in range(nb)])[ib]
+    cu = np.clip((b.P[s, :, 1] - y0[:, None]) / (.13 * H), 0, 1.2) ** 1.2
+    fx = b.P[s, :, 0] / (.085 * W)
+
+    def trazos(t):
+        T_ = v.trazos(t)
+        k = float(smooth(28.75, 30.2, t))
+        if k > 0:
+            P = b.P.copy()
+            P[s, :, 0] += 6.0 * U * cu * k * np.sin(2.3 * t + 1.1 * fx + ib[:, None])
+            P[s, :, 1] += 4.5 * U * cu * k * np.sin(3.4 * t - 1.7 * fx + 2 * ib[:, None])
+            T_ = T_.copia(P=P)
+        return T_
+    return trazos
+
+
 def humo():
-    B = q('humo')
-    C0 = limpio(B.lienzo(), tuple(B.fin), B)
-    hu, fa, ve = _hebras_humo()
+    B, tr = q('humo'), _humo_vivo()
     ch, fc, vc = _chispas()
 
     def en(t):
-        C = C0.copy()
-        k = float(smooth(27.9, 29.4, t) * smooth(35.3, 34.6, t))
+        C = B.lienzo()
+        tr(t).pinta(C, B.diente)
+        k = float(smooth(28.75, 30.2, t) * smooth(35.15, 34.6, t))
         if k > 0:
-            _corre(t, hu, fa, ve, .42, k).pinta(C, B.diente)
             _corre(t, ch, fc, vc, .05, k).pinta(C, B.diente)
         return acaba(C, B.cap)
     return en
@@ -512,8 +535,16 @@ def hiela():
     A, B = q('humo'), q('hielo')
     ba, _ = _banderas_humo()
     D = dist_a(ba >= 0)
+    fig = cv2.dilate((mapas('humo')['reg'] == 5).astype(np.uint8), np.ones((15, 15), np.uint8)) > 0
+    ca = np.array((.312, .235))                                                 # su cara, y a la vez la cabeza del doctor
+
+    def orden(ua, va, ub, vb):
+        """ella se queda hasta el final: el frío le sube por el cuerpo y lo último es la cara, que ya es la frontal de otro"""
+        p_ = (np.clip((vb * H).astype(int), 0, H - 1), np.clip((ub * W).astype(int), 0, W - 1))
+        r = np.hypot((ub - ca[0]) * W / H, vb - ca[1])
+        return np.where(fig[p_], .34 + .66 * np.clip(1 - r / .80, 0, 1) ** 1.15, .62 * np.clip(D[p_] / .62, 0, 1) ** .8)
     A0, A1 = 35.15, 37.0
-    p = Paso(A.trazos(), B.trazos([1, 2, 3]), lambda ua, va, ub, vb: np.clip(D[np.clip((vb * H).astype(int), 0, H - 1), np.clip((ub * W).astype(int), 0, W - 1)] / .62, 0, 1) ** .8, dura=.34, franjas=90, retira=.22,
+    p = Paso(_humo_vivo()(TRAMO['hiela'][0]), B.trazos([1, 2, 3]), orden, dura=.30, franjas=90, retira=.22,
              vuelo=lambda ca, cb, s, r: (np.stack([0 * s, 34 * np.sin(np.pi * s) * s], -1), .35 * np.round(np.sin(np.pi * s) * 3) / 3 * (r[:, 1] - .5)), color=lambda s: np.clip(1.9 * s, 0, 1))
 
     def en(t):
@@ -578,7 +609,7 @@ def alud():
     ca = a.centro() / (W, H)
     ta = 42.75 + 1.05 * rng.random(len(a)) ** .6 + .25 * (1 - ca[:, 1])
     c = b.centro() / (W, H)
-    ini, fin = {1: 43.75, 2: 43.45, 3: 43.10, 4: 42.95}, {1: 44.42, 2: 44.48, 3: 44.56, 4: 44.62}
+    ini, fin = {1: 44.05, 2: 43.75, 3: 43.30, 4: 43.05}, {1: 44.50, 2: 44.54, 3: 44.58, 4: 44.62}
     i0, i1 = (np.array([d[int(f)] for f in b.fase]) for d in (ini, fin))
     r = .55 * rng.random(len(b)) + .45 * (1 - c[:, 1] + .10 * np.sin(9 * c[:, 0]))
     tb = i0 + (i1 - i0 - .10) * np.clip(r, 0, 1) ** .62                          # cada vez más: el caudal crece hasta el golpe
@@ -613,28 +644,60 @@ def alud():
 
 # ================================================================== 6 · la nieve
 def blanco():
-    """enterrados. Solo el corazón, que aprieta la luz por los bordes"""
+    """enterrados. Solo el corazón: a cada latido la sombra aprieta desde los bordes, trazo a trazo"""
     B = q('blanco')
-    im = acaba(limpio(B.lienzo(), tuple(B.fin), B), B.cap)
-    yy, xx = np.mgrid[0:H, 0:W].astype(F32)
-    r2 = np.clip(((xx / W - .5) ** 2 * 2.4 + (yy / H - .5) ** 2 * 2.4), 0, 1)[..., None]
-    g = np.repeat(np.repeat(np.random.default_rng(1).random((H // 3 + 1, W // 3 + 1)).astype(F32), 3, 0), 3, 1)[:H, :W, None]
+    b = B.trazos()
+    c = b.centro() / (W, H)
+    rng = np.random.default_rng(1)
+    r2 = np.clip(((c[:, 0] - .5) ** 2 + (c[:, 1] - .5) ** 2) * 2.4 + rng.normal(0, .05, len(b)), 0, 1)
+    az = np.array((58, 72, 126), F32)
 
     def en(t):
-        k = .30
+        k = .22
         for a in (E['nieve'] + .95, E['nieve'] + 1.22, E['nieve'] + 1.9, E['nieve'] + 2.17):
             if t >= a:
-                k += .55 * np.exp(-(t - a) / .22) * min(1, (t - a) / .04)
-        k *= float(smooth(44.6, 45.3, t))
-        s = np.clip(r2 * k * 1.7 * (.6 + .8 * g), 0, .62)
-        return im * (1 - s) + np.array((58, 72, 126), F32) * s
+                k += .55 * np.exp(-(t - a) / .24) * min(1, (t - a) / .06)
+        k *= float(smooth(44.6, 45.3, t) * smooth(47.5, 47.1, t))
+        s = np.clip(r2 * k * 2.0, 0, .66).astype(F32)[:, None]
+        C = B.lienzo()
+        b.copia(c0=b.c0 + (az - b.c0) * s, c1=b.c1 + (az - b.c1) * s).pinta(C, B.diente)
+        return acaba(C, B.cap)
     return en
+
+
+@functools.lru_cache(None)
+def _vaho():
+    """respira: la nube sale de la boca al soltar el aire y se deshace hacia arriba"""
+    from base import Ctx
+    b = q('tabei').trazos()
+    c = b.centro() / (W, H)
+    bo = mapas('tabei')['P_boca'] + (-.004, .004)
+    n = Ctx(W // 2, H // 2, 77).fbm(7, 4)
+
+    def trazos(t):
+        d = np.zeros(len(b), F32)
+        for a, dur in TIEMPO['nieve'][2][1:]:
+            for ini, fu in ((a + .42 * dur, 1.0), (a + .42 * dur + .28, .85), (a + .42 * dur + .6, .6)):
+                s = (t - ini) / 1.7
+                if not 0 < s < 1:
+                    continue
+                e = s ** .62
+                x, y = (c[:, 0] - bo[0] + .085 * e) * W / H, c[:, 1] - bo[1] + .20 * e ** 1.2 - .012
+                ra = .016 + .105 * e
+                q_ = n[np.clip(((c[:, 1] + .25 * e) % 1 * H / 2).astype(int), 0, H // 2 - 1), np.clip(((c[:, 0] + .12 * e) % 1 * W / 2).astype(int), 0, W // 2 - 1)]
+                d = np.maximum(d, fu * np.exp(-(x * x + y * y) / ra ** 2) * smooth(.34, .62, q_) * (1 - s) ** 1.1 * min(1, s * 12))
+        if d.max() <= 0:
+            return b
+        k = (.62 * d)[:, None].astype(F32)
+        v = np.array((226, 230, 240), F32)
+        return b.copia(c0=b.c0 + (v - b.c0) * k, c1=b.c1 + (v - b.c1) * k)
+    return trazos
 
 
 def aparta():
     """el pincel quita nieve en vez de poner pintura: los trazos se levantan uno a uno, a manotazos, y debajo está ella"""
     A, B = q('blanco'), q('tabei')
-    C0 = limpio(B.lienzo(), tuple(B.fin), B)
+    va = _vaho()
     a = A.trazos()
     c = a.centro() / (W, H)
     rng = np.random.default_rng(1975)
@@ -646,12 +709,12 @@ def aparta():
     t0 = 47.55 + 2.75 * np.clip(k, 0, 1) ** .82 + rng.uniform(0, .05, len(a))
     d = (c - ca) * (W / H, 1)
     d /= np.maximum(np.linalg.norm(d, axis=1), 1e-3)[:, None]
-    B0 = mezcla = None
 
     def en(t):
         s = np.clip((t - t0) / .30, 0, 1)
         vivo = s < 1
-        C = C0.copy()
+        C = B.lienzo()
+        va(t).pinta(C, B.diente)
         z = s[vivo] ** 1.6
         f = a[vivo]
         P = f.P + (np.stack([d[vivo, 0], d[vivo, 1] * .7 - .25], -1) * (170 * z)[:, None])[:, None]
@@ -672,13 +735,13 @@ def _copos(n=70, seed=3):
 
 
 def tabei():
-    B = q('tabei')
-    C0 = limpio(B.lienzo(), tuple(B.fin), B)
+    B, va = q('tabei'), _vaho()
     co, f, v = _copos()
 
     def en(t):
-        C = C0.copy()
-        _corre(t, co, f, v, .035, float(smooth(50.3, 51.2, t))).pinta(C, B.diente)
+        C = B.lienzo()
+        va(t).pinta(C, B.diente)
+        _corre(t, co, f, v, .035, float(smooth(50.7, 51.6, t))).pinta(C, B.diente)
         return acaba(C, B.cap)
     return en
 
@@ -693,8 +756,8 @@ def cabe():
     A, B = q('tabei'), q('foto')
     m = mapas('foto')
     Q = m['quad'] * (W, H)
-    a = A.trazos([1, 2, 3, 4])
-    fi = A.trazos([f for f in A.fin if f > 4])
+    a = _vaho()(TRAMO['cabe'][0])
+    fi, a = a[a.fase > 4], a[a.fase <= 4]
     b = B.trazos()
     c = a.centro() / (W, H)
     rng = np.random.default_rng(7)
@@ -736,38 +799,19 @@ def cabe():
     return en
 
 
-@functools.lru_cache(None)
-def _niebla(n=60, seed=24):
-    rng = np.random.default_rng(seed)
-    P = []
-    for i in range(n):
-        h = np.linspace(0, 1, K)
-        y = rng.uniform(.06, .62)
-        x0 = rng.uniform(.42, .95)
-        P.append(np.stack([(x0 + .55 * h - .2) * W, (y + .015 * np.sin(5 * h + i) - .03 * h) * H], -1))
-    return hacer(np.array(P), rng.uniform(4, 13, n) * U, 3 * U, np.array((142, 142, 156)) * rng.uniform(.75, 1.05, (n, 1)), 1.0, seed=9), rng.uniform(0, 1, n), rng.uniform(.09, .18, n)
-
-
 def foto():
-    B = q('foto')
-    C0 = limpio(B.lienzo(), tuple(B.fin), B)
-    ni, f, v = _niebla()
-    fig = mapas('foto')['fig'].astype(bool)
+    B, v = q('foto'), vivo_de('foto')
 
     def en(t):
-        C = C0.copy()
-        k = float(smooth(55.9, 57.5, t) * smooth(59.3, 58.9, t))
-        if k > 0:                                                                # la niebla pasa por detrás de Mallory, no por delante
-            T_ = _corre(t, ni, f, v, .30, k)
-            cx = T_.P[:, :, 0].clip(0, W - 1).astype(int), T_.P[:, :, 1].clip(0, H - 1).astype(int)
-            T_[~fig[cx[1], cx[0]].any(1)].pinta(C, B.diente)
+        C = B.lienzo()
+        v.trazos(t).pinta(C, B.diente)
         return acaba(C, B.cap)
     return en
 
 
 def borra():
     """los trazos se retiran en el orden contrario: primero Irvine, luego la arista, luego él. Solo queda, donde estaba el bolsillo, el papel"""
-    B = q('foto')
+    B, vi = q('foto'), vivo_de('foto')
     m = mapas('foto')
     b = B.trazos()
     c = b.centro()
@@ -777,14 +821,14 @@ def borra():
     D = mira(dist_a(pap > 0), c)
     fig, ir = mira(m['fig'].astype(np.uint8), c) > 0, mira(m['irvine'].astype(np.uint8), c) > 0
     rng = np.random.default_rng(99)
-    t0 = 59.55 + 1.7 * np.clip(1 - D / 1.25, 0, 1) ** 1.1 + .75 * fig - .45 * ir + rng.uniform(0, .30, len(b)) - .10 * (b.fase - 1)
+    t0 = 59.55 + 1.6 * np.clip(1 - D / 1.25, 0, 1) ** 1.1 + .70 * fig - .45 * ir + rng.uniform(0, .30, len(b)) - .10 * (b.fase - 1)
     t0[b.fase == 0] = 1e9
     d = np.stack([np.full(len(b), .8), -.35 + .5 * rng.random(len(b))], -1)
 
     def en(t):
         s = np.clip((t - t0) / .42, 0, 1)
         v = s < 1
-        f = b[v]
+        f = vi.trazos(t)[v]
         P = f.P + (d[v] * (60 * s[v] ** 1.5)[:, None])[:, None]
         C = B.lienzo()
         f.copia(P=P.astype(F32)).pinta(C, B.diente, (1 - s[v] ** 1.6).astype(F32))
@@ -817,20 +861,25 @@ def lampara(p, k, seed=0):
     return P, w, c, s
 
 
-def _luces(t):
+def _puesto(i, t, n=23):
+    """dónde va la luz i: suben, tan despacio que casi no se nota"""
     f = _fila()
-    n = 23
     l = np.r_[0, np.cumsum(np.hypot(*np.diff(f, axis=0).T))]
+    x = l[-1] * (.035 + .945 * i / (n - 1) + .014 * (t - 63.62) / 7)
+    return np.array([np.interp(x, l, f[:, j]) for j in (0, 1)]) + (0, -4 * U + 1.2 * U * np.sin(1.9 * t + i))
+
+
+def _luces(t):
+    n = 23
     P, w, c, s = [], [], [], []
     for i in range(n):
-        e = 63.62 + (6.35 * (i / (n - 1)) ** .85 if i else 0)                     # se encienden de abajo arriba, cada vez más despacio
+        e = 63.62 + (6.35 * (i / (n - 1)) ** .85 if i else -.27)                     # se encienden de abajo arriba, cada vez más despacio
         k = float(smooth(e, e + .22, t))
         ap = 70.55 + .038 * i                                                    # y se apagan en el mismo orden
         k *= float(smooth(ap + .12, ap, t)) if i < n - 1 else 1.0
         if k <= 0:
             continue
-        x = l[-1] * (.985 * i / (n - 1) + .010 * (t - e) / 7)                       # suben, tan despacio que casi no se nota
-        p = np.array([np.interp(x, l, f[:, j]) for j in (0, 1)]) + (0, -4 * U + 1.2 * U * np.sin(1.9 * t + i))
+        p = _puesto(i, t)
         k *= .86 + .14 * np.sin(7 * t + 2.3 * i)
         a = lampara(p, k * (1.25 - .45 * i / n), i)
         for x_, y_ in zip((P, w, c, s), a):
@@ -842,12 +891,12 @@ def encoge():
     """el rectángulo se encoge hasta ser un punto, cae hacia la ladera y es la primera frontal"""
     B, A = q('foto'), q('aire')
     b = B.trazos([0])
-    ce, de = b.P.mean((0, 1)), _fila()[0] + (0, -4 * U)
+    ce, de = b.P.mean((0, 1)), _puesto(0, 63.62)
     ba, bb = B.lienzo(), A.lienzo()
 
     def en(t):
         s = ease(t, 62.75, 63.62, 2.2)
-        k = (1 - s) + .018 * s
+        k = (1 - s) + .030 * s
         p = ce + (de - ce) * ease(t, 62.95, 63.66, 1.8) + (0, -H * .07 * np.sin(np.pi * ease(t, 62.95, 63.66, 1.5)))
         an = 1.9 * s
         d = b.P - ce
@@ -877,10 +926,11 @@ def _calvo():
     # cada respiración pinta un trozo de ladera, de abajo arriba; la última apenas llega
     cor = [r[0] for r in TIEMPO['aire'][2]]
     dur = [r[1] for r in TIEMPO['aire'][2]]
-    k = np.clip(alto * 5.2 - .1 + rng.normal(0, .25, len(a)), 0, 4.95)
+    cor[0] = 63.64
+    k = np.clip(alto * 4.2 - .1 + rng.normal(0, .22, len(a)), 0, 4.3)
     i = k.astype(int)
     fr = np.array([0, 0, .09, .20, .32, .42, .50, .56])[np.minimum(a.fase, 7)]
-    t0 = np.array(cor)[i] + np.array(dur)[i] * np.clip(.02 + .40 * (k - i) + fr * .8, 0, .92)
+    t0 = np.array(cor)[i] + np.array(dur)[i] * np.clip(.02 + .40 * (k - i) + fr * np.where(i == 4, .06, .8), 0, .92)
     return a, t0
 
 
@@ -908,7 +958,7 @@ def apaga():
     o = np.argsort(t0, kind='stable')
     s = a[o]
     c = s.centro() / (W, H)
-    fi = _fila()[-1] / (W, H)
+    fi = _puesto(22, 71.0) / (W, H)
     d = np.hypot((c[:, 0] - fi[0]) * W / H, c[:, 1] - fi[1])
     rng = np.random.default_rng(3)
     ts = 70.62 + .55 * (1 - np.clip(d / d.max(), 0, 1)) ** 1.2 + rng.uniform(0, .12, len(s))
@@ -925,7 +975,7 @@ def apaga():
             lu.pinta(C, A.diente)
         elif t >= 71.35:                                                         # la última luz es ya la punta del lápiz, y va hacia donde empezará la línea
             u = ease(t, 71.35, 71.75, 1.6)
-            p0 = _fila()[-1] + (0, -4 * U)
+            p0 = _puesto(22, 71.35)
             p = p0 + (ini - p0) * u
             x = np.linspace(-1, 1, K)
             hacer(np.stack([p[0] + x * 2.2 * U, p[1] + 0 * x], -1)[None], 3.6 * U, 3.6 * U, (246, 240, 226), 0).pinta(C, A.diente)
@@ -1005,9 +1055,14 @@ def abre():
 
 
 def volver():
-    B = q('volver')
-    im = acaba(limpio(B.lienzo(), tuple(B.fin), B), B.cap)
-    return lambda t: im
+    """el sol sube: la sombra de la montaña se recoge hacia la montaña"""
+    B, v = q('volver'), vivo_de('volver')
+
+    def en(t):
+        C = B.lienzo()
+        v.trazos(t).pinta(C, B.diente)
+        return acaba(C, B.cap)
+    return en
 
 
 # ================================================================== tramos
@@ -1036,7 +1091,7 @@ if __name__ == '__main__':
             en = globals()[nom]()
             t1, fr = time.time(), cuadros_de(nom)
             for i in np.round(np.linspace(0, len(fr) - 1, n)).astype(int):
-                o.append(cv2.resize(fotograma(en, fr[i] / FPS), (960, 540), interpolation=cv2.INTER_AREA))
+                o.append(cv2.resize(fotograma(en, fr[i] / FPS), (960, 540), interpolation=cv2.INTER_AREA).astype(np.uint8))
                 cv2.putText(o[-1], f'{nom} {fr[i] / FPS:.2f}', (10, 528), 0, .5, (255, 255, 255), 1, cv2.LINE_AA)
             print(f'{nom}: preparar {t1 - t:.1f} s, {(time.time() - t1) / n:.2f} s por fotograma ({len(fr)})', flush=True)
         if len(o) % 2:
@@ -1045,7 +1100,7 @@ if __name__ == '__main__':
     else:
         nom, sal = sys.argv[2:4]
         en = globals()[nom]()
-        ff = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-qp', '6', '-pix_fmt', 'yuv444p', sal + '.tmp.mkv'], stdin=subprocess.PIPE)
+        ff = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1920x1080', '-r', str(FPS), '-i', '-', '-c:v', 'libx264rgb', '-preset', 'veryfast', '-qp', '8', sal + '.tmp.mkv'], stdin=subprocess.PIPE)
         for f in cuadros_de(nom):
             ff.stdin.write(np.round(fotograma(en, f / FPS)).astype(np.uint8).tobytes())
         ff.stdin.close()

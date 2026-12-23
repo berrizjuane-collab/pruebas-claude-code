@@ -8,6 +8,7 @@ import sys
 
 import cv2
 import numpy as np
+from contourpy import contour_generator
 from numba import njit
 
 import lienzo as L
@@ -115,7 +116,11 @@ def dibuja_tenzing(log=print):
     cuerpo = ~nieve & (a > .5)
     cuerpo = cv2.morphologyEx(cuerpo.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) > 0
     _, et, st, _ = cv2.connectedComponentsWithStats(cuerpo.astype(np.uint8))
-    cuerpo = et == 1 + st[1:, 4].argmax()                                       # sin las migas del horizonte
+    cuerpo = np.isin(et, 1 + np.nonzero(st[1:, 4] > .012 * st[1:, 4].max())[0])       # sin las migas del horizonte
+    cuerpo &= ~np.isin(et, [i for i in range(1, len(st)) if st[i, 2] > 8 * st[i, 3] and st[i, 4] < .1 * st[1:, 4].max()])
+    toca = np.unique(np.concatenate([et[:, :14].ravel(), et[:, -14:].ravel(), et[-14:].ravel(), et[:14].ravel()]))
+    cuerpo &= ~np.isin(et, [i for i in toca if i and i != 1 + st[1:, 4].argmax()])        # ni los bordes del cuadro
+    cuerpo[:, :14] = cuerpo[:, -14:] = cuerpo[-14:] = False
     lap0, lap1, lapm = (P[k] * (W, H) for k in ('lapiz0', 'lapiz1', 'lapizm'))
     d = lap1 - lap0
     t = ((u * W - lap0[0]) * d[0] + (v * H - lap0[1]) * d[1]) / (d @ d)
@@ -123,16 +128,20 @@ def dibuja_tenzing(log=print):
     lapiz = (t > -.04) & (t < 1.04) & (r < 9 * U)
     # contornos: donde cambia el objeto; pliegues: donde gira la superficie
     g = lambda x: np.hypot(cv2.Sobel(x, cv2.CV_32F, 1, 0), cv2.Sobel(x, cv2.CV_32F, 0, 1))
-    fino = lambda x, a_, b_: cv2.ximgproc.thinning(x) if hasattr(cv2, 'ximgproc') else x
     canto = cv2.Canny((cv2.GaussianBlur(I, (0, 0), .8) * 255).astype(np.uint8), 30, 70, L2gradient=True) > 0
     Ns = cv2.GaussianBlur(np.where((a > .5)[..., None], N, 0), (0, 0), 1.9 * U)
     pl = cv2.Canny(((Ns * .5 + .5) * 255).astype(np.uint8), 11, 27, L2gradient=True) > 0
     fuera = cv2.dilate((canto | lapiz).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     pl_c = pl & cuerpo & ~fuera
     canto &= ~lapiz & cv2.dilate(cuerpo.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+    _, ec, sc, _ = cv2.connectedComponentsWithStats(cv2.dilate(canto.astype(np.uint8), np.ones((7, 7), np.uint8)))
+    man, cara, oj = P['manos'], P['cara'], P['ojo_d']
+    for i in range(1, len(sc)):                                                 # motas sueltas, fuera; en la cara y las manos se respetan
+        cx, cy = (sc[i, 0] + sc[i, 2] / 2) / W, (sc[i, 1] + sc[i, 3] / 2) / H
+        if max(sc[i, 2], sc[i, 3]) < 62 * U and min(np.hypot((cx - q_[0]) * W / H, cy - q_[1]) for q_ in (man, cara)) > .13:
+            canto[ec == i] = False
     Nn = cv2.GaussianBlur(N, (0, 0), 6 * U)
     pn = (cv2.Canny(((Nn * .5 + .5) * 255).astype(np.uint8), 7, 16, L2gradient=True) > 0) & nieve & (cv2.dilate(cuerpo.astype(np.uint8), np.ones((9, 9), np.uint8)) == 0)
-    man, cara, oj = P['manos'], P['cara'], P['ojo_d']
     cerca = np.exp(-(((u - man[0]) * W / H / .24) ** 2 + ((v - man[1]) / .17) ** 2))
     R = []                                                                      # (recorrido, ancho0, ancho1, color, fase, seco)
     def mete(ls, w, k, fase, seco=.25, azar=.12):
@@ -157,46 +166,65 @@ def dibuja_tenzing(log=print):
     mete(parte(lineas(pn, 34), 120, rng), 1.9 * U, lambda m: .16 + .55 * float(cerca[min(H - 1, max(0, int(m[1]))), min(W - 1, max(0, int(m[0])))]), 3, .6)
     mete(parte(lineas(fc, 6), 40, rng), 1.7 * U, lambda m: .80, 3, .25)
     mete(parte(lineas(hu, 22), 90, rng), 2.3 * U, lambda m: .30 + .55 * float(cerca[min(H - 1, max(0, int(m[1]))), min(W - 1, max(0, int(m[0])))]), 3, .4)
-    # el rayado: en lo oscuro se dibuja la luz. Sigue la forma: cada raya va por donde la superficie no sube ni baja
-    Nh = cv2.GaussianBlur(N, (0, 0), 7 * U)
+    # el rayado: en lo oscuro se dibuja la luz. Rayas paralelas, como las de una mano que no cambia de postura; la forma las curva un poco al pasar
+    Nh = cv2.GaussianBlur(N, (0, 0), 9 * U)
     lb = cv2.GaussianBlur(lum, (0, 0), 3 * U)
-    th = np.arctan2(Nh[..., 1] * .4 + Nh[..., 2], Nh[..., 0]) + np.pi / 2           # en pantalla, perpendicular a la caída de la luz
-    base = np.radians(-52)
-    dif = (th - base + np.pi / 2) % np.pi - np.pi / 2
-    th = base + np.clip(dif, -.55, .55)
-    borde = cv2.dilate((canto | (pl_c)).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
-    def raya(masc, sep, largo, w, k, fase, umbral, gira=0.0):
-        n = int(W * H / (sep * U) / (largo * U) * 1.15)
-        x, y = rng.uniform(0, W, n), rng.uniform(0, H, n)
-        # por filas, como raya una mano: posiciones casi regulares a lo ancho de la dirección dominante
-        for xi, yi in zip(x, y):
-            ix, iy = int(xi), int(yi)
-            if not masc[iy, ix] or lb[iy, ix] < umbral + rng.normal(0, .06):
-                continue
-            an = th[iy, ix] + gira + rng.normal(0, .05)
-            c_, s_ = np.cos(an), np.sin(an)
-            q = [(xi, yi)]
-            for sg in (1, -1):
-                l = 0
-                while l < largo * U * rng.uniform(.35, .65):
-                    l += 3
-                    X, Y = xi + sg * c_ * l, yi + sg * s_ * l
-                    jx, jy = int(X), int(Y)
-                    if not (0 <= jx < W and 0 <= jy < H) or not masc[jy, jx] or (borde[jy, jx] and l > 4) or lb[jy, jx] < umbral - .08:
-                        break
-                    q.insert(0, (X, Y)) if sg < 0 else q.append((X, Y))
-            if len(q) >= 5:
-                p = np.array(q, F32)[::3] if len(q) >= 9 else np.array(q, F32)
-                p[:, 1] += 1.2 * U * np.sin(np.linspace(0, np.pi, len(p)))
-                R.append((p, w * U * rng.uniform(.8, 1.2), w * U * .5, TIZA * min(1.0, k * (.42 + 1.15 * float(lb[iy, ix]))) * rng.uniform(.8, 1.15) + np.array((8, 10, 20)), fase, .5))
-    m = cuerpo & ~lapiz
     lb = np.where(cuerpo, np.clip((lb - np.percentile(lb[cuerpo], 4)) / (np.percentile(lb[cuerpo], 97) - np.percentile(lb[cuerpo], 4)), 0, 1), lb)
-    raya(m, 5.2, 44, 1.6, .60, 4, .22)
-    raya(m, 4.8, 36, 1.6, .80, 4, .46)
-    raya(m, 4.6, 26, 1.7, 1.0, 4, .66, .42)
-    raya(m, 4.6, 20, 1.8, 1.1, 4, .82, -.3)
-    ns = nieve & ~lapiz & (cerca > .05)
-    raya(ns & (rng.random((H, W)) < 1.4 * cerca), 5.6, 60, 1.6, .62, 4, .60)
+    no_ = cv2.dilate(canto.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    yy, xx = np.mgrid[0:H, 0:W].astype(F32)
+
+    def raya(masc, grados, sep, umbral, w, k, fase, largo=(34, 96), comba=26, corre=0.0, prob=None):
+        """isolíneas de una función casi lineal: no se cruzan nunca y van a distancia constante"""
+        an = np.radians(grados)
+        f = (-np.sin(an) * xx + np.cos(an) * yy + comba * U * (Nh[..., 0] * np.cos(an) + Nh[..., 2] * np.sin(an)) + 1.6 * U * np.sin(xx / 37 + yy / 53)) / (sep * U) + corre
+        g_ = contour_generator(z=f, line_type='Separate')
+        vale = masc & ~no_
+        for n_ in range(int(np.floor(f[masc].min())), int(np.ceil(f[masc].max())) + 1):
+            for l in g_.lines(n_):
+                if len(l) < 12:
+                    continue
+                p = l[::2]
+                ix, iy = np.clip(p[:, 0].astype(int), 0, W - 1), np.clip(p[:, 1].astype(int), 0, H - 1)
+                ok = vale[iy, ix] & (lb[iy, ix] > umbral + .05 * np.sin(n_ * 2.4 + p[:, 0] / 90))
+                i = 0
+                while i < len(p):
+                    if not ok[i]:
+                        i += 1
+                        continue
+                    j, tope = i, rng.uniform(*largo) * U
+                    d_ = 0.0
+                    while j + 1 < len(p) and ok[j + 1] and d_ < tope:
+                        d_ += np.hypot(*(p[j + 1] - p[j]))
+                        j += 1
+                    if d_ > 7 * U:
+                        q_ = p[i:j + 1][::max(1, (j - i) // 8)]
+                        c_ = iy[(i + j) // 2], ix[(i + j) // 2]
+                        if prob is not None and rng.random() > prob[c_]:
+                            i = j + 1
+                            continue
+                        m_ = float(lb[c_])
+                        R.append((q_ + rng.normal(0, .5, 2), w * U * rng.uniform(.85, 1.2), w * U * .45, TIZA * min(1.0, k * (.35 + .85 * m_)) * rng.uniform(.86, 1.1) + np.array((8, 10, 20)), fase, .42))
+                    i = j + 1 + (int(rng.uniform(1, 4)) if d_ >= tope else 1)
+    m = cv2.erode((cuerpo & ~lapiz).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    # cada cosa con su dirección: cambia de tejido, cambia la mano
+    for ks_ in np.unique(clave[m]):
+        o = m & (clave == ks_)
+        o = cv2.morphologyEx(o.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+        if o.sum() < 260 * U * U:
+            continue
+        a_, b_ = np.percentile(lb[o], (6, 96))                                    # cada tejido se lee entero, sea claro u oscuro
+        lb[o] = np.clip(.45 * lb[o] + .55 * (lb[o] - a_) / max(b_ - a_, .05), 0, 1)
+        gr_ = -54 + 34 * np.sin(1.7 * float(ks_ % 97))
+        raya(o, gr_, 6.0, .16, 1.55, .66, 4)
+        raya(o, gr_, 6.0, .42, 1.55, .90, 4, corre=.5)
+        raya(o, gr_, 3.0, .68, 1.6, 1.12, 4, corre=.25, largo=(22, 60))
+    ns = nieve & ~lapiz
+    ns[:, :14] = ns[:, -14:] = ns[-14:] = False
+    ru = Ctx(W, H, 7).fbm(5, 4)
+    ce_ = np.clip(cerca * 1.25 + .5 * (ru - .5), 0, 1)
+    lb = np.where(nieve, lb * (.25 + 1.0 * ce_), lb)
+    raya(ns & (cerca > .02), -14, 9.0, .20, 1.5, .85, 4, largo=(30, 120), comba=70, prob=np.clip(ce_ * 2.2 - .05, 0, 1))
+    raya(ns & (cerca > .10), -14, 9.0, .50, 1.5, .95, 4, largo=(24, 80), comba=70, corre=.5, prob=np.clip(ce_ * 2.0 - .55, 0, 1))
     # el lápiz: lo único con color. Se marca con ganas, varias pasadas
     e, no = d / np.hypot(*d), np.array((-d[1], d[0])) / np.hypot(*d)
     lar = np.hypot(*d)

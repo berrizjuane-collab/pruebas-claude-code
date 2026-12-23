@@ -659,7 +659,7 @@ def fondo_khumbu(W, H, rumbo=62, cy=1.22, hfov=54):
     return np.load(r)
 
 
-def cuadro_puja(fig, W, H, seed=5364):
+def cuadro_puja(fig, W, H, seed=5364, corre=0.0):
     """fig: render RGBA de la figura. → T, regiones, rumbo del trazo y mapa de detalle"""
     import cv2
     from PIL import Image
@@ -707,11 +707,12 @@ def cuadro_puja(fig, W, H, seed=5364):
     br = np.where((T[..., 0] > 215) & (T[..., 2] < 150) & (v > .86), 1, 0).astype(F32)
     T = T + COLF(255, 120, 40) * (.55 * blur(br, 9 * U) + .5 * blur(br, 26 * U))[..., None]
     # ---- humo: nace en la brasa, sube, se enrosca y se va hacia el hueco del cielo
+    sube = lambda F, k=1.0: F if not corre else cv2.remap(F.astype(F32), (u * W - .5).astype(F32), ((v + corre * k) * H - .5).astype(F32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     h = np.clip((f0[1] - v) / f0[1], -.2, 1.2)                                                       # altura desde la brasa
     hp = np.clip(h, 0, 1.2)
     eje = lambda q, fase, amp: f0[0] + .012 + .16 * q ** 1.5 + amp * np.sin(6.0 * q + fase) * q ** .8
-    warp = (ctx.fbm(3.2, 4) - .5)
-    warp2 = (ctx.fbm(6.0, 3) - .5)
+    warp = sube(ctx.fbm(3.2, 4) - .5)
+    warp2 = sube(ctx.fbm(6.0, 3) - .5, 1.25)
     hum = np.zeros((H, W), F32)
     hilos = np.zeros((H, W), F32)
     for fase, amp, an, kk in ((.3, .050, .075, .9), (2.4, .075, .095, .8), (4.4, .045, .055, .75)):
@@ -723,11 +724,11 @@ def cuadro_puja(fig, W, H, seed=5364):
         hilos = np.maximum(hilos, cuerpo * fil)
     # una lengua que se queda abajo y le roza el pecho
     s = (v - (f0[1] - .10 - .20 * np.clip(f0[0] - u, 0, 1) ** .8) + .10 * warp + .03 * warp2) / (.018 + .085 * np.clip(f0[0] - u, 0, 1))
-    leng = np.exp(-s ** 2) * smooth(0, .04, f0[0] - u) * smooth(.40, .10, f0[0] - u) * (.4 + .6 * smooth(.35, .7, ctx.fbm(7, 3)))
+    leng = np.exp(-s ** 2) * smooth(0, .04, f0[0] - u) * smooth(.40, .10, f0[0] - u) * (.4 + .6 * smooth(.35, .7, sube(ctx.fbm(7, 3), .6)))
     hum = np.clip(np.maximum(hum, .50 * leng), 0, 1) * .74
     hum *= 1 - .72 * blur(fig_.astype(F32), 1.5 * U) * smooth(.55, .30, h)                                 # abajo, el humo pasa por detrás de la mano y la rama
     calor = np.exp(-(r / .26) ** 2)
-    ch = ramp([(0, (92, 104, 156)), (.5, (156, 164, 196)), (1, (214, 214, 226))], np.clip(.25 + .75 * hilos + .3 * (ctx.fbm(8, 3) - .5), 0, 1))
+    ch = ramp([(0, (92, 104, 156)), (.5, (156, 164, 196)), (1, (214, 214, 226))], np.clip(.25 + .75 * hilos + .3 * (sube(ctx.fbm(8, 3)) - .5), 0, 1))
     ch = ch + (COLF(255, 178, 112) - ch) * (.80 * calor)[..., None]
     T = T + (ch - T) * hum[..., None]
     reg[(hum > .30) & ~fig_] = 1

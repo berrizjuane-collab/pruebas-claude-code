@@ -48,7 +48,7 @@ Respiraciones: 6 + 6 s
 
 **Entra así.** El penacho de nieve de la cumbre se curva, baja y es el humo del enebro.
 
-**Se ve.** La puja. Una mujer sherpa, de frente y muy cerca, echa enebro al fuego; el humo le cruza la cara y la luz de la brasa le toca los pómulos. Detrás, un lama y los piolets apoyados en el altar. Las cinco banderas se tensan una a una.
+**Se ve.** La puja. Una mujer sherpa, de frente y muy cerca, echa enebro al fuego; el humo sube a su lado y la luz de la brasa le toca los pómulos. Las banderas de oración se tensan una a una, siempre en el mismo orden: azul, blanco, rojo, verde, amarillo.
 
 - `0:26,3 – 0:30,9` **Los sherpas le dejan enebro y caballos de viento.**
 - `0:31,4 – 0:35,6` **No se conquista. Se le pide permiso.**
@@ -79,9 +79,9 @@ Respiraciones: 3 + 3 + 3 s
 
 ### 0:53,5 – 1:03,5 · La foto · 8 155 m
 
-**Entra así.** De tanta nieve solo queda un rectángulo blanco. Es del tamaño de una fotografía.
+**Entra así.** Toda la nieve se encoge hasta caber en un rectángulo blanco. Es del tamaño de una fotografía, y alrededor se pinta 1924.
 
-**Se ve.** 1924. George Mallory, de medio cuerpo, con lana y gabardina de la época, se lleva la mano al bolsillo del pecho. Detrás, Irvine espera en la arista noreste y la niebla empieza a llevárselos. Al final solo queda, donde estaba el bolsillo, un rectángulo sin pintar: el lienzo desnudo.
+**Se ve.** 1924. George Mallory, de medio cuerpo, con lana y gabardina de la época, mira la fotografía que lleva en la mano. Detrás, Irvine espera en la arista noreste y la niebla empieza a llevárselos. Los trazos se retiran, de lo lejano a lo cercano. Al final solo queda, donde estaba la foto, su rectángulo en blanco.
 
 - `0:53,8 – 0:58,7` **Mallory llevaba una foto de su mujer para dejarla en la cima.**
 - `0:59,2 – 1:03,2` **En 1999 lo encontraron. La foto no estaba.**
@@ -120,6 +120,7 @@ Respiraciones: 9,5 s
 - `1:26,0 – 1:29,2` **ཇོ་མོ་གླང་མ · Chomolungma**
 
 Respiraciones: 5 + 3,5 s
+
 ## Decisiones sobre los datos
 
 - **«Fondo de mar», sin decir Tetis.** La web habla del océano Tetis, pero una caliza de hace 470 millones de años es anterior a ese océano. «Fondo de mar» es cierto en cualquier caso.
