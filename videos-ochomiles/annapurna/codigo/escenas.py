@@ -2,6 +2,8 @@
 
 El tiempo de cada escena se cuenta desde su primer compás (guion.py); `ant` dice cuánto antes empieza a moverse la pintura.
 """
+import copy
+
 import cv2
 import numpy as np
 
@@ -67,6 +69,13 @@ class Viento:
         self.c = np.clip(np.asarray(color, F32) + g.normal(0, 9, (n, 1)), 0, 255)
         self.f = g.random((n, 2)) * 6.28
         self.k, self.turb, self.n = largo, turb, n
+
+    def sigue(self, hasta, cero):
+        """las mismas partículas en otro reloj (cero: su segundo 0); las que nacen después de «hasta» ya no nacen"""
+        v = copy.copy(self)
+        v.t0 = self.t0 - cero
+        v.L = np.where(self.t0 < hasta, self.L, 1e-6)
+        return v
 
     def en(self, t):
         q = (t - self.t0) / self.L
@@ -192,6 +201,7 @@ class Escena:
 # ================================================================== 1 · el cuenco
 class Cuenco(Escena):
     BOCA = (0.604 * W, 0.532 * H)
+    VASO, MESA = 2, 6
 
     def prepara(self):
         e = self.est
@@ -203,13 +213,35 @@ class Cuenco(Escena):
         ll = Lamina('lleno', hace('lleno'), self.con_todo(av), solo=lambda I: cv2.dilate((np.abs(np.clip(HACE['lleno'](W, H)[1], 0, 255) - v.T).max(2) > 14).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0)
         # el montón sube como sube la cuenta de granos
         c, g = centros(ll.r), rng(4)
-        arroz = cv2.dilate((ll.I == 5).astype(np.uint8), np.ones((41, 41), np.uint8))[np.clip(c[:, 1].astype(int), 0, H - 1), np.clip(c[:, 0].astype(int), 0, W - 1)] * (c[:, 1] < 0.75 * H) > 0
+        arroz = cv2.dilate((ll.I == 5).astype(np.uint8), np.ones((41, 41), np.uint8))[np.clip(c[:, 1].astype(int), 0, H - 1), np.clip(c[:, 0].astype(int), 0, W - 1)] * (c[:, 1] < 0.782 * H) > 0
         x = np.abs(c[:, 0] / W - 0.588) / 0.125                                    # es un cono: sube a la vez en todo el talud
         alto = np.clip((0.735 - c[:, 1] / H - 0.0) / 0.165 + 0.55 * np.clip(x, 0, 1), 0, 1)
         f = np.array([0, 0, .10, .18, .26, .34, .40, .46])[ll.r['fase']]
         tl = 1.75 + 4.2 * alto ** 0.85 + f + 0.06 * g.random(len(c))
         tl = np.where(arroz, tl, 2.6 + 3.6 * g.random(len(c)))
-        self.actos = [av, Acto(ll.r, tl)]
+        # la brocha ancha del arroz se sale; detrás, el borde del cuenco y la mesa se vuelven a perfilar con sus propios trazos
+        zona = cv2.dilate(cv2.morphologyEx((ll.I == 5).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)), np.ones((3, 3), np.uint8))
+        zona[:int(0.565 * H)] = 0                                                           # solo el montón: ni el cucharón ni los granos sueltos
+        lejos = cv2.distanceTransform(1 - zona, cv2.DIST_L2, 5)
+        c, i = centros(v.r), np.clip(v.r['P'].astype(int), 0, (W - 1, H - 1))
+        cu = v.I[np.clip(c[:, 1].astype(int), 0, H - 1), np.clip(c[:, 0].astype(int), 0, W - 1)]
+        k = np.zeros(len(c), bool)
+        for q in (0, self.MESA, self.VASO):                                                            # cada trazo, dentro de lo suyo
+            libre = cv2.distanceTransform(((v.I == q) & (zona == 0)).astype(np.uint8), cv2.DIST_L2, 5)
+            d = np.minimum.reduceat(libre[i[:, 1], i[:, 0]], v.r['ini'])
+            k |= (cu == q) & (d > 0.42 * v.r['w0'])
+        d = np.minimum.reduceat(lejos[i[:, 1], i[:, 0]], v.r['ini'])
+        k = np.flatnonzero(k & (v.r['fase'] >= 2) & (d < 40 * U) & (c[:, 1] > 0.50 * H))
+        c = c[k]
+        x = np.abs(c[:, 0] / W - 0.588) / 0.125
+        alto = np.clip((0.735 - c[:, 1] / H) / 0.165 + 0.55 * np.clip(x, 0, 1), 0, 1)
+        borde = Acto(elige(v.r, k), np.minimum(2.20 + 4.2 * alto ** 0.85 + 0.06 * v.r['fase'][k], 5.75 + 0.06 * v.r['fase'][k]) + 0.02 * g.random(len(k)))
+        # y el fondo del cuenco se termina de pintar antes de que el arroz lo tape
+        cv_ = centros(v.r)
+        alto = np.clip((0.735 - cv_[:, 1] / H) / 0.165 + 0.55 * np.clip(np.abs(cv_[:, 0] / W - 0.588) / 0.125, 0, 1), 0, 1)
+        tapa = cv2.dilate(zona, np.ones((9, 9), np.uint8))[np.clip(cv_[:, 1].astype(int), 0, H - 1), np.clip(cv_[:, 0].astype(int), 0, W - 1)] > 0
+        tv = np.where(tapa, 0.12 + (tv - 0.12) * (np.minimum(1.78 + 4.2 * alto ** 0.85, 2.9) - 0.12) / 2.78, tv)
+        self.actos = [Acto(v.r, tv), Acto(ll.r, tl), borde]
         # los granos que caen: tantos como suenan
         d = np.interp(np.linspace(1.3, 7.0, 900), [1.3, 4.0, 6.8, 7.0], [5, 45, 170, 160]) * 1.6
         n = int(d.mean() * 5.7)
@@ -716,7 +748,8 @@ class Bajada(Escena):
         # ---- d) la luz se retira y no queda nada: el lienzo sin pintar
         P, w, c = barrido(34, seed=44)
         m = P[:, 2] / (W, H)
-        ti = self.N - 0.05 + 0.75 * g.random(len(w)) ** 1.1 * (0.55 + 0.45 * np.abs(m[:, 0] - 0.5) * 2)
+        ti = g.random(len(w)) ** 1.1 * (0.55 + 0.45 * np.abs(m[:, 0] - 0.5) * 2)
+        ti = self.N - 0.05 + 0.80 * ti ** 0.42                                               # empieza por cuatro claros y se precipita
         self.actos.append(Acto(haz(P, w, c, seco=0.45), ti))
         n = 2600
         P = np.c_[g.uniform(0, W, n), g.uniform(0, H, n)]
@@ -1088,19 +1121,22 @@ class Lungta(Escena):
         x = np.linspace(-20, W + 20, 61)
         r.append(soga(np.c_[x, self.colgada(x, t)], 0.0, float(sale(np.clip((t + 0.30) / 0.75, 0, 1), 2)), 3.4, (196, 170, 132)))
         r.append(haz(X, w, col, seco=0.22, sem=self.o * 29 + 3))
-        # los cabos sueltos
+        return r + self.cabos(t)
+
+    def cabos(self, t, hasta=99.0):
+        """los trozos de hilo que se sueltan y se lleva el aire (hasta: los que se rompen antes de ese momento)"""
         s = t - self.rompe
-        k = np.flatnonzero((s > 0) & (s < 1.6))
-        if len(k):
-            P0, c0 = self.hilos(float(t))
-            z = s[k][:, None]
-            fin = P0[k, -1]
-            la = self.AL * (1 - self.queda[k])[:, None] * np.linspace(0, 1, 6)[None]
-            an = 0.5 - 0.9 * np.clip(z, 0, 1) + 0.5 * np.sin(5 * z + 6 * self.f[k][:, None])
-            fx = fin[:, :1] + 150 * z + 330 * z ** 2 + la * np.cos(an) + 6 * np.sin(la / 9 + 9 * z)
-            fy = fin[:, 1:] - 34 * z - 46 * z ** 2 + 22 * np.sin(4 * z + 6 * self.f[k][:, None]) + la * np.sin(an) + 5 * np.cos(la / 9 + 8 * z)
-            r.append(haz(np.stack([fx, fy], -1), 3.6 * U * smooth(1.6, 1.0, s[k]), c0[k], seco=0.3, sem=k * 41))
-        return r
+        k = np.flatnonzero((s > 0) & (s < 1.6) & (self.rompe < hasta))
+        if not len(k):
+            return []
+        P0, c0 = self.hilos(float(t))
+        z = s[k][:, None]
+        fin = P0[k, -1]
+        la = self.AL * (1 - self.queda[k])[:, None] * np.linspace(0, 1, 6)[None]
+        an = 0.5 - 0.9 * np.clip(z, 0, 1) + 0.5 * np.sin(5 * z + 6 * self.f[k][:, None])
+        fx = fin[:, :1] + 150 * z + 330 * z ** 2 + la * np.cos(an) + 6 * np.sin(la / 9 + 9 * z)
+        fy = fin[:, 1:] - 34 * z - 46 * z ** 2 + 22 * np.sin(4 * z + 6 * self.f[k][:, None]) + la * np.sin(an) + 5 * np.cos(la / 9 + 8 * z)
+        return [haz(np.stack([fx, fy], -1), 3.6 * U * smooth(1.6, 1.0, s[k]), c0[k], seco=0.3, sem=k * 41)]
 
 
 # ================================================================== 14 · la cita
@@ -1171,11 +1207,11 @@ class Cita(Escena):
         self.TG = DURACION - 0.95 - T['cita'][0]                                                # el último grano suena aquí
 
     def encima(self, t):
-        r = super().encima(t)
+        off = T['cita'][0] - T['lungta'][0]
+        r = super().encima(t) + (self.lu.cabos(t + off, self.t0 + off) if t < 2.0 else [])
         s = (t + 0) - self.t0
         k = np.flatnonzero(s < self.dt)
         if len(k):
-            off = T['cita'][0] - T['lungta'][0]
             P, c = self.lu.hilos(t + off)
             q = np.clip(s[k] / self.dt[k], 0, 1)
             e = vaiven(q, 2.0)

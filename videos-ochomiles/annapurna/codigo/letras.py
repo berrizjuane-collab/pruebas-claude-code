@@ -86,6 +86,7 @@ class Texto:
         self.z = z
         q = cv2.dilate(self.m, np.ones((9, 9), np.uint8))
         self.sombra = np.clip(0.55 * blur(q, 14) + 2.1 * blur(q, 62), 0, 1) ** 1.15 * velo if velo else None      # un velo ancho, sin borde: que no parezca mancha
+        self.nace = (blur(q * orden, 40) + 1e-6 * orden) / (blur(q, 40) + 1e-6) + 0.30 if velo else None            # el velo nace con cada palabra, nunca antes
         self.gasta = 0.94 + 0.06 * np.clip(z, -1.5, 1.0)
 
     def pon(self, a, t):
@@ -95,7 +96,7 @@ class Texto:
         k = smooth(-0.07, 0.07, s - self.tau * 0.92)
         f = smooth(-0.10, 0.10, (self.b + 0.16 + 0.10 * np.clip(self.z, -2, 2)) - t)
         if self.sombra is not None:
-            v = self.sombra * smooth(0.0, 0.7, s) * smooth(self.b + 0.4, self.b, t)
+            v = self.sombra * smooth(-0.05, 0.55, s - self.nace * 0.92) * smooth(self.b + 0.4, self.b, t)
             a = a * (1 - v)[..., None] + np.array((22, 24, 34), F32) * (v * 0.9)[..., None] * 1.0
         m = (self.m * k * f * self.gasta)[..., None]
         return a + (self.color - a) * m

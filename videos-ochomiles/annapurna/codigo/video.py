@@ -2,9 +2,11 @@
 
     python3 video.py escena cuenco              → salida/montaje/cuenco.mkv y el lienzo tal como queda
     python3 video.py mira cuenco 1.0 2.0 …      → solo esos segundos, en una hoja (salida/montaje/cuenco_mira.jpg)
-    python3 video.py junta ../salida/annapurna.mp4
+    python3 video.py fin [escenas…]             → solo el lienzo con que acaba cada una, que es donde empieza la siguiente
+    python3 video.py junta ../annapurna.mp4     → el video entero, con la música
 """
 import os
+import pickle
 import subprocess
 import sys
 import time
@@ -32,7 +34,25 @@ def abre(k):
     i = ORDEN.index(k)
     if i:
         e.abre(os.path.join(MONT, ORDEN[i - 1] + '_fin.npz'))
-    return E.ESCENAS[k](e)
+    s = E.ESCENAS[k](e)
+    s.propios = [v for v in s.vuelos if isinstance(v, E.Viento)]
+    if i:                                                                # la nieve que estaba en el aire no se corta: termina su vuelo aquí
+        with open(os.path.join(MONT, ORDEN[i - 1] + '_aire.pkl'), 'rb') as h:
+            s.vuelos[:0] = [v.sigue(corte(k)[0] / FPS, T[k][0]) for v in pickle.load(h)]
+    return s
+
+
+def cierra(k, s):
+    """lo que hereda la escena siguiente: el lienzo y lo que quede en el aire (en segundos del video)"""
+    s.est.guarda(os.path.join(MONT, k + '_fin.npz'))
+    aire(k, s)
+
+
+def aire(k, s):
+    o = os.path.join(MONT, k + '_aire.pkl')
+    with open(o + '.tmp', 'wb') as h:
+        pickle.dump([v.sigue(1e9, -T[k][0]) for v in s.propios], h)
+    os.replace(o + '.tmp', o)
 
 
 def recorre(k, quiero=None, graba=None):
@@ -56,7 +76,7 @@ def recorre(k, quiero=None, graba=None):
             print(f'  {f - a + 1}/{b - a} · {(time.time() - t_) / (f - a + 1):.2f} s por fotograma', flush=True)
     s.paso(antes, 99.0)
     if quiero is None or os.environ.get('FIN'):
-        s.est.guarda(os.path.join(MONT, k + '_fin.npz'))
+        cierra(k, s)
 
 
 def junta(sale, mbps=8.0):
@@ -86,7 +106,7 @@ if __name__ == '__main__':
         for k in sys.argv[2:] or ORDEN:
             s = abre(k)
             s.paso(-99.0, 99.0)
-            s.est.guarda(os.path.join(MONT, k + '_fin.npz'))
+            cierra(k, s)
             print(k, flush=True)
     elif sys.argv[1] == 'junta':
         junta(sys.argv[2])
