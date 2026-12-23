@@ -61,6 +61,7 @@ class Acabado:
         self.vin = 0.20 * smooth(0.25, 1.0, r2)
         if protege is not None:
             self.hueco *= 1 - protege
+            self.poros *= 1 - protege
             self.tiza = [t * (1 - protege) for t in self.tiza]
 
     def _rayas(self, ctx, largo, grosor, ang, escala):

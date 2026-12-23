@@ -294,7 +294,36 @@ def grieta(W, H):
     return ctx, T, reg, ru, pl, cam, dict(protege=pr, foco=fo, tiza=c_(206, 226, 246), k_tiza=0.45, k_hueco=0.35), I
 
 
-ESCENAS = dict(grieta=grieta, alud=alud, cumbre=cumbre, shiva=shiva, arrozal=arrozal, cuenco=cuenco, lleno=lambda W, H: cuenco(W, H, 'lleno'))
+def mujeres(W, H, quitan=False):
+    """las camisetas que pagaron la expedición, y ellas. quitan: las dos que se llevó el viento"""
+    ctx = Ctx(W, H, 78)
+    u, v = ctx.uv()
+    F, a, I = trae('mujeres.exr', W, H, 1.22)
+    if quitan:
+        a = np.where((I == 11) | (I == 13), 0, a)
+        I = np.where((I == 11) | (I == 13), 0, I)
+    # el cielo de altura, con un poco de sol bajo por la izquierda; abajo a la izquierda queda sitio para la palabra
+    T = ramp([(0, (30, 56, 112)), (.5, (72, 104, 152)), (.86, (142, 156, 180)), (1, (176, 170, 178))], np.clip(v + 0.10 * (ctx.fbm(2.5, 4, sx=0.5) - 0.5), 0, 1))
+    T = mixc(T, (232, 196, 160), 0.30 * np.exp(-(((u + 0.05) / 0.45) ** 2 + ((v - 0.95) / 0.5) ** 2)))
+    n = ctx.fbm(3, 5, sx=0.55, sy=2.2)                                    # jirones de nube que marcan el viento
+    T = mixc(T, (206, 206, 214), 0.42 * smooth(0.52, 0.74, n) * smooth(0.10, 0.5, v))
+    F = paleta(F, (34, 46, 100), (255, 232, 194), 0.26, 0.12)
+    F = F * (1 + 0.16 * (I == 1))[..., None]
+    T = T + (F - T) * a[..., None]
+    reg = np.full((H, W), CIELO, np.uint8)
+    reg[I > 0] = CERCANO
+    fo, pr = focos(ctx, I, (1,), (3, 4, 9, 10, 11, 12, 13, 14), 3)
+    pl = np.zeros((H, W), np.uint8)
+    for i, q in ((9, 1), (10, 2), (11, 2), (12, 2), (13, 2), (14, 2), (2, 3), (3, 4), (4, 5), (1, 6)):
+        pl[I == i] = q
+    cam = {0: camino([(0, .2), (1, .3), (0, .6), (.4, .95)]), 1: camino([(0, .1), (1, .1)], 0.01, 0), 2: camino([(0, .3), (1, .3)], 0.03, 0.02)}
+    for q in (3, 4, 5, 6):
+        cam[q] = camino([(.35, .5), (.38, 1), (.6, .6), (.6, 1), (.78, .5), (.8, 1), (.95, .55), (.95, 1)], 0.02, 0)
+    ru = np.where(I > 0, forma(ctx, T, 9), np.nan).astype(F32)
+    return ctx, T, reg, ru, pl, cam, dict(protege=pr, foco=fo, tiza=c_(248, 238, 222), k_tiza=0.45, k_hueco=0.32), I
+
+
+ESCENAS = dict(mujeres=mujeres, grieta=grieta, alud=alud, cumbre=cumbre, shiva=shiva, arrozal=arrozal, cuenco=cuenco, lleno=lambda W, H: cuenco(W, H, 'lleno'))
 
 if __name__ == '__main__':
     nom, W, H, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]

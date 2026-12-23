@@ -21,7 +21,7 @@ ELLAS = [
     dict(x=1.05, z=0.08, giro=-6, alto=0.03, formas={F_ + 'caucasian-female-young': 0.45, F_ + 'caucasian-female-old': 0.55, 'head/head-rectangular': 0.6, CARA + 'mouth-corner-puller': 0.15}, piel='clara',
          prenda='pluma', color=(0.050, 0.120, 0.270), pelo=(0.30, 0.25, 0.20)),
     dict(x=1.57, z=-0.06, giro=-13, alto=-0.02, formas={F_ + 'caucasian-female-young': 1.0, 'head/head-diamond': 0.7, 'nose/nose-hump-incr': 0.3, CARA + 'mouth-corner-puller': 0.45}, piel='curtida',
-         prenda='pluma', color=(0.62, 0.32, 0.050), pelo=(0.42, 0.26, 0.11))]
+         prenda='pluma', color=(0.62, 0.32, 0.050), pelo=(0.27, 0.145, 0.055))]
 TELA = '../../cache/mujer_%s.npz'
 LEMA = ('EL LUGAR DE', 'UNA MUJER', 'ESTÁ EN', 'LA CIMA')
 TINTES = [('#3F5F9E', '#F0ECE0'), ('#EDE8DA', '#B8343F'), ('#B8343F', '#F0ECE0'), ('#4E8055', '#F0ECE0'), ('#E2B13C', '#22242F')]
@@ -84,7 +84,7 @@ def cuero(c):
     return lambda V: ss(-0.004, 0.006, V[:, 1] - e[1] - np.interp(V[:, 2] - e[2], zz, yy)) * (V[:, 1] > e[1] - 0.07) * (np.hypot(V[:, 0], V[:, 2] - 0.045) < 0.2)
 
 
-def melena(c, malla, ropa, color, largo=0.30, n=15000, raya=0.0, rizo=0.0, viento=(0.10, 0, 0.0), seed=1, grueso=0.00042, vol=0.022, m=22):
+def melena(c, malla, ropa, color, largo=0.30, n=15000, raya=0.0, rizo=0.0, viento=(0.10, 0, 0.0), seed=1, grueso=0.00042, vol=0.022, m=22, sin_flequillo=False):
     """mechones que nacen en el cuero cabelludo, resbalan por la cabeza y caen sobre los hombros"""
     from scipy.spatial import cKDTree
     V, F, W = malla
@@ -93,6 +93,8 @@ def melena(c, malla, ropa, color, largo=0.30, n=15000, raya=0.0, rizo=0.0, vient
     N = normales(P, F)
     T = np.array([(f[0], f[k], f[k + 1]) for f in F for k in range(1, len(f) - 1)])
     q = cuero(c)(V)
+    if sin_flequillo:                                   # asoma por debajo del gorro, no por delante
+        q = q * (V[:, 2] < ojo_ref(c)[2] - 0.052)
     T = T[q[T].min(1) > 0.35]
     a = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1)
     t = T[r.choice(len(T), n, p=a / a.sum())]
@@ -232,12 +234,16 @@ def estampa(i):
     px = lambda x, y: ((x + 0.40) * 2000, -y * 2000)
     mo = [(-.140, -.262), (-.105, -.222), (-.085, -.232), (-.045, -.168), (-.028, -.182), (0.004, -.132), (.030, -.176), (.048, -.166), (.085, -.226), (.105, -.214), (.140, -.262)]
     d.line([px(*q) for q in mo], fill=b, width=15, joint='curve')
-    fo = ImageFont.truetype(fuente(), 78)
+    fo = ImageFont.truetype(fuente(), 96)
+    fo.set_variation_by_axes([700])
     y = -.292
     for l in LEMA:
         w = d.textlength(l, font=fo)
-        d.text((800 - w / 2, -y * 2000), l, font=fo, fill=b)
-        y -= .046
+        d.text((800 - w / 2, -y * 2000), l, font=fo, fill=b, stroke_width=1, stroke_fill=b)
+        if 'Á' in l:                                                          # la tilde, marcada: es lo primero que se come el pincel
+            x = 800 - w / 2 + d.textlength(l[:l.index('Á')], font=fo) + 0.5 * d.textlength('Á', font=fo)
+            d.line([(x - 4, -y * 2000 + 23), (x + 17, -y * 2000 + 2)], fill=b, width=13)
+        y -= .054
     im.save(f)
     return f
 
@@ -269,7 +275,7 @@ def tendedero(faltan=()):
     K.pon(nueva('cuerda', bl(V), F), K.material('cuerda', (0.55, 0.47, 0.34), 0.9, relieve=((400, 0.002),)), 9)
     ma = K.material('pinza', (0.45, 0.28, 0.14), 0.7, tinte=0.3)
     for i in range(5):
-        x0 = -1.86 + 0.865 * i
+        x0 = -1.60 + 0.83 * i
         y0 = cuerda(x0) - 0.004
         for s in (-1, 1):
             V, F = K.caja((x0 + 0.165 * s, cuerda(x0 + 0.165 * s) - 0.012, CUERDA[0][2]), (0.012, 0.075, 0.018), rot(Z, 4 * s))
@@ -366,16 +372,17 @@ def monta(W, H, ruta, muestras):
         if i == 0:
             melena(c, malla, [ta], e['pelo'], 0.36, 15000, 0.012, 0.0, (0.16, 0.0, 0.04), 3)
         elif i == 1:
-            casquete(c, pe, 3, baja=-0.12, frente=0.72, holgura=0.0045, pliegue=0.0006, canal=0.0010, nuca=0.55)
+            casquete(c, pe, 3, baja=-0.30, frente=0.74, holgura=0.0055, pliegue=0.0010, canal=0.0014, nuca=0.40)
             for s in (-1, 1):
                 trenza(cae(s, 0.17), 0.0165, pe)
-            casquete(c, K.material('panuelo', (0.42, 0.055, 0.060), 0.85, brillo=0.12, relieve=((450, 0.0007), (45, 0.004)), tinte=0.2, pelusa=0.3), 2, baja=0.06, frente=0.42, holgura=0.012, pliegue=0.0022, nuca=0.45)
+            casquete(c, K.material('panuelo', (0.42, 0.055, 0.060), 0.85, brillo=0.12, relieve=((450, 0.0007), (45, 0.004)), tinte=0.2, pelusa=0.3), 2, baja=0.02, frente=0.54, holgura=0.013, pliegue=0.0028, nuca=0.45)
         elif i == 2:
-            melena(c, malla, [ta], e['pelo'], 0.115, 15000, -0.02, 0.55, (0.05, 0.0, 0.02), 5, vol=0.032, m=16)
+            melena(c, malla, [ta], e['pelo'], 0.150, 15000, -0.02, 0.10, (0.05, 0.0, -0.05), 5, vol=0.016, m=18, sin_flequillo=True)
+            casquete(c, lana((0.50, 0.42, 0.30)), 2, baja=-0.12, frente=0.52, holgura=0.022, canal=0.0016, nuca=0.22, bulto=lambda az, el: 0.007 * (el < 0.52 * max(0, np.cos(az)) ** 1.1 - 0.12 + 0.26) + 0.014 * np.exp(-((el - 1.35) / 0.5) ** 2))
         else:
-            casquete(c, pe, 3, baja=-0.12, frente=0.72, holgura=0.0045, pliegue=0.0006, canal=0.0010, nuca=0.55)
+            casquete(c, pe, 3, baja=-0.30, frente=0.74, holgura=0.0055, pliegue=0.0010, canal=0.0014, nuca=0.40)
             trenza(cae(1, 0.21), 0.0215, pe)
-            casquete(c, lana((0.075, 0.13, 0.20)), 2, baja=-0.05, frente=0.50, holgura=0.011, canal=0.0014, nuca=0.30)
+            casquete(c, lana((0.075, 0.13, 0.20)), 2, baja=-0.16, frente=0.60, holgura=0.017, canal=0.0016, nuca=0.22, bulto=lambda az, el: 0.007 * (el < 0.60 * max(0, np.cos(az)) ** 1.1 - 0.16 + 0.26) + 0.014 * np.exp(-((el - 1.35) / 0.5) ** 2))
         if i == 1:                                                               # la taza
             a, b = c.punto('finger2-1.L'), c.punto('finger2-1.R')
             ce = 0.5 * (c.punto('finger3-2.L') + c.punto('finger3-2.R')) - (0, 0.030, 0)
@@ -394,7 +401,7 @@ def atrezo():
     tendedero() if 'tela' in sys.argv else None
 
 
-CAM = dict(ojo=(0.16, 1.36, 4.15), mira=(0.10, 1.655, 0.0), foco=45)
+CAM = dict(ojo=(0.28, 1.36, 4.15), mira=(0.22, 1.655, 0.0), foco=44)
 SOL = (-0.66, 0.50, 0.55)
 
 if __name__ == '__main__':
