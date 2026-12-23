@@ -1,0 +1,4 @@
+cache/
+salida/
+__pycache__/
+*.pyc
