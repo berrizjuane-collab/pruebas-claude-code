@@ -1,4 +1,6 @@
 """piezas.py — lo que se cuelga de las figuras: barba, cuerda de cordones, botellas y máscara de oxígeno; y los pases del render."""
+import os
+
 import cv2
 
 from equipo import *
@@ -66,6 +68,8 @@ def pases(sal, W, H, muestras):
     sc = bpy.context.scene
     sc.view_layers[0].use_pass_object_index = sc.view_layers[0].use_pass_z = True
     r = sc.render
+    if os.environ.get('HILOS'):
+        r.threads_mode, r.threads = 'FIXED', int(os.environ['HILOS'])
     r.engine, sc.cycles.samples, sc.cycles.use_denoising, sc.cycles.max_bounces = 'CYCLES', muestras, True, 6
     r.resolution_x, r.resolution_y, r.resolution_percentage, r.film_transparent = W, H, 100, True
     im = r.image_settings

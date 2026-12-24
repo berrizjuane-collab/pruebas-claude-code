@@ -13,6 +13,7 @@ from base import F32, blur, lum, mixc, smooth
 
 W_TIZA = np.array([0.58, 0.36, 0.40, 0.36, 0.28, 0.22], F32)
 W_HUECO = np.array([0.34, 0.20, 0.30, 0.34, 0.32, 0.28], F32)
+c_oscuro = np.array((.70, .71, .78), F32)                          # lo que le pasa a un color claro donde no llegó la pintura
 FONDO = np.array((34, 36, 48), F32)
 TIZA = np.array((240, 236, 224), F32)
 
@@ -102,7 +103,10 @@ class Acabado:
         a = a + (lum(a)[..., None] - a) * (0.20 * l3(k))
         a = a * (1 + (self.claro - 1) * k)[..., None]
         a = mixc(a, (96, 100, 118), self.velo * k)
-        a = mixc(a, self.fondo, np.clip(self.hueco * ex(hueco) + self.poros * k, 0, 1))
+        # el fondo que asoma: en lo oscuro es el fondo; en lo claro, el mismo color a media luz. Si no, la nieve parece espolvoreada de pimienta
+        cla = smooth(70, 165, blur(lum(a), 2.5 * self.U))[..., None]
+        asoma = self.fondo + (a * c_oscuro - self.fondo) * cla
+        a = a + (asoma - a) * (np.clip(self.hueco * ex(hueco) + self.poros * k, 0, 1)[..., None] * (1 - .45 * cla))
         sc = np.zeros((self.H, self.W), F32)
         for s, t in zip(self.tiza, tiza):
             sc = np.maximum(sc, s * ex(t))
@@ -114,7 +118,7 @@ class Acabado:
         a = a + (ct - a) * (kt * sc)[..., None]
         a = a * (1 + 0.045 * np.clip(self.diente, -2.5, 2.5) * k)[..., None]
         b = ex(borde)
-        a = mixc(a, self.fondo, self.borde * b)
+        a = a + (asoma - a) * (self.borde * b)[..., None]
         a = a * (1 - self.vin * b)[..., None]
         a = a * (1 + (np.array((1.015, 1.0, 0.965), F32) - 1) * tono)
         a = np.clip(a, 0, 255)

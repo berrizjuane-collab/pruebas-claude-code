@@ -79,7 +79,7 @@ def orillas(n, F, veces=40):
 
 
 def normales(V, F):
-    q = np.array([f if len(f) == 4 else [*f, f[-1]] for f in F])
+    q = np.array([f if len(f) == 4 else (list(f) + [f[-1]])[:4] for f in F])
     n = np.cross(V[q[:, 2]] - V[q[:, 0]], V[q[:, 3]] - V[q[:, 1]])
     N = np.stack([np.bincount(q.ravel(), np.repeat(n[:, k], 4), len(V)) for k in range(3)], -1)
     return N / np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]

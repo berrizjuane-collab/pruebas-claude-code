@@ -83,7 +83,7 @@ def brochazos(W, H, U, desde, T, nieve, foco=.42, sem=1955):
 def lino(W, H):
     """la imprimación de este cuadro: tierra parda sobre lino, con su trama. No es noche ni es agua: es lo que hay antes de pintar"""
     g = Ctx(W, H, 12)
-    a = np.ones((H, W, 3), F32) * c_(33, 29, 30) * (.78 + .44 * g.fbm(2.4, 4))[..., None]
+    a = np.ones((H, W, 3), F32) * c_(47, 41, 39) * (.78 + .44 * g.fbm(2.4, 4))[..., None]
     y, x = np.mgrid[0:H, 0:W].astype(F32) / g.U
     tr = np.sin(x * 2 * np.pi / 4.4 + 1.2 * g.fbm(20, 2)) * np.sin(y * 2 * np.pi / 4.4 + 1.2 * g.fbm(20, 2))
     pas = blur(g.rng.standard_normal((H, W), dtype=F32), 3 * g.U, 26 * g.U)

@@ -39,6 +39,9 @@ def es_brazo(r):
     return (np.abs(r[:, 0]) > 1.42 + .16 * np.clip(r[:, 1] - 2.6, 0, 2) + 1.5 * np.clip(1.6 - r[:, 1], 0, 1)) & (r[:, 1] > -.9)      # y las piernas, no
 
 
+_PATRON = {}
+
+
 class Sastre:
     def __init__(self, c, nombre):
         self.c, self.nombre, self.r0 = c, nombre, FI.referencia()
@@ -55,15 +58,26 @@ class Sastre:
         """filtro(r de los vértices de la cara) → bool. → (r fina, {fotograma: V}, caras)"""
         E = _E()
         clave = (de, veces)
-        if clave not in self._S:                                                # se corta sobre la malla ya fina: la tijera no hace escalones
+        # el patrón no depende de la postura: se corta una vez y vale para todos los fotogramas
+        f_ = filtro
+        patron = (self.nombre, len(self.r0), clave, orilla, f_.__code__.co_code, repr([c for c in f_.__code__.co_consts if not hasattr(c, 'co_code')]), f_.__code__.co_names, repr([x.cell_contents for x in f_.__closure__ or ()]), repr(f_.__defaults__))
+        if any(callable(x.cell_contents) for x in f_.__closure__ or ()):
+            patron = None
+        if patron not in _PATRON and clave not in self._S:                                                # se corta sobre la malla ya fina: la tijera no hace escalones
             ids, F = E.recorta(self.r0, getattr(self, de))
             S, G = E.subdivide(len(ids), F, veces)
             self._S[clave] = ids, S.tocsr(), G, S @ self.r0[ids]
-        ids, S, G, r = self._S[clave]
-        u, G = E.recorta(r, [f for f in G if filtro(r[f])])
-        S = S[u]
-        if orilla:
-            S = E.orillas(S.shape[0], G, orilla) @ S
+        if patron in _PATRON:
+            ids, S, G = _PATRON[patron]
+            G = [list(f) for f in G]
+        else:
+            ids, S, G, r = self._S[clave]
+            u, G = E.recorta(r, [f for f in G if filtro(r[f])])
+            S = S[u]
+            if orilla:
+                S = E.orillas(S.shape[0], G, orilla) @ S
+            if patron is not None:
+                _PATRON[patron] = ids, S, [list(f) for f in G]
         r = S @ self.r0[ids]
         ex = np.broadcast_to(sobra(r) if callable(sobra) else sobra, (len(r),))
         out = {}
@@ -193,13 +207,12 @@ def barrido(pts, perfil, giro_=None, cierra=False, tapa=True):
     B = np.cross(T, ref)
     B /= np.linalg.norm(B, axis=1, keepdims=True) + 1e-9
     N = np.cross(B, T)
-    V = []
-    for i in range(n):
-        p = perfil(i / (n - 1)) if callable(perfil) else perfil
-        V.append(pts[i] + p[:, :1] * B[i] + p[:, 1:] * N[i])
-    m = len(V[0])
-    V = np.concatenate(V)
-    F = [[i * m + j, i * m + (j + 1) % m, ((i + 1) % n) * m + (j + 1) % m, ((i + 1) % n) * m + j] for i in range(n if cierra else n - 1) for j in range(m)]
+    p = np.stack([perfil(i / (n - 1)) for i in range(n)]) if callable(perfil) else np.asarray(perfil, float)[None]
+    m = p.shape[1]
+    V = (pts[:, None] + p[..., :1] * B[:, None] + p[..., 1:] * N[:, None]).reshape(-1, 3)
+    i, j = np.meshgrid(np.arange(n if cierra else n - 1), np.arange(m), indexing='ij')
+    i2, j2 = (i + 1) % n, (j + 1) % m
+    F = np.stack([i * m + j, i * m + j2, i2 * m + j2, i2 * m + j], -1).reshape(-1, 4).tolist()
     if tapa and not cierra:
         F += [list(range(m))[::-1], [(n - 1) * m + j for j in range(m)]]
     return V, F

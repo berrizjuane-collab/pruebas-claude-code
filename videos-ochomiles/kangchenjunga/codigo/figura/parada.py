@@ -173,13 +173,14 @@ def mate(m):
     return m
 
 
-def viste(q, ob, rng):
+def viste(q, ob, rng, listo=None, cara=True):
     """un hombre vestido de 1955: algodón cortavientos, lana, botas altas y el oxígeno a la espalda. → cuerpo y puntos"""
-    c, s, tela = ropa(q)
+    c, s, tela = listo or ropa(q)
     t = TRAJE[q]
     cab = FI.cabeza_y_manos(c, E, ob, pelo=None, con_manos=False, canas=0, **t['cara'])
     n, largo, col, sd = t['barba']
-    ob['pelo'].append(barba(cab, c, n, largo, col, sd)[0])
+    if cara:
+        ob['pelo'].append(barba(cab, c, n, largo, col, sd)[0])
     o, oc, me, gu = (ob.setdefault(k, []) for k in ('ropa', 'tocado', 'equipo', 'guantes'))
     lona = nevada(tejer(mate(_mat('lona' + q, t['anorak'], .92, sheen=.22)), 420, .30, .0006), .24, 60, .26)
     v, r, G = tela['anorak']
@@ -252,7 +253,8 @@ def viste(q, ob, rng):
     # escarcha en barba y cejas, y alguna en la ropa
     r_ = cab['r']
     zo = [z for z in cab['Q'] if r_[z, 2].min() > .7 and ((np.abs(r_[z, 1] - 5.94) < .05).all() or ((r_[z, 1] < 5.32) & (r_[z, 1] > 4.75)).all() and not ((np.abs(r_[z, 0]) < .24) & (np.abs(r_[z, 1] - 5.155) < .07)).any())]
-    escarcha(ob['pelo'], E.arbol([(M(cab['p'] + cab['n'] * .03), zo)]), pts['cara'], .13, 420, .00032, rng, (0, -1, .2), -.3)
+    if cara:
+        escarcha(ob['pelo'], E.arbol([(M(cab['p'] + cab['n'] * .03), zo)]), pts['cara'], .13, 420, .00032, rng, (0, -1, .2), -.3)
     return c, s, tela, pts, gr, ej, A
 
 

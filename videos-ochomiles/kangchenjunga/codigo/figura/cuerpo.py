@@ -208,11 +208,11 @@ def curva_dedos(c, lado, dedos):
     s = '.' + lado
     a, b = c.pos('metacarpal1' + s, True), c.pos('metacarpal4' + s, True)      # nudillos del índice y del meñique
     m = c.pos('wrist' + s)
-    palma = np.cross(a - m, b - m) * (1 if lado == 'L' else -1)                # normal que sale por la palma
+    palma = np.cross(b - m, a - m) * (1 if lado == 'L' else -1)                # normal que sale por la palma (del lado del pulgar, no de los nudillos)
     palma /= np.linalg.norm(palma)
     for d, (k1, k2, k3, sep) in dedos.items():
         if sep:
-            c.gira(f'finger{d}-1{s}', giro(palma, sep * (1 if lado == 'L' else -1)))
+            c.gira(f'finger{d}-1{s}', giro(palma, -sep * (1 if lado == 'L' else -1)))
         for f, k in zip((1, 2, 3), (k1, k2, k3)):
             h = f'finger{d}-{f}{s}'
             eje = np.cross(c.dir(h), palma) if f == 1 else eje0
@@ -257,7 +257,7 @@ def pinza(c, lado, indice=(44, 56, 28), corazon=(8, 2, 0), hueco=0.06, pulgar=(1
 def normal_palma(c, lado):
     s = '.' + lado
     m = c.pos('wrist' + s)
-    n = np.cross(c.pos('metacarpal1' + s, True) - m, c.pos('metacarpal4' + s, True) - m) * (1 if lado == 'L' else -1)
+    n = np.cross(c.pos('metacarpal4' + s, True) - m, c.pos('metacarpal1' + s, True) - m) * (1 if lado == 'L' else -1)
     return n / np.linalg.norm(n)
 
 
