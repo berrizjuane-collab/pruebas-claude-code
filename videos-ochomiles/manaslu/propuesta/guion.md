@@ -54,12 +54,12 @@ El giro es siempre un cuarto de vuelta alrededor de la misma nube, pero ninguno 
 | **El nombre** | Amanece sobre dos puntas de oro. Niebla, el muro y alguien que lo rodea ([ilustración 1](1_paisaje_samagaon.png)). | El que camina. Todo gira y él se queda: es lo único rojo. |
 | **Las piedras** | Samagaon de cerca: unas manos tallan una laja, una vecina deja otra, y él pasa entre ellas. | Se da la vuelta. Quien se alejaba viene ahora de frente y levanta la mano. |
 | **El no** | Los que cierran el paso ([ilustración 2](2_personas_1954.png)). | El único giro **rechazado**: la cámara arranca, la palma la para y retrocede. En 1955 hubo paz; al segundo intento pasa, y el hilo de cuentas se tensa hasta ser una cuerda. |
-| **La cuerda** | Una casa japonesa, de noche. Alguien lee el periódico bajo una lámpara y en la hoja hay dos hombres en una arista. | La lámpara. El viento se lleva los trazos de lado y la luz sigue en su sitio, colgada ahora de una tienda. |
+| **La cuerda** | Una casa japonesa, de noche. Alguien lee el periódico bajo una lámpara y en la hoja hay dos hombres en una arista. | La lámpara. El viento se lleva los trazos de lado y la luz sigue en su sitio, ahora en una mano que levanta un farol. |
 | **La noche** | Ventisca. Alguien sostiene el farol y mira hacia donde no se ve nada. Nadie más en el cuadro. | El giro más lento. La nieve se para en el aire y el halo del farol se abre hasta ser el sol. |
 | **Las tres** | Nakaseko, Uchida y Mori, con las gafas levantadas y la cara quemada. De frente, sin pose de héroe. | Un reflejo en las gafas. El eje se **vuelca**: es el único giro que cae. |
-| **La lámpara** | Todo es blanco revuelto y, dentro, una tienda del tamaño de una mano, encendida. | Esa luz queda fija y todo se ordena a su alrededor: es el primer sol en la cumbre. |
+| **La lámpara** | Todo es blanco revuelto, con hojas de un libro volando. Dentro, un círculo de luz del tamaño de una mano: el frontal que no se apaga. | Esa luz queda fija y todo se ordena a su alrededor: es el primer sol en la cumbre. |
 | **La cumbre** | Mar de nubes, oro, alguien sin nombre sentado arriba. El título, como en los créditos. **Seis segundos de final.** | No hay giro. |
-| **Lo que quedaba** | La niebla se abre detrás. La mirada sube y sigue habiendo arista: fina, con cornisa. Desde arriba se ven las huellas, que llegan a la antecima y **se paran**. Unos metros más allá, nieve sin pisar. | La frase queda sobre esa nieve. Alguien deja una piedra en el muro, y negro. |
+| **Lo que quedaba** | La niebla se abre detrás y la mirada sube. La cuerda fija termina ahí, pero la arista **sigue**: fina, con cornisa. Unos segundos, y nada más, se ve la punta verdadera: pequeña, alta, sin nadie. | La niebla la vuelve a tapar. La última frase se lee sobre el sitio donde estaba, cuando ya **no se ve**. Alguien deja una piedra en el muro, y negro. |
 
 La persona de la cumbre es anónima a propósito. La web no dice si las cordadas de 1956 o de 1974 pisaron el punto más alto, así que el video tampoco lo insinúa.
 
@@ -72,7 +72,7 @@ Hay **una sola melodía de siete notas** y se oye a tres tamaños, como un fract
 2. **De lejos**: cada vuelta empieza una nota más tarde, así que los siete comienzos de vuelta, puestos en fila, vuelven a ser la melodía. Va tan despacio que nadie la oye. Está ahí todo el tiempo.
 3. **Al final**, a tamaño de persona: sola, arriba, pequeña.
 
-El engaño es de tonalidad. Todo suena a *la* mayor y el gran final cae en *la* mayor. Pero en siete vueltas ha faltado una nota, el *re*, que es la única que distingue *la* mayor de *mi* mayor. Cuando por fin suena, es un *re* sostenido, justo mientras se lee «¿llegaste?». Sube medio tono y llega a *mi*: **esa era la casa**. Y ese *mi* agudo llevaba sonando, casi inaudible, desde el primer segundo.
+El engaño no es una nota que falta, sino **una casa que no era la tuya**. Todo suena a *la* mayor y el gran final cae en *la* mayor. Pero en siete vueltas ha faltado una nota, el *re*, que es la única que distingue *la* mayor de *mi* mayor. Cuando por fin suena, es un *re* sostenido, justo mientras se lee «¿llegaste?». Sube medio tono y llega a *mi*: **esa era la casa**. Y ese *mi* agudo llevaba sonando, casi inaudible, desde el primer segundo.
 
 | Fragmento | Qué pasa |
 |---|---|
@@ -83,6 +83,19 @@ El engaño es de tonalidad. Todo suena a *la* mayor y el gran final cae en *la* 
 | 51,6 s | Una losa sobre el muro |
 
 Las piedras, el metal frotado y la losa son síntesis propia. No hay cantos ni mantras, ni imitados.
+
+## Lo que no se repite
+
+| Video | Lo suyo | Aquí |
+|---|---|---|
+| Annapurna | El cuenco, la ofrenda | Nada se llena ni se ofrece |
+| Chogori | La línea | No hay línea: hay una nube y alguien que la rodea |
+| Chomolungma | La ofrenda, pedir permiso, el pincel que se gasta | El permiso se **niega**. El pincel no tiene papel |
+| Nanga Parbat | Trazos que se quitan | Aquí no se quita ni se añade ninguno: solo cambia desde dónde los miras |
+| Kangchenjunga | La cima que se respeta, y huellas vistas desde lo alto que se paran a la vez | Allí saben que no han llegado, y es una promesa. Aquí creían que sí. Mi final también era de huellas; lo cambié al ver el suyo |
+| Makalu | Un solo trazo y una cámara que se aleja | La cámara no se aleja: sube. Lo que se descubre no es el tamaño, es que había otro piso |
+
+**El parentesco que hay que vigilar** es la música del Kangchenjunga: allí hay un *re* que nadie toca nunca, y aquí un *re* que tarda en llegar. Lo que cuentan es lo contrario (allí la nota central no suena jamás; aquí la casa suena desde el primer segundo y no la oyes), pero si te suenan a primas, transporto la mía y dejo que esa nota asome antes.
 
 ## Lo que dejo fuera, y por qué
 - **La avalancha de la expedición coreana de 1972.** Es la peor tragedia de la montaña y en cuatro segundos sería una cifra. El duelo de aquel año ya lo llevan Jäger y Schlick.
