@@ -1,0 +1,145 @@
+"""sonido.py — instrumentos muestreados, viento, alud, sala, limitador y medida de sonoridad. Lo musical está en musica.py.
+
+Los instrumentos muestreados suenan con FluidSynth y MuseScore_General (licencia MIT); lo demás es síntesis propia.
+"""
+import hashlib
+import os
+import subprocess
+import tempfile
+
+import numpy as np
+from scipy.ndimage import maximum_filter1d, uniform_filter1d
+from scipy.signal import butter, fftconvolve, lfilter, resample_poly, sosfilt
+
+SR = 48000
+F32 = np.float32
+AQUI = os.path.dirname(os.path.abspath(__file__))
+CACHE = os.environ.get('KANG_CACHE', os.path.join(AQUI, '..', 'cache'))
+SF = next((f for f in ('/usr/share/sounds/sf3/MuseScore_General_Full.sf3', '/usr/share/sounds/sf3/MuseScore_General.sf3') if os.path.exists(f)), None)
+
+
+def toca(notas, prog, dur, expr=None):
+    """[(t, dur, nota, vel)] → audio (n, 2), seco. En caché: solo se vuelve a tocar lo que cambia"""
+    import mido
+    import soundfile as sf
+    f_ = os.path.join(CACHE, 'mus', hashlib.sha1(repr((notas, prog, expr, dur, SF)).encode()).hexdigest()[:16] + '.npy')
+    if os.path.exists(f_):
+        return np.load(f_)
+    ev = [(0.0, 0, mido.Message('program_change', program=prog)), (0.0, 1, mido.Message('control_change', control=7, value=110))]
+    for t, d, n, v in notas:
+        ev += [(t, 3, mido.Message('note_on', note=int(n), velocity=int(np.clip(v, 1, 127)))), (t + d, 2, mido.Message('note_off', note=int(n)))]
+    if expr:
+        e = sorted(expr)
+        tt = np.arange(0, dur, 0.04)
+        for t, x in zip(tt, np.interp(tt, [p[0] for p in e], [p[1] for p in e])):
+            ev.append((t, 1, mido.Message('control_change', control=11, value=int(np.clip(127 * x, 0, 127)))))
+    ev.sort(key=lambda q: (q[0], q[1]))
+    m = mido.MidiFile(ticks_per_beat=480)
+    tr = mido.MidiTrack()
+    m.tracks.append(tr)
+    ahora = 0
+    for t, _, msg in ev:
+        k = int(round(t * 960))
+        tr.append(msg.copy(time=max(0, k - ahora)))
+        ahora = max(ahora, k)
+    with tempfile.TemporaryDirectory() as d:
+        m.save(d + '/p.mid')
+        subprocess.run(['fluidsynth', '-ni', '-q', '-g', '0.5', '-r', str(SR), '-R', '0', '-C', '0', '-O', 'float', '-T', 'wav',
+                        '-F', d + '/p.wav', SF, d + '/p.mid'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        x = sf.read(d + '/p.wav', dtype='float32')[0]
+    n = int(dur * SR)
+    y = np.zeros((n, 2), F32)
+    y[:min(n, len(x))] = x[:n]
+    os.makedirs(os.path.dirname(f_), exist_ok=True)
+    np.save(f_, y)
+    return y
+
+
+def filtro(x, tipo, f, orden=2):
+    return sosfilt(butter(orden, f, tipo, fs=SR, output='sos'), x, axis=0).astype(F32)
+
+
+# ---------------------------------------------------------------- síntesis
+def viento(curva, dur, seed=3):
+    """aire de altura: ruido con una banda que sube y baja"""
+    r = np.random.default_rng(seed)
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    y = np.zeros((n, 2), F32)
+    for f0, f1, vel, a in ((180, 420, 0.13, 1.0), (420, 950, 0.19, 0.7), (950, 2300, 0.27, 0.34)):
+        for lado in (0, 1):
+            x = sosfilt(butter(2, (f0, f1), 'band', fs=SR, output='sos'), r.standard_normal(n))
+            y[:, lado] += (a * x * (0.45 + 0.55 * np.sin(2 * np.pi * vel * t + r.uniform(0, 6.28)) ** 2)).astype(F32)
+    return y * np.interp(t, [p[0] for p in curva], [p[1] for p in curva]).astype(F32)[:, None] * 0.5
+
+
+def alud(t0, largo, dur, seed=9):
+    """primero cruje, luego llega: el grave se abre y arrastra el agudo"""
+    r = np.random.default_rng(seed)
+    y = np.zeros((int(dur * SR), 2), F32)
+    n0, n = int(t0 * SR), min(int(largo * SR), int(dur * SR) - int(t0 * SR))
+    t = np.arange(n) / SR
+    u = t / largo
+    for f0, f1, a, p0, p1 in ((28, 75, 2.6, 0.10, 0.50), (75, 240, 1.3, 0.16, 0.46), (240, 900, 0.50, 0.24, 0.42), (900, 4200, 0.15, 0.30, 0.40)):
+        env = np.clip(u / p1, 0, 1) ** (1 + 5 * p0) * np.clip((1 - u) / (1 - p1), 0, 1) ** 1.7
+        for lado in (0, 1):
+            x = sosfilt(butter(2, (f0, f1), 'band', fs=SR, output='sos'), r.standard_normal(n))
+            g = uniform_filter1d(np.abs(r.standard_normal(n)), 2400)
+            y[n0:n0 + n, lado] += (a * x * env * (0.5 + 0.8 * g)).astype(F32)
+    return y
+
+
+# ---------------------------------------------------------------- mezcla
+def sala(rt, brillo, pre, seed):
+    r = np.random.default_rng(seed)
+    n = int((rt * 1.35 + 0.05) * SR)
+    t = np.arange(n) / SR
+    out = np.zeros((n, 2), F32)
+    for f0, f1, k in ((60, 500, 1.10), (500, 2500, 1.0), (2500, 6000, 0.70 * brillo), (6000, 14000, 0.42 * brillo)):
+        x = sosfilt(butter(2, (f0, f1), 'band', fs=SR, output='sos'), r.standard_normal((n, 2)), axis=0)
+        out += (x * np.exp(-6.9 * t / (rt * k))[:, None] * (0.55 if f0 > 2500 else 1.0)).astype(F32)
+    out *= (1 - np.exp(-t / 0.012))[:, None]
+    out = np.concatenate([np.zeros((int(pre * SR), 2), F32), out])
+    return out / np.sqrt((out ** 2).sum(0)).max()
+
+
+def reverbera(x, *a):
+    s = sala(*a)
+    return np.stack([fftconvolve(x[:, c], s[:, c])[:len(x)] for c in (0, 1)], 1).astype(F32)
+
+
+def ancho(x, pan=0.0, w=1.0):
+    m, s = x.mean(1), 0.5 * (x[:, 0] - x[:, 1]) * w
+    a = (pan + 1) * np.pi / 4
+    return np.stack([(m + s) * np.cos(a) * 1.414, (m - s) * np.sin(a) * 1.414], 1).astype(F32)
+
+
+def sonoridad(x):
+    """LUFS integrados (BS.1770, doble compuerta)"""
+    y = lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585], x, axis=0)
+    y = lfilter([1, -2, 1], [1, -1.99004745483398, 0.99007225036621], y, axis=0)
+    b, h = int(0.4 * SR), int(0.1 * SR)
+    c = np.concatenate([[0], np.cumsum((y ** 2).sum(1))])
+    e = (c[b::h] - c[:-b:h][:len(c[b::h])]) / b
+    L = -0.691 + 10 * np.log10(e + 1e-12)
+    g = e[L > -70]
+    u = -0.691 + 10 * np.log10(g.mean()) - 10
+    return -0.691 + 10 * np.log10(e[L > u].mean()), L
+
+
+def pico_real(x):
+    return float(np.abs(resample_poly(x, 4, 1, axis=0)).max())
+
+
+def limita(x, techo=0.84, mira=0.004, suelta=0.12):
+    p = np.abs(resample_poly(x, 4, 1, axis=0)).max(1)
+    p = p[:len(p) // 4 * 4].reshape(-1, 4).max(1)[:len(x)]
+    g = np.minimum(1, techo / np.maximum(p, 1e-6))
+    k = int(mira * SR)
+    g = -maximum_filter1d(-g, 2 * k + 1)
+    a = np.exp(-1 / (suelta * SR))
+    o, e = np.empty_like(g), 1.0
+    for i in range(len(g)):
+        e = g[i] if g[i] < e else min(g[i], 1 - (1 - e) * a)
+        o[i] = e
+    return (x * uniform_filter1d(o, k)[:, None]).astype(F32), float(o.min())
