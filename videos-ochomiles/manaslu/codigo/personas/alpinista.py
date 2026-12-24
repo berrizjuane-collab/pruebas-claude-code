@@ -19,10 +19,12 @@ def guante_puesto(c, l, color, idx=4):
     """la manopla de cuero sobre la mano ya posada, con su puño por encima de la manga"""
     sg = 1 if l == 'L' else -1
     ce, w = c.cab[f'wrist.{l}'], c.W
-    fb = [f for f in c.G['body'] if all(c.V[i, 0] * sg > 0.462 for i in f)]
+    e0 = c.cab[f'finger3-1.{l}'] - ce
+    va = ((c.V - ce) @ (e0 / np.linalg.norm(e0)) > -0.055) & (c.V[:, 0] * sg > 0.30)            # la mano y un trozo de antebrazo: la muñeca doblada no deja hueco
+    fb = [f for f in c.G['body'] if all(va[i] for i in f)]
     i, F = recorta(c.V, fb, np.zeros(len(c.V), bool))
     P = c.piel(i)
-    P = P + 0.0065 * normales(P, F)
+    P = P + 0.0080 * normales(P, F)
     m = c.cab[f'finger3-1.{l}']
     e1 = (m - ce) / np.linalg.norm(m - ce)
     an = c.cab[f'finger5-1.{l}'] - c.cab[f'finger2-1.{l}']
@@ -34,11 +36,19 @@ def guante_puesto(c, l, color, idx=4):
     for z, rx, ry in ((0.020, .040, .031), (-0.012, .043, .036), (-0.040, .048, .042), (-0.070, .053, .048), (-0.076, .054, .049), (-0.076, .049, .044), (-0.040, .046, .040), (0.010, .033, .025)):
         q = ce + e1 * z + np.outer(rx * np.cos(a) * (1 + .05 * np.sin(3 * a + z * 60)), an) + np.outer(ry * np.sin(a) * (1 + .06 * np.sin(2 * a + 1)), e3)
         k.append(q)
-    q = np.concatenate(k) @ c.Rg[f'wrist.{l}'].T + c.Tg[f'wrist.{l}'] + c.raiz
-    V, F = K.une([(P, F), (q, [[i * 32 + j, i * 32 + (j + 1) % 32, (i + 1) * 32 + (j + 1) % 32, (i + 1) * 32 + j] for i in range(7) for j in range(32)])])
+    # el puño acompaña al antebrazo y la palma a la mano: el cuero dobla en la muñeca, no se parte
+    q0 = np.concatenate(k)
+    t = ss(0.012, -0.030, (q0 - ce) @ e1)[:, None]
+    qm = q0 @ c.Rg[f'wrist.{l}'].T + c.Tg[f'wrist.{l}'] + c.raiz
+    qa = q0 @ c.Rg[f'lowerarm02.{l}'].T + c.Tg[f'lowerarm02.{l}'] + c.raiz
+    q = qm * (1 - t) + qa * t
+    u, v = np.meshgrid(np.linspace(0, np.pi, 12), np.arange(16) / 16 * 2 * np.pi, indexing='ij')
+    bo = c.punto(f'wrist.{l}') + 0.036 * np.stack([np.sin(u) * np.cos(v), np.cos(u), np.sin(u) * np.sin(v)], -1).reshape(-1, 3)
+    bola = (bo, [[i * 16 + j, i * 16 + (j + 1) % 16, (i + 1) * 16 + (j + 1) % 16, (i + 1) * 16 + j] for i in range(11) for j in range(16)])
+    V, F = K.une([(P, F), bola, (q, [[i * 32 + j, i * 32 + (j + 1) % 32, (i + 1) * 32 + (j + 1) % 32, (i + 1) * 32 + j] for i in range(7) for j in range(32)])])
     o = nueva('guante', V, F)
-    o.modifiers.new('g', 'SOLIDIFY').thickness = 0.004
-    o = K.remalla(o, 0.0040, 5)
+    o.modifiers.new('g', 'SOLIDIFY').thickness = 0.006
+    o = K.remalla(o, 0.0038, 6)
     o.data.vertices.foreach_set('co', bl(K.puntos(o)).astype(np.float32).ravel())
     return K.pon(o, K.material('guante', color, 0.62, brillo=0.32, relieve=((130, 0.002), (45, 0.004)), tinte=0.25), idx)
 
@@ -66,6 +76,14 @@ def gafas(c, sube=0.0, idx=4):
     a = np.linspace(-np.pi * 0.36, -np.pi * 1.64, 40)
     g = np.c_[0.093 * np.cos(a + np.pi / 2) * -1, 0.004 + 0.02 * (1 - np.abs(np.linspace(-1, 1, 40))), -0.070 + 0.105 * np.sin(a + np.pi / 2)]
     V, F = K.une(par)
+    if sube:
+        e = ojo_ref(c)
+        ce_, az = np.array((0, 0.045, -0.075)), np.linspace(0.32, 2 * np.pi - 0.32, 60)
+        go = ce_ + np.c_[0.0985 * np.sin(az), 0.018 * np.cos(az) + 0.004, 0.119 * np.cos(az)]
+        go = np.concatenate([go + (0, .0058, 0), go - (0, .0058, 0)])
+        o = nueva('goma', bl(en_cabeza(c, go)), [[i, i + 1, 61 + i, 60 + i] for i in range(59)])
+        o.modifiers.new('g', 'SOLIDIFY').thickness = 0.0018
+        K.pon(o, K.material('goma', (0.05, 0.045, 0.045), 0.8, brillo=0.1), idx)
     o = nueva('montura', bl(V), F)
     o.modifiers.new('g', 'SOLIDIFY').thickness = 0.0015
     K.pon(o, K.material('cuero3', (0.10, 0.055, 0.03), 0.5, brillo=0.4, relieve=((200, 0.001),)), idx)
@@ -104,7 +122,7 @@ def mochila(c, tela, baja=0.0):
         K.pon(o, cue, 5)
 
 
-def cuello(c, tela, m):
+def cuello(c, tela, m, vueltas=((0.02, 0.004, 0.022), (0.20, 0.014, 0.026), (0.38, 0.020, 0.024))):
     """la capucha recogida alrededor del cuello: rellena la boca del anorak, que al encorvarse se abre"""
     from collections import Counter
     P, F, R = lee_tela(tela)
@@ -118,7 +136,7 @@ def cuello(c, tela, m):
     eje = c.punto('neck02') - ce
     eje /= np.linalg.norm(eje)
     par = []
-    for k, (cierra, sube, g) in enumerate(((0.02, 0.004, 0.022), (0.20, 0.014, 0.026), (0.38, 0.020, 0.024))):
+    for k, (cierra, sube, g) in enumerate(vueltas):
         q = L + (ce + 0.03 * eje - L) * cierra + eje * (sube + 0.006 * np.sin(3 * t + k * 2)[:, None])
         par.append(K.tubo(np.vstack([q, q[:1]]), g * (1 + 0.16 * np.sin(7 * np.linspace(0, 6.28, 73) + k) + 0.10 * np.sin(11 * np.linspace(0, 6.28, 73) + 3 * k)), 12, False))
     V, F = K.une(par)

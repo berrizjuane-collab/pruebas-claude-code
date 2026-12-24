@@ -11,8 +11,9 @@ Hay una sola melodía de siete notas (GIRO) y se oye a tres tamaños:
   · al final, a tamaño de persona, sola y dos octavas más arriba.
 
 El engaño es de tonalidad. Todo parece estar en la mayor y la gran cadencia cae en la mayor. Pero en siete vueltas falta una nota,
-el re: ni natural ni sostenido. La mayor y mi mayor solo se distinguen por ella. Cuando por fin suena es un re sostenido, sube
-medio tono y llega a mi: esa era la casa. Y el mi agudo al que llega estaba sonando, casi inaudible, desde el primer segundo.
+el re: ni natural ni sostenido. La mayor y mi mayor solo se distinguen por ella. En la obra entera, el re sostenido aflora en cuanto
+la niebla se mueve, frotado y muy bajo contra el mi agudo: algo no encaja. Al final una piedra lo dice en claro, sube medio tono y
+llega a mi: esa era la casa. Y el mi agudo al que llega estaba sonando, casi inaudible, desde el primer segundo.
 
 Partitura original. No cita ni imita ninguna pieza, canto ni mantra. Las piedras, el metal frotado, el aire y la losa del final son
 síntesis propia (suma de modos); cuerdas y clarinetes suenan con MuseScore_General (MIT).
@@ -106,6 +107,102 @@ def losa(t0, dur, v=1.0):
     return y
 
 
+# ---------------------------------------------------------------- lo que se ve, también se oye (solo en la obra entera; los tiempos son los de pelicula.py)
+def _pon(y, t, x, pan=0.0):
+    i = int(t * S.SR)
+    if i < 0:
+        x, i = x[-i:], 0
+    x = x[:max(0, len(y) - i)]
+    a = (np.clip(pan, -1, 1) + 1) * np.pi / 4
+    y[i:i + len(x)] += (x[:, None] * (np.cos(a), np.sin(a))).astype(S.F32) if x.ndim == 1 else x
+
+
+def _ruido(r, dur, banda, orden=2):
+    n = int(dur * S.SR)
+    return np.arange(n) / S.SR, S.filtro(r.standard_normal((n + 400, 1)), 'band', banda, orden)[400:, 0]
+
+
+def _modos(dur, modos):
+    t = np.arange(int(dur * S.SR)) / S.SR
+    return sum(a * np.exp(-t / c) * np.sin(2 * np.pi * f * t + f) for f, a, c in modos)
+
+
+def escena(dur, K):
+    """golpes, pasos, paneles, alud, papel, niebla y piedras: síntesis propia, cada cosa en su fotograma"""
+    r = np.random.default_rng(1956)
+    y = np.zeros((int(dur * S.SR), 2), S.F32)
+    # los pasos del lama en la nieve helada: uno cada dos notas, alejándose
+    for a, b, v0, v1 in ((4.48, 8.2, .030, .022), (12.3, 17.0, .050, .026)):
+        for i, t in enumerate(np.arange(a, b, .64)):
+            tt, x = _ruido(r, .17, (700, 3800))
+            cr = np.repeat(r.random(40) ** 3, len(tt) // 40 + 1)[:len(tt)]
+            q = i * .64 / (b - a)
+            _pon(y, t, (v0 + (v1 - v0) * q) * x * cr * 5 * np.sin(np.pi * np.clip(tt / .17, 0, 1)) ** .7, -.05 + .05 * (-1) ** i)
+    # la maza sobre el cincel: hierro, piedra y dos rebotes
+    for i, g in enumerate((12.80, 14.08, 15.36, 16.64)):
+        for dt, v in ((0, 1.0), (.105, .24), (.165, .10)):
+            x = _modos(.5, ((2870, .50, .060), (4390, .34, .040), (6720, .18, .022), (610, .55, .030), (238, .60, .040)))
+            tt = np.arange(len(x)) / S.SR
+            x = x + .7 * r.standard_normal(len(x)) * np.exp(-tt / .0025)
+            _pon(y, g + dt, .115 * v * (1 - .06 * i) * x, -.45)
+        for _ in range(5):                                                                        # las lascas que saltan
+            _pon(y, g + r.uniform(.12, .42), r.uniform(.006, .018) * _modos(.05, ((r.uniform(3500, 7500), 1, .006),)), r.uniform(-.8, -.1))
+    # la palma: un golpe seco y todo se para
+    x = _modos(.5, ((92, 1.0, .080), (187, .6, .050), (431, .3, .020)))
+    _pon(y, 26.88, .17 * x + .06 * r.standard_normal(len(x)) * np.exp(-np.arange(len(x)) / S.SR / .003), 0)
+    # los paneles de la casa: corren y se posan, uno por uno
+    for i, t0 in enumerate((.00, .16, .06, .22, .10, .30)):
+        a = 27.22 + t0 * 1.2
+        tt, x = _ruido(r, .62, (260, 2100))
+        pan = -.8 + .32 * i
+        _pon(y, a, .040 * x * np.clip(tt / .05, 0, 1) * np.exp(-tt / .26) * (.7 + .3 * np.sin(2 * np.pi * 31 * tt)), pan)
+        z = _modos(.30, ((226 + 14 * i, 1.0, .042), (517 + 9 * i, .5, .024), (1190, .24, .012)))
+        _pon(y, a + .56 + .02 * i, .075 * z, pan)
+    # la cuerda que se tensa
+    n = int(1.6 * S.SR)
+    tt = np.arange(n) / S.SR
+    f = 164.8 * (1 + .020 * np.exp(-tt / .10))
+    _pon(y, 28.36, .055 * sum(np.sin(2 * np.pi * h * np.cumsum(f) / S.SR) * np.exp(-tt * (2.2 + 1.7 * h)) / h for h in range(1, 7)) * np.clip(tt / .002, 0, 1), -.2)
+    # el periódico, y las hojas que se lleva el aire
+    for t, d, v, p in ((29.6, .5, .010, -.2), (33.1, .7, .012, -.1), (55.0, .5, .022, .5), (55.9, .4, .018, .2), (57.0, .7, .020, .6), (58.7, .5, .014, .4), (60.4, .6, .012, .7), (61.9, .4, .010, .5)):
+        tt, x = _ruido(r, d, (1600, 7000))
+        _pon(y, t, v * x * np.sin(np.pi * tt / d) ** 1.5 * np.abs(np.sin(2 * np.pi * r.uniform(9, 14) * tt + r.uniform(0, 3))) ** 2.5 * 2.2, p)
+    # el estruendo: crece desde abajo, se calla de golpe con el sol solo, y cae
+    tt = np.arange(int(1.62 * S.SR)) / S.SR
+    x = S.filtro(r.standard_normal((len(tt), 2)), 'band', (28, 130)) * (np.clip(tt / 1.45, 0, 1) ** 2.4 * np.clip((1.60 - tt) / .10, 0, 1))[:, None]
+    _pon(y, 51.80, (.80 * x).astype(S.F32))
+    tt = np.arange(int(5.0 * S.SR)) / S.SR
+    f = 36 + 34 * np.exp(-tt / .09)
+    _pon(y, 53.76, .21 * np.sin(2 * np.pi * np.cumsum(f) / S.SR) * np.exp(-tt / .62) * np.clip(tt / .003, 0, 1))
+    x = S.filtro(r.standard_normal((len(tt), 2)), 'band', (45, 420)) * np.exp(-tt / .85)[:, None] * .26 + S.filtro(r.standard_normal((len(tt), 2)), 'band', (500, 4200)) * (np.exp(-tt / .55) * .11 + .030 * np.exp(-tt / 1.6))[:, None]
+    _pon(y, 53.76, (x * np.clip(tt / .004, 0, 1)[:, None]).astype(S.F32))
+    for _ in range(46):                                                                           # bloques que se posan
+        t = r.exponential(.42)
+        f = r.uniform(90, 420)
+        _pon(y, 53.50 + t, .16 * np.exp(-t / .9) * r.uniform(.3, 1) * _modos(.25, ((f, 1, .035), (f * 2.3, .5, .02), (f * 5.1, .2, .008))), r.uniform(-.8, .8))
+    # la luz que da la vuelta sobre sí misma
+    tt = np.arange(int(2.1 * S.SR)) / S.SR
+    x = S.filtro(r.standard_normal((len(tt), 1)), 'band', (240, 1500))[:, 0] * np.sin(np.pi * np.clip(tt / 2.1, 0, 1)) ** 2
+    an = 2 * np.pi * (tt / 2.1) ** 1.3 * 1.5
+    _pon(y, 62.55, (.050 * x[:, None] * np.stack([1 + .8 * np.sin(an), 1 - .8 * np.sin(an)], 1)).astype(S.F32))
+    # la niebla se aparta; y vuelve
+    for a, d, s, v in ((69.56, 5.0, 1, .016), (81.2, 1.9, -1, .020)):
+        tt = np.arange(int(d * S.SR)) / S.SR
+        x = S.filtro(r.standard_normal((len(tt), 1)), 'band', (900, 5200))[:, 0] * np.sin(np.pi * tt / d) ** 1.4
+        p = s * (2 * tt / d - 1) * .8
+        _pon(y, a, (v * x[:, None] * np.stack([np.sqrt(.5 - .5 * p), np.sqrt(.5 + .5 * p)], 1) * 1.4).astype(S.F32))
+    # el muro crece, piedra a piedra
+    for t, v, p in ((82.98, .55, -.6), (83.26, .42, .5), (83.52, .50, -.1), (83.80, .34, .7), (84.10, .30, -.4), (84.42, .20, .25)):
+        x = _modos(.30, ((r.uniform(190, 330), .9, .045), (r.uniform(480, 720), .6, .030), (r.uniform(1100, 1700), .4, .016), (r.uniform(2600, 3600), .2, .007)))
+        _pon(y, t, .085 * v * (x + .4 * r.standard_normal(len(x)) * np.exp(-np.arange(len(x)) / S.SR / .003)), p)
+    return y
+
+
+# cuándo la música contiene la respiración: {pista: [(t, ganancia)]}; «*» son todas
+FRENOS = {'*': [(26.28, 1), (26.40, .16), (26.86, .10), (26.88, 1), (43.75, 1), (44.40, .34), (44.74, .34), (44.80, 1), (53.22, 1), (53.40, .05), (53.74, .04), (53.76, 1)],
+          'cello': [(43.75, 1), (44.30, .10), (44.74, .10), (44.80, 1)]}
+
+
 def partitura(compases, espera=1.9, pas=.84):
     """→ (piedras, muestras {instrumento: notas}, expresión, marcas). compases: cuántos dura cada una de las siete vueltas;
     espera: el silencio después de la cumbre que no era; pas: el paso de la melodía pequeña"""
@@ -188,7 +285,8 @@ def partitura(compases, espera=1.9, pas=.84):
 
 #           programa  dB   paneo ancho  corte  sala
 RUTA = dict(cuerda=(49, -1.5, .05, 1.1, 150, 1.0), cello=(42, -5.0, .28, .8, 60, .8), bajo=(43, -7.5, .12, .5, 32, .4), clar=(71, -2.5, -.26, .7, 90, 1.0), pizz=(45, -6.0, .18, .8, 50, .7),
-            piedra=(None, -1.5, 0, 1.0, 90, .75), metal=(None, 0.0, 0, 1.3, 500, 1.3), aire=(None, -11.0, 0, 1.3, 160, .3), losa=(None, 5.0, 0, 1.0, 60, .5))
+            piedra=(None, -1.5, 0, 1.0, 90, .75), metal=(None, 0.0, 0, 1.3, 500, 1.3), aire=(None, -11.0, 0, 1.3, 160, .3), losa=(None, 1.0, 0, 1.0, 60, .5),
+            escena=(None, 1.0, 0, 1.0, 26, .30), falta=(None, 0.0, 0, 1.3, 500, 1.3), alba=(None, 0.0, 0, 1.3, 400, 1.3))
 
 
 ENTERA, FRAGMENTO = dict(compases=[4] * 7, espera=3.0, pas=1.22), dict(compases=[2] * 7)
@@ -196,7 +294,7 @@ ENTERA, FRAGMENTO = dict(compases=[4] * 7, espera=3.0, pas=1.22), dict(compases=
 
 def mezcla(forma, log=print):
     P, M, X, K = partitura(**forma)
-    fin = K['fin']
+    fin, entera = K['fin'], len(set(forma['compases'])) == 1 and forma['compases'][0] == 4
     n = int(fin * S.SR)
     q = {k: S.toca(sorted(v), RUTA[k][0], fin, X.get(k)) for k, v in M.items()}
     for k in ('cuerda', 'clar'):                                                   # con sordina: se les quita el brillo
@@ -206,8 +304,29 @@ def mezcla(forma, log=print):
     f, s, v, c = K['falsa'], K['silencio'], K['verdad'], K['casa']
     q['metal'] = metal(n_('E6'), [(0, 0), (1.5, .045), (f - 3, .055), (f, .10), (f + 4, .11), (s, .12), (v, .085), (K['re'], .09), (c, .17), (c + 1.4, .16), (K['losa'] - .2, .09), (K['losa'], .08), (K['losa'] + .10, 0), (fin, 0)], fin)
     b = K['vueltas']
-    q['aire'] = S.viento([(0, .25), (b[1], .12), (b[4] - 1, .15), (b[4] + 1.5, .85), (b[5], .30), (b[6], .22), (f, .3), (f + 3, .12), (s, .20), (v, .12), (c, .05), (K['losa'] - .3, .06), (K['losa'], 0), (fin, 0)], fin)
+    aire = [(0, .25), (b[1], .12), (b[4] - 1, .15), (b[4] + 1.5, .85), (b[5], .30), (b[6], .22), (f, .3), (f + 3, .12), (s, .20), (v, .12), (c, .05), (K['losa'] - .3, .06), (K['losa'], 0), (fin, 0)]
+    if entera:                                                                     # la ráfaga entra por la ventana, el tiempo se para, amanece
+        aire = [(0, .25), (b[1], .12), (34.6, .10), (35.55, 1.25), (36.6, .80), (39.6, .95), (43.7, .90), (44.30, .03), (44.75, .02), (46.2, .26), (52.8, .24), (53.3, .5), (53.42, .02), (53.72, .02), (53.8, .8), (56.5, .34),
+                (62.6, .22), (f, .28), (f + 3, .12), (s, .20), (v, .16), (K['re'], .12), (c, .05), (K['losa'] - .3, .06), (K['losa'], 0), (fin, 0)]
+        q['escena'] = escena(fin, K)
+        # el re sostenido aflora con la niebla y no se resuelve hasta la casa
+        q['falta'] = metal(n_('D#6'), [(0, 0), (s, 0), (s + 2.4, .035), (v, .050), (K['re'] - 1, .060), (K['re'], .085), (c - .06, .10), (c + .10, 0), (fin, 0)], fin, 9)
+        # el sol del farol: una octava de aire que se abre
+        q['alba'] = metal(n_('G#5'), [(0, 0), (44.55, 0), (45.5, .15), (47.2, .05), (50, 0), (fin, 0)], fin, 10) + metal(n_('C#6'), [(0, 0), (44.8, 0), (45.9, .11), (48.5, .03), (51, 0), (fin, 0)], fin, 11)
+    q['aire'] = S.viento(aire, fin)
     q['losa'] = losa(K['losa'], fin)
+    if entera:
+        t = np.arange(n) / S.SR
+        gir = int(.53 * S.SR)                                                      # el giro al revés suena al revés
+        z = (q['piedra'] + .8 * q['pizz'])[int(25.75 * S.SR):int(25.75 * S.SR) + gir][::-1] * np.linspace(.6, 1.5, gir)[:, None]
+        for k in q:
+            if k in ('escena', 'losa', 'aire', 'falta', 'alba'):
+                continue
+            for w in ('*', k):
+                if w in FRENOS:
+                    q[k] = q[k][:n] * np.interp(t, *zip(*FRENOS[w]))[:, None].astype(S.F32)
+        i = int(26.35 * S.SR)
+        q['escena'][i:i + gir] += (.9 * z).astype(S.F32)
     seco, env, pistas = np.zeros((n, 2), S.F32), np.zeros((n, 2), S.F32), {}
     for k, x in q.items():
         _, db, pan, w, hp, sala = RUTA[k]

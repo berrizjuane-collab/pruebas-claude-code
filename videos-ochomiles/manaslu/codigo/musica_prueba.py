@@ -1,4 +1,4 @@
-"""musica_prueba.py — lo que se puede comprobar de la música sin oídos: que el re no suene antes de tiempo, que el mi agudo esté
+"""musica_prueba.py — lo que se puede comprobar de la música sin oídos: que el re no suene antes de que se mueva la niebla, que el mi agudo esté
 siempre, que el final sea más pequeño, y que no sature.   python musica_prueba.py ../salida/fragmento.wav"""
 import json
 import sys
@@ -30,6 +30,6 @@ for nom, a, b in [(f'vuelta {i + 1}', v, v + 3) for i, v in enumerate(K['vueltas
     print(f'{nom:9s} mi6 {nivel(a, b, mi):6.1f} dB   re#6 {nivel(a, b, res):6.1f} dB   (respecto a lo más fuerte)')
 _, L = S.sonoridad(y)
 m = lambda a, b: L[int(a * 10):int(b * 10)].max()
-print(f"sonoridad: vueltas {m(0, K['falsa']):.1f} · acorde {m(K['falsa'], K['falsa'] + 2):.1f} · silencio {m(K['silencio'] + .5, K['verdad'] - .5):.1f} · verdad {m(K['verdad'], K['losa'] - .5):.1f} LUFS")
+print(f"sonoridad momentánea máxima: vueltas {m(0, K['falsa']):.1f} · acorde {m(K['falsa'], K['falsa'] + 2):.1f} · silencio {m(K['silencio'] + .5, K['verdad'] - .5):.1f} · verdad {m(K['verdad'], K['losa'] - .5):.1f} LUFS")
 assert np.abs(y).max() < .99 and np.abs(y[-200:]).max() < .002
 print('sin saturación; acaba en silencio')

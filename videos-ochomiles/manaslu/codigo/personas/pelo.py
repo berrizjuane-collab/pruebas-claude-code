@@ -1,4 +1,5 @@
 """pelo.py — melenas que nacen del cuero cabelludo y tabiques de pluma. Viene de videos-ochomiles/annapurna/."""
+from alpinista import lee_tela
 from gente import *
 
 
