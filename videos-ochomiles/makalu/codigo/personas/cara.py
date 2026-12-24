@@ -20,12 +20,12 @@ from gente import *
 DEB = 'http://archive.ubuntu.com/ubuntu/pool/universe/m/makehuman/makehuman-data_1.1.1-1_all.deb'
 DIR = os.path.join(CU.CACHE, 'deb')
 PIEZAS = ('skins/textures/middleage_lightskinned_male_diffuse.png', 'skins/textures/middleage_lightskinned_male_diffuse2.png', 'skins/textures/old_lightskinned_male_diffuse.png',
-          'skins/textures/old_lightskinned_male_diffuse2.png', 'skins/textures/young_lightskinned_male_diffuse2.png', 'teeth/teeth_base/teeth_base.mhclo', 'teeth/teeth_base/teeth_base.npz',
+          'skins/textures/old_lightskinned_male_diffuse2.png', 'skins/textures/young_lightskinned_male_diffuse2.png', 'skins/textures/middleage_lightskinned_female_diffuse.png', 'teeth/teeth_base/teeth_base.mhclo', 'teeth/teeth_base/teeth_base.npz',
           'teeth/materials/teeth.png', 'tongue/tongue01/tongue01.mhclo', 'tongue/tongue01/tongue01.npz', 'tongue/tongue01/tongue01_diffuse.png')
 
 
 def deb(nom):
-    """la primera vez baja el paquete (250 MB), saca las once piezas que hacen falta y lo tira"""
+    """la primera vez baja el paquete (250 MB), saca las doce piezas que hacen falta y lo tira"""
     f = os.path.join(DIR, nom)
     if not os.path.exists(f):
         os.makedirs(DIR, exist_ok=True)

@@ -12,6 +12,7 @@ def cuero(c):
 def melena(c, malla, ropa, color, largo=0.30, n=15000, raya=0.0, rizo=0.0, viento=(0.10, 0, 0.0), seed=1, grueso=0.00042, vol=0.022, m=22, sin_flequillo=False):
     """mechones que nacen en el cuero cabelludo, resbalan por la cabeza y caen sobre los hombros"""
     from scipy.spatial import cKDTree
+    from alpinista import lee_tela
     V, F, W = malla
     r = np.random.default_rng(seed)
     P = c.piel(V=V, W=W)

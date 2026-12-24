@@ -140,7 +140,7 @@ def cuello(c, tela, m, vueltas=((0.02, 0.004, 0.022), (0.20, 0.014, 0.026), (0.3
         q = L + (ce + 0.03 * eje - L) * cierra + eje * (sube + 0.006 * np.sin(3 * t + k * 2)[:, None])
         par.append(K.tubo(np.vstack([q, q[:1]]), g * (1 + 0.16 * np.sin(7 * np.linspace(0, 6.28, 73) + k) + 0.10 * np.sin(11 * np.linspace(0, 6.28, 73) + 3 * k)), 12, False))
     V, F = K.une(par)
-    K.pon(nueva('cuello', bl(V), F), m, 2, 1)
+    return K.pon(nueva('cuello', bl(V), F), m, 2, 1)
 
 
 def asentada(c, p, r, nombre, cual, cuadros=22, sosten=0.30, encoge=0.07):

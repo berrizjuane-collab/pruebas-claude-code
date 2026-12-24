@@ -53,7 +53,8 @@ def rostro(c, q, mira=None, baja=0.0, escarcha=0.0):
     G = r.normal(size=(9, 3)) * 130
     f = r.random(9) * 6.28
     calva = lambda v: ss(-1.5, 1.0, np.sin(v @ G.T + f).sum(1))                               # ninguna barba de expedición es pareja
-    K.pelo('barba', c, malla, lambda v: ba(v - (0, 0.006, 0) * (v[:, 1:2] < 9)) * (0.55 + 0.45 * calva(v)), 2.4e6 * k, lar, abajo, 0.00007, pe, 1, 0.42)
+    if k:
+        K.pelo('barba', c, malla, lambda v: ba(v - (0, 0.006, 0) * (v[:, 1:2] < 9)) * (0.55 + 0.45 * calva(v)), 2.4e6 * k, lar, abajo, 0.00007, pe, 1, 0.42)
     K.pelo('sienes', c, malla, lambda v: cuero(c)(v) * (v[:, 1] < d[1] + 0.90), 1.6e6, 0.013, lambda v: np.c_[np.sign(v[:, 0]) * 0.1, np.full(len(v), -0.7), np.full(len(v), -0.7)], 0.00008, tuple(0.8 * x for x in pe), 1, 0.25)
     cejas(c, malla, tuple(0.8 * x for x in pe), grueso=0.0031, dens=1.5e6, largo=0.0088)
     if escarcha:
