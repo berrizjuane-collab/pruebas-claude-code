@@ -36,7 +36,8 @@ mejor momento: la subida de Védrines en un solo compás.
 
 ## Guion con tiempos
 
-23 compases de 3,8 segundos, uno por cada metro que falta, y una cola de 1,6. Total: 89 segundos.
+23 compases de 3,8 segundos, uno por cada metro que falta, y una cola de 1,6: 89 segundos. Entre el compás 22 y el 23 el pulso se
+detiene doce segundos, los del 30 de julio de 2026. Total: 101 segundos.
 
 | Tiempo | Escena | Estrecho → ancho | En pantalla |
 |---|---|---|---|
@@ -49,9 +50,13 @@ mejor momento: la subida de Védrines en un solo compás.
 | 53,2–64,6 | El Rocky Summit | Un hombre dentro de la escarcha. El cuadro se abre: la arista sigue | 6 de marzo de 1988 · Maciej Berbeka, a 8 028 metros. Nadie había subido tan alto en invierno en el Karakórum. / La cima verdadera seguía al final de la arista. 23 metros más arriba |
 | 64,6–72,2 | Veinticinco inviernos | Una capa de nieve por año, de 1989 a 2013. Pesan, se vuelven hielo y hunden la pintura | ¿Cuánto pesan veintitrés metros? |
 | 72,2–83,6 | La segunda vez | El hielo salta y cada pincelada azul encuentra su sitio en el mismo cuadro, ahora al sol. El de 2013 alcanza al de 1988 y sigue | Volvió veinticinco años después. / 5 de marzo de 2013 · La primera invernal. / Maciej Berbeka y Tomasz Kowalski no regresaron del descenso. |
-| 83,6–89,0 | La línea | De noche, el cuadro se aplana hasta ser un horizonte con dos luces: el Rocky Summit y la cima. Se apaga una y, un poco después, la otra | La cima verdadera seguía al final de la arista. |
+| 83,6–95,6 | La fila (fuera del compás) | De las dos luces de 2013 nace una mañana. De frente se ve a una sola persona que sube; la cámara gira los mismos 83 grados que abrieron la montaña al principio y son diez, pequeños en una ladera enorme. La nieve se ensancha por detrás de ellos hasta ser el lienzo entero, y ellos, andando, se van quedando de su color, todos a la vez. Sobre el blanco se escriben los nombres | 30 de julio de 2026 · Una avalancha, camino de la cima. / Diez alpinistas no regresaron. / Gyalu Sherpa · Kili Pemba Sherpa · Mallory Geis · Nadhira Al Harthy · Nawang Thindu Sherpa · Nima Sherpa · Nirmal Purja · Pur Bahadur Gurung · Sohail Sakhi · Wang Zhong |
+| 95,6–101,0 | La línea | La nieve se aplana y se hace de noche, hasta el color de la tinta de los nombres, y queda un horizonte con dos luces: el Rocky Summit y la cima. Se apaga una y, un poco después, la otra | La cima verdadera seguía al final de la arista. |
 
 La misma frase aparece dos veces: con letra estrecha en 1988 y con letra ancha en el final.
+
+En esta montaña casi todo ocurre dos veces. La escena de 2026, no: ni su encuadre ni su luz vuelven a salir, y la nota de los nombres
+no se repite. En todo el video lo que se ensancha enseña algo más; aquí lo cubre.
 
 ## Color y pincel
 
@@ -67,9 +72,17 @@ ahí. Durante veinticinco años esa nota no se mueve, pero el bajo baja por terc
 2013 la trompa hace el mismo camino al doble de lento, pasa el mi y llega al fa sostenido. Esa nota se queda sola, y dura lo que
 dura la luz.
 
+En 2026 la partitura no avanza. Se queda la nota de 2013, la misma onda, y debajo hay viento, un poco de hielo y los pasos de los diez.
+Cuando la nieve lo cubre todo, el sonido se apaga como se apaga con nieve de verdad: primero lo agudo. Con cada nombre entra una voz.
+Son diez, con la misma nota y la misma fuerza, y callan a la vez. La nota es el la con el que empieza el tema: en el resto de la obra
+siempre sube, y siempre vuelve a sonar.
+
 ## Lo que se cuenta con cuidado
 
 - Fuente única: `ochomiles-web/broad-peak/`. `codigo/comprueba.py` contrasta cada texto y cada cifra.
 - Fuera, el dato de 1,5 km entre las cumbres Central y Principal, porque no cuadra.
-- No se ve ninguna caída ni ningún cuerpo. El Chogolisa es nieve que se rompe; el descenso de 2013, una noche que sube.
+- No se ve ninguna caída ni ningún cuerpo. El Chogolisa es nieve que se rompe; el descenso de 2013, una noche que sube; la avalancha
+  de 2026, un lienzo que se queda en blanco.
+- De 2026 queda fuera lo que las fuentes no cuentan igual: la hora, la cota al metro y cuántos cuerpos se recuperaron. Tampoco hay
+  causas ni opiniones. Los diez pesan lo mismo: ninguna cara, ningún protagonista, los nombres por orden alfabético.
 - Las personas son interpretaciones, no retratos: ni las caras ni los colores de la ropa salen de fotografías.

@@ -1,6 +1,6 @@
 # Broad Peak · la montaña de la segunda vez
 
-Video de 89 segundos, 1920×1080 a 30 fps, con música original. Forma parte de la serie de los catorce ochomiles.
+Video de 101 segundos, 1920×1080 a 30 fps, con música original. Forma parte de la serie de los catorce ochomiles.
 
 - `broad-peak.mp4`: el video.
 - `miniatura.jpg`: la miniatura.
@@ -10,6 +10,9 @@ Video de 89 segundos, 1920×1080 a 30 fps, con música original. Forma parte de 
 La pregunta es cuánto pesan veintitrés metros. En esta montaña casi todo ocurre dos veces: Diemberger llega a la cima, baja, y vuelve
 a subir para acompañar a Buhl; regresa veintisiete años después; Berbeka se queda en la antecima en 1988 y vuelve en 2013. Todo lo que
 aparece nace estrecho y acaba ancho, también las letras, y la cumbre está siempre a la derecha del cuadro.
+
+Hay algo que ocurre una sola vez: la avalancha del 30 de julio de 2026, en la que murieron diez alpinistas. La película tiene veintitrés
+compases, uno por cada metro. Esa escena no cuenta como compás: el pulso se detiene doce segundos y después sigue donde estaba.
 
 ## Cómo está hecho
 
@@ -29,9 +32,13 @@ La pantalla entera es un lienzo de pincel seco y cada escena se pinta encima de 
 | `piel.py` | de una persona a sus pinceladas, y cómo la siguen |
 | `pintor.py`, `cuadro.py`, `acabado.py`, `motor.py` | el pincel, el orden del pintor y el grano |
 | `hielo.py`, `escarcha.py`, `ala.py` | el hielo, la escarcha y el parapente |
-| `esc_*.py` | las diez escenas y sus transiciones |
+| `esc_*.py` | las once escenas y sus transiciones |
+| `ladera.py`, `pala.py`, `fila.py` | 2026: la ladera, su nieve de cerca, y quién va dónde y desde dónde se mira |
+| `personas26/`, `piel26.py` | 2026: los diez, su paso, su ropa y sus pinceladas |
+| `nombres.py` | 2026: los diez nombres, escritos trazo a trazo |
 | `letras.py`, `rotula.py` | la tipografía, que se ensancha |
 | `musica.py`, `sonido.py` | partitura, instrumentos y mezcla |
+| `calderon.py` | 2026: abre la música por la línea del compás 23 y la vuelve a cerrar doce segundos después |
 | `pelicula.py`, `miniatura.py` | grabación, montaje y miniatura |
 
 ## Regenerarlo
@@ -45,13 +52,18 @@ cd codigo
 python3 guion.py && python3 comprueba.py     # tiempos de lectura; textos y cifras contra la web
 python3 superficie.py                        # descarga el relieve y el color de satélite (una vez)
 personas/todas.sh                            # cose, revela y pinta a las personas: es lo más lento
+personas26/todas.sh                          # lo mismo con los diez de 2026
 for f in cruce cima57 cima84 vuelo22 arista88 arista13; do python3 fondos_cuadro.py $f; done
-python3 musica.py ../salida/musica.wav
+python3 musica.py ../salida/musica.wav       # los veintitrés compases
+python3 calderon.py ../salida/musica.wav ../salida/musica_2026.wav
 python3 pelicula.py bases                    # encadena los lienzos: el final de cada escena es la tela de la siguiente
-python3 pelicula.py todo 4                   # los 2 670 fotogramas, con cuatro procesos
+python3 pelicula.py todo 4                   # los 3 030 fotogramas, con cuatro procesos
 python3 pelicula.py monta                    # imagen y música, en dos pasadas para no pasar de 100 MB
 python3 miniatura.py ../miniatura.jpg
 ```
+
+El video publicado se montó con `python3 pelicula.py injerta viejo.mp4`, a partir de la versión de 89 segundos: hasta la despedida de
+2013 pasan los mismos bits del video ya aprobado y solo se codifica lo que viene después.
 
 Para retocar una escena, `python3 pelicula.py mira 14.2 76.9` enseña esos instantes. Lo descargado va a `cache/` y lo intermedio a
 `salida/`; ninguna de las dos carpetas se sube al repositorio.
@@ -64,8 +76,12 @@ Para retocar una escena, `python3 pelicula.py mira 14.2 76.9` enseña esos insta
   las cornisas, las rocas y la luz son composición.
 - **Personas.** Son interpretaciones, no retratos: ni las caras ni los colores de la ropa salen de fotografías. El color sirve para
   reconocer a cada uno: ocre, Diemberger; azul, Buhl; azul verdoso, Julie Tullis; arrebol, Berbeka.
-- **Lo que no se enseña.** Las muertes se cuentan sin cuerpos ni caídas: en el Chogolisa se ve romperse la nieve y en 2013 solo quedan las
-  huellas y dos luces.
+- **Los diez de 2026.** Nadie de la fila es nadie en concreto. No se ve ninguna cara, y ni la ropa ni el orden de marcha salen de
+  fotografías o testimonios. Los nombres van por orden alfabético, al mismo tamaño, y su sitio no dice quién era quién. El lugar es
+  aproximado: la ruta normal entre los campos 2 y 3, a la altura que dan las fuentes. La luz es de mañana, sin una hora concreta, porque
+  las fuentes no coinciden.
+- **Lo que no se enseña.** Las muertes se cuentan sin cuerpos ni caídas: en el Chogolisa se ve romperse la nieve; en 2013 solo quedan las
+  huellas y dos luces; en 2026 la nieve se ensancha hasta ser el lienzo, y ellos siguen andando. Tampoco hay causas ni opiniones.
 
 ## Fuentes y licencias
 

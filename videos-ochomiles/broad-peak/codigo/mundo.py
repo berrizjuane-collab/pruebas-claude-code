@@ -140,7 +140,7 @@ class Ojo:
         return S._mira(m['z'], b, self.W // k, self.H // k, self.o[0], self.o[1], self.o[2], self.M, self.f / k, self.cx / k, self.cy / k, dmax, m['zmax'])
 
 
-def visibles(ojo, h, D, k=2, bruma=None, wmin=1.2, wmax=60.0):
+def visibles(ojo, h, D, k=2, bruma=None, wmin=1.2, wmax=60.0, tope=None):
     """proyecta la siembra y se queda con lo que se ve. → registro listo para pintor.dibuja, de lejos a cerca dentro de cada nivel"""
     P, z = ojo.pon(h['Q'].astype(np.float64))
     c = P.mean(1)
@@ -148,6 +148,8 @@ def visibles(ojo, h, D, k=2, bruma=None, wmin=1.2, wmax=60.0):
     Hk, Wk = D.shape
     ix, iy = (c[:, 0] / k).astype(int), (c[:, 1] / k).astype(int)
     ok = (zc > 50) & (ix >= -40) & (iy >= -40) & (ix < Wk + 40) & (iy < Hk + 40)
+    if tope:                                               # de cerca, los brochazos de lejos no son pinceladas sino losas: fuera
+        ok &= h['w'] * ojo.f < tope * np.maximum(zc, 1)
     jx, jy = np.clip(ix, 0, Wk - 1), np.clip(iy, 0, Hk - 1)
     d = np.linalg.norm(h['Q'][:, K // 2].astype(np.float64) - ojo.o, axis=1)
     Dm = np.where(D > 0, D, 1e9)

@@ -511,41 +511,68 @@ class Linea(MO.Escena):
         self.F = MO.registro(P, l * .085, (c_(17, 20, 34) * (1 - k) + c_(27, 34, 58) * k) * r.uniform(.8, 1.2, (n, 1)), seco=.55, seed=78)
         self.fondo = np.ones((H * SS, W * SS, 3), F32) * c_(20, 23, 37)
         MO.dibuja(self.fondo, self.F, 0, n, MO.diente(), SS, U)
+        import esc_fila
+        self.blanco = esc_fila.nevada()[1]                     # el color de nieve de cada uno de esos mismos trazos: de ahí se viene
+
+    def llano(self, t):
+        """cuánto se ha aplanado el mundo: 0 es el lienzo de nieve con los diez nombres; 1, el horizonte"""
+        e = float(np.clip((t - self.t0) / 1.25, 0, 1))
+        return e * e * e * (e * (6 * e - 15) + 10)
+
+    @staticmethod
+    def largo(e):
+        """y cuánto se ha ensanchado: primero baja y luego se abre, para que ningún nombre se salga del cuadro"""
+        return e ** 5
 
     def lienzo(self, t):
-        e = float(np.clip((t - self.t0) / 1.25, 0, 1))
-        e = e * e * e * (e * (6 * e - 15) + 10)
+        e = self.llano(t)
         (xr, yr), (xs, ys) = (ROCKY[0] + 60, ROCKY[1] - 14), CIMA
         b = (self.XB - self.XA) * W / (xs - xr)
         P = self.R['P']
         x, y = P[:, 0], P[:, 1]
         yr_ = yr + (x - xr) * (ys - yr) / (xs - xr)
-        X = x + e * (self.XA * W + (x - xr) * b - x)
+        ex = self.largo(e)
+        X = x + ex * (self.XA * W + (x - xr) * b - x)
         k = .032
         Y = y + e * (self.YL + (y - yr_) * k - y)
         C = self.fondo.copy()
+        if e < .62 and self.C is not None:                                         # debajo sigue el lienzo de nieve, que se aplana y se hace de noche con todo
+            import nombres
+            if not hasattr(self, 'noche'):
+                self.noche = MO.lee_base('segunda')
+            A = nombres.plano(e)
+            A[:, 2] = A[:, 2] * SS + (A[:, :2].sum(1) - 1) * (SS - 1) / 2
+            g = float(smooth(.06, .78, 1.25 * e - .125))
+            a = cv2.warpAffine(np.full((H * SS, W * SS), 1 - float(smooth(.34, .60, e)), F32), A, (W * SS, H * SS), flags=cv2.INTER_LINEAR)[..., None]
+            C = C * (1 - a) + cv2.warpAffine(self.C * (1 - g) + self.noche * g, A, (W * SS, H * SS), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * a
         R = dict(self.R)
         # las dos luces no se estiran con el paisaje: se recogen hasta ser dos destellos
         n_ = R['ini'].astype(np.int64)
         lp = np.repeat(R['luz'], R['cnt'])
+        va = []
         for j, cx, cy, an, al in ((1, self.XA * W, self.YL, 26, 3.0), (2, self.XB * W, self.YL - 1, 26, 3.0)):
             q = lp == j
             xc, yc = np.median(x[q]), np.median(y[q])
             sx, sy = np.abs(x[q] - xc).max() + 1e-6, np.abs(y[q] - yc).max() + 1e-6
             gx, gy = (1 - e) * sx + e * an, (1 - e) * sy + e * al
-            X[q] = (1 - e) * xc + e * cx + (x[q] - xc) / sx * gx
+            X[q] = (1 - ex) * xc + ex * cx + (x[q] - xc) / sx * gx
             Y[q] = (1 - e) * yc + e * cy + (y[q] - yc) / sy * gy
+            va.append(((1 - ex) * xc + ex * cx, (1 - e) * yc + e * self.YL))
         R['P'] = np.stack([X, Y], -1).astype(F32)
         w = np.where(R['luz'] > 0, 1 - .90 * e, 1 - .74 * e).astype(F32)
         R['w0'], R['w1'] = R['w0'] * w, R['w1'] * w
         # se apaga una; un poco después, la otra
         c = R['c0'] * (1 + .45 * e)
+        if e < 1:                                                                  # la nieve se hace de noche mientras se aplana, con un último arrebol; las dos luces se quedan
+            g = smooth(.06, .80, np.clip(1.25 * e - .25 * self.r, 0, 1) / np.where(R['luz'] > 0, 1.12, 1.0))[:, None]
+            b = self.blanco * (1 - g) + c * g
+            c = b + (c_(226, 150, 122) * (.35 + .65 * b.mean(1, keepdims=True) / 255) - b) * (.34 * (4 * g * (1 - g)) ** 1.5)
         for j, h in ((1, GU.LUCES[0]), (2, GU.LUCES[1])):
             if t > h:
                 q = np.nonzero(R['luz'] == j)[0]
                 a = np.clip((t - h - .30 * self.r[q]) / .10, 0, 1)[:, None]
                 c[q] = c[q] * (1 - a) + c_(44, 58, 100) * (.8 + .4 * self.r[q])[:, None] * a
-        fin = np.clip((t - 87.35 - 1.25 * self.r) / .22, 0, 1)[:, None]            # y la línea se va quedando sin trazos
+        fin = np.clip((t - (self.t0 + 3.75) - 1.25 * self.r) / .22, 0, 1)[:, None]            # y la línea se va quedando sin trazos
         c = c * (1 - fin) + c_(20, 23, 37) * fin
         R['c0'] = R['c1'] = c.astype(F32)
         q = (np.minimum.reduceat(R['P'][:, 0], R['ini'].astype(np.int64)) < W + 40) & (np.maximum.reduceat(R['P'][:, 0], R['ini'].astype(np.int64)) > -40) & (fin[:, 0] < .99)
@@ -553,20 +580,24 @@ class Linea(MO.Escena):
             o = np.r_[np.nonzero(q & (R['luz'] == 0))[0], np.nonzero(q & (R['luz'] > 0))[0]]
         else:
             o = np.nonzero(q)[0]
+        if e < .12:                                                                # el lienzo ya está pintado: estos mismos trazos vuelven a darse encima poco a poco, sin que se note el cambio de mano
+            o = o[self.r[o] < 1.02 * smooth(0, .12, e)]
         nl = int((R['luz'][o] == 0).sum()) if e > .02 else len(o)
+        if not len(o):
+            return C
         R = MO.toma(R, o)
         if nl:
             MO.dibuja(C, R, 0, nl, MO.diente(), SS, U)
-        if e > .55:                                                                # el resplandor de cada una
-            for x, h in ((self.XA * W, GU.LUCES[0]), (self.XB * W, GU.LUCES[1])):
-                k = float(smooth(.55, 1, e) * smooth(h + .34, h + .02, t))
+        if e > .86:                                                                # el resplandor de cada una, que va con ella
+            for x, h, (x0, y0) in zip((self.XA * W, self.XB * W), GU.LUCES, va):
+                k = float(smooth(.86, 1, e) * smooth(h + .34, h + .02, t))
                 if k > .02:
                     r = np.random.default_rng(int(x))
                     n = 46
                     d = r.normal(0, 1, (n, 2)) * (62, 5.5)
                     s = np.linspace(-.5, .5, 4)
                     l = r.uniform(26, 90, n)
-                    P = np.stack([x + d[:, :1] + s * l[:, None], self.YL + d[:, 1:] + 0 * s], -1)
+                    P = np.stack([x0 + d[:, :1] + s * l[:, None], y0 + d[:, 1:] + 0 * s], -1)
                     f = np.exp(-(d[:, 0] / 62) ** 2 / 2 - (d[:, 1] / 5.5) ** 2 / 2)[:, None] * k
                     q = np.argsort(f[:, 0])
                     g = MO.registro(P[q], r.uniform(2.0, 4.6, n), (c_(46, 44, 74) * (1 - f) + c_(232, 138, 86) * f)[q], seco=.5, seed=5)

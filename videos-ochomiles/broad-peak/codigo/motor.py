@@ -137,8 +137,7 @@ class Escena:
 
     def __init__(self):
         k = [n for n, *_ in GU.ESCENAS].index(self.nombre)
-        a, m = GU.ESCENAS[k][1:3]
-        self.t0, self.t1 = GU.c(a), GU.c(a + m) if k < len(GU.ESCENAS) - 1 else GU.TOTAL
+        self.t0, self.t1 = GU.tramo(k)
         self.quietas, self.C = [], None
 
     def empieza(self, base):

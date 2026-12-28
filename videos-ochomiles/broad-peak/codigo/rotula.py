@@ -42,6 +42,9 @@ SITIOS = [
     dict(x=760, y=140, color=NIEVE),
     dict(x=760, y=212),
     dict(x=760, y=170),
+    dict(x=110, y=140, color=NIEVE, sombra=.7),                                  # 2026: en el azul del valle, hasta que la nieve se lo lleva
+    dict(x=110, y=212, sombra=.7),
+    dict(x=110, y=282, sombra=.7),
     dict(x=960, y=596, ancla='c', sombra=.35),
 ]
 assert len(SITIOS) == len(GU.TEXTOS), (len(SITIOS), len(GU.TEXTOS))
@@ -57,6 +60,8 @@ def pon(f, t, e=None):
         techo, th, en, S = e.capas(t)
         PESA.y = float(techo[2] + .5 * th[2] + .34 * PESA.cu)
     for q in LETRAS:
+        if q.a > GU.c(23) and q.b < GU.c(23) + GU.CALDERON:                         # 2026: cuando llega la nieve, la letra ya es del color de la nieve
+            q.so = .7 * float(smooth(88.52, 88.12, t))
         q.pon(f, t, MO.grano())
     return f
 

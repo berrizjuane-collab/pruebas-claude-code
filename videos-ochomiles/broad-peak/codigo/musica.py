@@ -28,7 +28,8 @@ B = lambda c, p=0.0: (c - 1) * GU.COMPAS + p * GU.PULSO    # compás (desde 1) y
 NOTA = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 n_ = lambda s: 12 * (int(s[-1]) + 1) + NOTA[s[0]] + s.count('#') - s.count('b')
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-DUR = GU.TOTAL + 1.0
+LUCES = tuple(x - GU.CALDERON for x in GU.LUCES)          # esta partitura no sabe nada del calderón: se empalma después (calderon.py)
+DUR = GU.SIN_CALDERON + 1.0
 P = GU.PULSO
 
 
@@ -260,7 +261,7 @@ def obra():
         y['sala'] += S.ancho(toca(acorde(B(22), fin + 1.6, x, v, 0), prog, [(B(22) - .1, .75), (B(22, .4), 1.0), (fin, .72), (fin + 1.5, 0.0)]), l, .7) * g
     y['sala'] += S.ancho(toca([(B(22) + .1187 * k, 3.5, n_(x), 84 - 3 * k) for k, x in enumerate(('D2', 'A2', 'D3', 'F#3', 'A3', 'D4', 'F#4', 'A4', 'D5'))], 46), 0, 1.2) * .62
     # la nota que faltaba, sola: la trompa se vuelve vidrio. Dura lo que dura la luz
-    L0, L1 = GU.LUCES
+    L0, L1 = LUCES
     nota_vidrio(y['vidrio'], B(22, 1), L1 - .05, n_('F#4'), .92, 0, 3.0, 1.1, 97, abre=.4)
     nota_vidrio(y['vidrio'], B(22, 2), L0 - .05, n_('F#5'), .22, -.5, 2.6, .7, 98)
     pon(y["sala"], L0, crac(.05, 101, 2, .04, 130))
@@ -272,7 +273,7 @@ def obra():
 # lo fuerte que tiene que sonar cada momento (LUFS de 0,4 s): el arco de la pieza, de un vistazo
 ARCO = [(0, -31), (1.8, -23), (2.2, -19), (4.5, -19.5), (B(3, 2), -20), (B(4), -24), (B(5, 2), -22), (B(6, 2), -19), (B(7), -14.5), (B(8), -16), (B(8, 3), -20), (B(9), -19), (B(9, 3), -15), (B(10), -15), (B(10, .6), -25), (B(10, 1.5), -26),
         (B(11), -24), (B(11, 3), -19), (B(12), -15.5), (B(12, 3), -18), (B(13, 1), -19), (B(14), -14.5), (B(14, 2), -18), (B(15), -26), (B(15, 2), -23), (B(16, 1), -16.5), (B(17), -19), (B(17, 3), -23), (B(18, 1), -21), (B(19, 3.8), -12.5),
-        (B(20), -20), (B(20, 1), -21), (B(21), -18), (B(21, 2), -15.5), (B(22), -10.5), (B(22, 1.5), -12.5), (B(23), -19), (B(23, 2), -21), (GU.LUCES[1], -24), (DUR, -40)]
+        (B(20), -20), (B(20, 1), -21), (B(21), -18), (B(21, 2), -15.5), (B(22), -10.5), (B(22, 1.5), -12.5), (B(23), -19), (B(23, 2), -21), (LUCES[1], -24), (DUR, -40)]
 
 
 def lleva(x, k=.85, tope=11.0):
@@ -300,8 +301,8 @@ def mezcla(y, stems=False):
     m = x.mean(1, keepdims=True)
     x = m + (x - m) * w
     x = S.filtro(x, 'high', 28)
-    n = int(GU.TOTAL * SR)
-    x[n - int(1.2 * SR):n] *= np.clip((GU.TOTAL - t[n - int(1.2 * SR):n]) / 1.2, 0, 1)[:, None] ** 1.3
+    n = int(GU.SIN_CALDERON * SR)
+    x[n - int(1.2 * SR):n] *= np.clip((GU.SIN_CALDERON - t[n - int(1.2 * SR):n]) / 1.2, 0, 1)[:, None] ** 1.3
     x = x[:n]
     for _ in range(2):
         L, _c = S.sonoridad(x)

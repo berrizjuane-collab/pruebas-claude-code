@@ -13,6 +13,7 @@ import sys
 import guion as GU
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'ochomiles-web', 'broad-peak', 'index.html')
+VEINTISEIS = ('30 de julio de 2026', 'Una avalancha, camino de la cima.', 'Diez alpinistas no regresaron.')        # estos, además, tienen que salir de la entrada de 2026
 
 
 def limpio(s):
@@ -21,7 +22,9 @@ def limpio(s):
     return re.sub(r'\s+([.,;:»)])', r'\1', s).replace('« ', '«')
 
 
-web = limpio(open(WEB, encoding='utf-8').read())
+bruto = open(WEB, encoding='utf-8').read()
+web = limpio(bruto)
+entrada = limpio(''.join(re.findall(r'<article[^>]*data-a="2026".*?</article>', bruto, flags=re.S)))
 junto = re.sub(r'(?<=\d) (?=\d{3}\b)', '', web)                            # 8 051 → 8051, por si la web separa los millares de otra manera
 
 
@@ -61,6 +64,9 @@ PRUEBAS = {
     '5 de marzo de 2013': (['5 de marzo de 2013'], None),
     'La primera invernal.': (['la primera invernal'], None),
     'Maciej Berbeka y Tomasz Kowalski no regresaron del descenso.': (['no regresó del descenso', 'Berbeka y Kowalski desaparecieron durante el descenso', 'Tomasz Kowalski'], None),
+    '30 de julio de 2026': (['2026 Diez alpinistas El 30 de julio, una avalancha cayó'], None),
+    'Una avalancha, camino de la cima.': (['una avalancha cayó sobre la ruta normal', 'cuando diez alpinistas subían hacia la cima'], None),
+    'Diez alpinistas no regresaron.': (['diez alpinistas subían hacia la cima. Murieron los diez.'], None),
 }
 
 if __name__ == '__main__':
@@ -71,10 +77,20 @@ if __name__ == '__main__':
             print('SIN PRUEBA ', x); mal += 1
             continue
         fr, cuenta = PRUEBAS[x]
-        no = [f for f in fr if not esta(f)]
+        no = [f for f in fr if not esta(f) or (x in VEINTISEIS and limpio(f) not in entrada)]
         ok = not no and cuenta is not False
         mal += not ok
         print('bien' if ok else 'MAL ', f'{x[:74]:74s}', '← «' + '» · «'.join(fr)[:120] + '»' if ok else f'no está: {no}', '' if cuenta is None else ('· la cuenta sale' if cuenta else '· LA CUENTA NO SALE'))
+    # los diez nombres: los mismos de la web, letra por letra y en el mismo orden, y cada uno con su país allí
+    alli = re.findall(r'([^\W\d_][^,()]*?) \(([^()]+)\)', entrada.split('Eran ', 1)[-1])
+    alli = [(re.sub(r'^y ', '', n), p) for n, p in alli]
+    for i, n in enumerate(GU.NOMBRES):
+        ok = i < len(alli) and alli[i][0] == n
+        mal += not ok
+        print('bien' if ok else 'MAL ', f'{n:74s}', f'← «{n} ({alli[i][1]})»' if ok else f'en la web, el {i + 1}.º es {alli[i:i + 1]}')
+    ok = len(GU.NOMBRES) == len(alli) == 10
+    mal += not ok
+    print('bien' if ok else 'MAL ', f'nombres en pantalla: {len(GU.NOMBRES)}; en la web: {len(alli)}; «Murieron los diez»')
     # los inviernos de la escena del hielo: del 88 al 13 van veinticinco, de 1989 a 2013
     n = len(range(1989, 2014))
     print('bien' if n == 25 else 'MAL ', 'capas de hielo, de 1989 a 2013:', n)
